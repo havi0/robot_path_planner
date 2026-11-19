@@ -35,6 +35,8 @@ export interface NavScene3DProps {
   /** Hero: draw the reference path as the luminous route when no planned path exists. */
   routeFromReference?: boolean;
   cameraMode?: CameraMode;
+  /** Hero camera: "side" leaves room for a headline on the left; "center" frames the arena in the middle. */
+  heroFraming?: "side" | "center";
   reducedMotion?: boolean;
   className?: string;
 }
@@ -469,12 +471,12 @@ function Lights({ f }: { f: Frame }) {
 }
 
 // ------------------------------------------------------------------ cameras
-function HeroRig({ f, animate }: { f: Frame; animate: boolean }) {
+function HeroRig({ f, animate, center }: { f: Frame; animate: boolean; center: boolean }) {
   const { camera, size } = useThree();
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ clock, pointer }) => {
     const m = Math.max(f.W, f.H);
-    const wide = size.width / Math.max(1, size.height);
+    const wide = center ? 1 : size.width / Math.max(1, size.height);
     const t = animate ? clock.elapsedTime : 0;
     const az = -0.5 + Math.sin(t * 0.07) * 0.18 + (animate ? pointer.x * 0.1 : 0);
     const el = 0.72 + (animate ? pointer.y * 0.04 : 0);
@@ -556,7 +558,7 @@ function Scene(p: NavScene3DProps & { animate: boolean }) {
           sensor={p.sensor} showSensors={p.showSensors !== false} animate={p.animate} poseRef={robotPos} />
       )}
       <Dust f={f} animate={p.animate} count={p.variant === "hero" ? 200 : 110} />
-      {p.variant === "hero" ? <HeroRig f={f} animate={p.animate} /> : <StudioRig f={f} mode={p.cameraMode ?? "orbit"} robotPos={robotPos} animate={p.animate} />}
+      {p.variant === "hero" ? <HeroRig f={f} animate={p.animate} center={p.heroFraming === "center"} /> : <StudioRig f={f} mode={p.cameraMode ?? "orbit"} robotPos={robotPos} animate={p.animate} />}
     </>
   );
 }

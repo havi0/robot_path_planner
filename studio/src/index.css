@@ -37,6 +37,12 @@
 
   --radius-panel: 12px;
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
+  --animate-grid: grid 15s linear infinite;
+
+  @keyframes grid {
+    0% { transform: translateY(-50%); }
+    100% { transform: translateY(0); }
+  }
 
   @keyframes pulse-dot {
     0%, 100% { opacity: 1; transform: scale(1); }
