@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, Bot, Boxes, CheckCircle2, CircleDot, Cpu, FlaskConical, Info, ListVideo, Map as MapIcon, Play, Rocket, Route, Shapes, ShieldCheck, Shuffle, XCircle, Zap } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { motion } from "framer-motion";
+import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, Bot, Boxes, CheckCircle2, CircleDot, Cpu, FlaskConical, Info, ListVideo, Map as MapIcon, Rocket, Route, Shapes, ShieldCheck, Shuffle, XCircle, Zap } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SimCanvas } from "../components/sim/SimCanvas";
 import { Scene3DView } from "../components/three/Scene3DView";
+import { HeroSection } from "../components/ui/hero-section-dark";
 import { useTilt } from "../components/ui/tilt";
 import { WorkflowSteps } from "../components/workflow/WorkflowSteps";
 import { Button } from "../components/ui/button";
@@ -94,61 +95,64 @@ export function Overview() {
 
   return (
     <div className="space-y-5 p-4">
-      <Hero reduceMotion={reduceMotion} leaving={leaving} scene={sim ? (
-          <Scene3DView variant="hero" world={sim.world} robot={sim.robot} robotVisual={sim.robot_profile?.visual} trail={sim.trail} sensor={sim.sensor} plannedPath={sim.planned_path}
-            referencePath={sim.reference_path} routeFromReference collisions={sim.collisions} outcome={sim.outcome} active={sim.status === "running"}
-            fallback={<div className="absolute inset-y-0 right-0 w-full lg:w-[55%]"><SimCanvas world={sim.world} robot={sim.robot} trail={sim.trail} sensor={sim.sensor} collisions={sim.collisions} outcome={sim.outcome}
-              compact active={sim.status === "running"} options={{ grid: true, trail: true, sensors: true }} /></div>} />
-        ) : (
-          <div className="absolute inset-y-0 right-0 flex w-full items-center lg:w-[55%]">
-            <EmptyState icon={<Bot className="h-4 w-4" />} title="Simulation not connected">The live robot appears here once the backend is online.</EmptyState>
-          </div>
-        )}>
-        {sim && (
-          <div className="pointer-events-none absolute bottom-5 right-5 z-10 flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-[#0d0e13]/70 px-3 py-2 backdrop-blur-md">
-            <Badge tone={sim.status === "running" ? "violet" : "muted"} pulse={sim.status === "running"}>Live · {sim.status}</Badge>
-            <span className="text-[11.5px] text-ink-2">{sim.robot_profile ? <><span className="text-ink">{sim.robot_profile.name}</span> · </> : null}{sim.policies[sim.policy]} · episode <span className="mono">{sim.episode}</span></span>
-            {sim.reference_path.length > 1 && !sim.planned_path.length && <span className="hidden text-[11px] text-ink-3 md:inline">· blue route = A* reference</span>}
-          </div>
-        )}
-        <div className="relative z-10 flex h-full max-w-[560px] flex-col justify-center px-8 py-12 md:px-12">
-          <div className="mb-6 flex items-center gap-2 text-[12px]">
-            {navOnline ? (
-              <><StatusDot tone="good" pulse /><span className="text-good">Navigation system online · policy loaded</span></>
-            ) : (
-              <><StatusDot tone={online ? "warn" : "bad"} /><span className="text-ink-2">{online ? "Backend online · no navigation policy loaded" : "Backend offline · start it with python main.py studio"}</span></>
-            )}
-          </div>
-          <div className="mono mb-4 text-[11px] tracking-[0.22em] text-[#b3a9ff]">WELCOME TO NEXUS</div>
-          <h1 className="text-[46px] font-semibold leading-[0.98] tracking-[-0.04em] text-ink md:text-[66px]" aria-label="Teach robots to navigate.">
-            {["Teach robots", "to navigate."].map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-1" aria-hidden>
-                <motion.span className={clsx("block", i === 1 && "bg-gradient-to-r from-[#efecff] via-[#b9afff] to-[#7fb2ff] bg-clip-text text-transparent")}
-                  initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.85, delay: 0.1 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}>
-                  {line}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.38, ease: [0.2, 0.8, 0.2, 1] }}
-            className="mt-6 max-w-[450px] text-[15px] leading-relaxed text-ink-2">
-            Reinforcement learning lets a robot learn by trial and error - rewarded for reaching goals, penalised for collisions.
-            Pick a robot, train its policy and watch it navigate on its own.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-            className="mt-8 flex flex-wrap items-center gap-3">
-            <Button variant="primary" size="lg" className="h-12 px-6 text-[15px] transition-transform hover:-translate-y-0.5" onClick={launch} icon={<Play className="h-4 w-4" />}>Launch Simulation</Button>
-            <Button variant="secondary" size="lg" className="h-12 px-5" onClick={() => nav("/robots")} icon={<Shapes className="h-4 w-4" />}>Explore Robots</Button>
-            <button onClick={() => nav("/training")} className="group ml-1 inline-flex items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink">
-              Open Training Lab <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+      <HeroSection
+        className="-mx-4 -mt-4"
+        title={<>Welcome to NEXUS · explore the robots</>}
+        onTitleClick={() => nav("/robots")}
+        subtitle={{ regular: "Teach robots ", gradient: "to navigate." }}
+        description="Reinforcement learning lets a robot learn by trial and error - rewarded for reaching goals, penalised for collisions. Pick a robot, train its policy and watch it navigate on its own."
+        ctaText="Launch Simulation"
+        onCtaClick={launch}
+        secondaryActions={
+          <>
+            <button onClick={() => nav("/robots")} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-6 py-[15px] text-[14px] text-gray-200 transition-colors hover:border-white/20 hover:bg-white/[0.06]">
+              <Shapes className="h-4 w-4" /> Explore Robots
             </button>
-          </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.7 }}
-            className="mono mt-10 flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] tracking-[0.12em] text-ink-3">
+            <button onClick={() => nav("/training")} className="group inline-flex items-center gap-1.5 px-3 py-3 text-[14px] text-gray-400 hover:text-white">
+              Open Training Lab <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </>
+        }
+        meta={
+          <div className="mono flex flex-wrap justify-center gap-x-4 gap-y-1 pt-4 text-[10.5px] tracking-[0.12em] text-ink-3">
             <span>DOUBLE DQN</span><span>Q-LEARNING</span><span>A* / DIJKSTRA</span><span>24-BEAM LIDAR</span><span>SAFETY SHIELD</span><span>ROS 2 BRIDGE</span>
+          </div>
+        }
+        gridOptions={{ angle: 65, opacity: 0.55, cellSize: 50, lineColor: "#3b3852" }}
+        preview={
+          <motion.div initial={{ opacity: 0, y: 40 }} animate={leaving ? { opacity: 1, y: 0, scale: 1.04 } : { opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: leaving ? 0.42 : 0.9, delay: leaving ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+            className="overflow-hidden rounded-xl border border-white/10 bg-[#0c0d11] shadow-[0_40px_120px_-40px_rgba(139,124,246,0.45)]">
+            <div className="flex items-center gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
+              <span className="flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /></span>
+              <span className="text-[12px] text-ink-3">Live simulation</span>
+              <span className="ml-auto inline-flex items-center gap-2 text-[11.5px]">
+                {navOnline ? <><StatusDot tone="good" pulse /><span className="text-good">Policy loaded</span></>
+                  : <><StatusDot tone={online ? "warn" : "bad"} /><span className="text-ink-2">{online ? "No navigation policy loaded" : "Backend offline"}</span></>}
+              </span>
+            </div>
+            <div className="relative h-[420px] md:h-[520px]">
+              {sim ? (
+                <Scene3DView variant="hero" heroFraming="center" world={sim.world} robot={sim.robot} robotVisual={sim.robot_profile?.visual} trail={sim.trail} sensor={sim.sensor}
+                  plannedPath={sim.planned_path} referencePath={sim.reference_path} routeFromReference collisions={sim.collisions} outcome={sim.outcome} active={sim.status === "running"}
+                  fallback={<SimCanvas world={sim.world} robot={sim.robot} trail={sim.trail} sensor={sim.sensor} collisions={sim.collisions} outcome={sim.outcome}
+                    compact active={sim.status === "running"} options={{ grid: true, trail: true, sensors: true }} />} />
+              ) : (
+                <div className="flex h-full items-center"><EmptyState icon={<Bot className="h-4 w-4" />} title="Simulation not connected">The live robot appears here once the backend is online.</EmptyState></div>
+              )}
+              {sim && (
+                <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-[#0d0e13]/75 px-3 py-2 backdrop-blur-md">
+                  <Badge tone={sim.status === "running" ? "violet" : "muted"} pulse={sim.status === "running"}>Live · {sim.status}</Badge>
+                  <span className="text-[11.5px] text-ink-2">{sim.robot_profile ? <><span className="text-ink">{sim.robot_profile.name}</span> · </> : null}{sim.policies[sim.policy]} · episode <span className="mono">{sim.episode}</span></span>
+                </div>
+              )}
+              {sim && sim.reference_path.length > 1 && !sim.planned_path.length && (
+                <span className="pointer-events-none absolute bottom-5 right-5 hidden text-[11px] text-ink-3 md:inline">blue route = A* reference path</span>
+              )}
+            </div>
           </motion.div>
-        </div>
-      </Hero>
+        }
+      />
 
       {/* -------- performance summary -------- */}
       <Reveal className="grid gap-4 xl:grid-cols-[230px_minmax(0,1fr)]">
@@ -267,29 +271,6 @@ const DEEPER: { to: string; title: string; text: string; icon: typeof Info }[] =
   { to: "/scenarios", title: "Scenario Lab", text: "Generate traps, corridors and clutter; build benchmark scenario sets.", icon: MapIcon },
   { to: "/models", title: "Model Registry", text: "Every saved policy with its origin, compatibility and validation.", icon: Boxes },
 ];
-
-/** Full-bleed hero: live 3D scene behind, headline in front, scroll parallax (off with reduced motion). */
-function Hero({ scene, children, reduceMotion, leaving }: { scene: ReactNode; children: ReactNode; reduceMotion: boolean; leaving: boolean }) {
-  const main = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => { main.current = document.querySelector("main"); }, []);
-  const { scrollY } = useScroll({ container: main });
-  const sceneY = useTransform(scrollY, [0, 600], [0, reduceMotion ? 0 : 90]);
-  const fade = useTransform(scrollY, [0, 520], [1, reduceMotion ? 1 : 0.35]);
-  return (
-    <section className="hero-shell relative h-[560px] overflow-hidden rounded-[20px] md:h-[600px]" aria-label="NEXUS overview">
-      <motion.div className="absolute inset-0" style={{ y: sceneY, opacity: fade }}>
-        <motion.div className="absolute inset-0" animate={leaving ? { scale: 1.12, x: "-6%" } : { scale: 1, x: 0 }} transition={{ duration: 0.42, ease: [0.6, 0, 0.4, 1] }}>
-          {scene}
-        </motion.div>
-      </motion.div>
-      {/* legibility veil: obsidian on the text side, open on the scene side */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#0a0b0fF2_0%,#0a0b0fCC_30%,#0a0b0f33_58%,transparent_75%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#0a0b0f] to-transparent" />
-      <motion.div className="relative h-full" animate={leaving ? { opacity: 0, x: -24 } : { opacity: 1, x: 0 }} transition={{ duration: 0.3 }}>{children}</motion.div>
-      <motion.div className="pointer-events-none absolute inset-0 bg-[#0a0b0f]" initial={false} animate={{ opacity: leaving ? 0.85 : 0 }} transition={{ duration: 0.42 }} />
-    </section>
-  );
-}
 
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   return (
