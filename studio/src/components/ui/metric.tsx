@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Skeleton } from "./feedback";
 
 /** Compact metric panel. `value` null => explicit empty state, never a fake number. */
-export function Metric({ label, value, unit, sub, icon, loading, trend, accent, empty }: {
+export function Metric({ label, value, unit, sub, icon, loading, trend, accent, empty, spark }: {
   label: string;
   value: ReactNode | null;
   unit?: string;
@@ -14,6 +14,8 @@ export function Metric({ label, value, unit, sub, icon, loading, trend, accent, 
   accent?: boolean;
   /** Shown instead of "—" when value is null: what to do to get this number. */
   empty?: ReactNode;
+  /** Optional mini chart under the value (e.g. a sparkline of recent episodes). */
+  spark?: ReactNode;
 }) {
   const trendGood = trend ? (trend.delta >= 0) === trend.goodWhenUp : false;
   return (
@@ -37,6 +39,7 @@ export function Metric({ label, value, unit, sub, icon, loading, trend, accent, 
           </>
         )}
       </div>
+      {spark && value !== null && value !== undefined && !loading && <div className="mt-1.5">{spark}</div>}
       <div className="mt-1 flex min-h-[16px] items-center gap-2 text-[11.5px] text-ink-3">
         {trend && (
           <span className={clsx("mono", trendGood ? "text-good" : "text-bad")}>

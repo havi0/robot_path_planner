@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SimCanvas } from "../components/sim/SimCanvas";
 import { Scene3DView } from "../components/three/Scene3DView";
+import { AnimatedNumber, LidarRadar, rolling, Sparkline, TelemetryTicker } from "../components/dashboard/widgets";
+import { HowItLearns } from "../components/story/HowItLearns";
 import { HeroSection } from "../components/ui/hero-section-dark";
 import { useTilt } from "../components/ui/tilt";
 import { WorkflowSteps } from "../components/workflow/WorkflowSteps";
@@ -63,6 +65,15 @@ export function Overview() {
   const navOnline = online && !!sim && !!models?.dqn;
   const running = training?.status === "running" || training?.status === "paused";
   const robotUntrainable = sim?.robot_profile ? !sim.robot_profile.training : false;
+
+  const sparks = useMemo(() => {
+    const ep = episodes.slice(-200);
+    return {
+      reward: rolling(ep.map((e) => e.reward), 20),
+      success: rolling(ep.map((e) => (e.outcome === "success" ? 1 : 0)), 20),
+      collision: rolling(ep.map((e) => (e.outcome === "collision" ? 1 : 0)), 20),
+    };
+  }, [episodes]);
 
   const trend = useMemo(() => {
     if (episodes.length < 100) return null;
@@ -154,32 +165,49 @@ export function Overview() {
         }
       />
 
-      {/* -------- performance summary -------- */}
-      <Reveal className="grid gap-4 xl:grid-cols-[230px_minmax(0,1fr)]">
-        <div className="flex flex-col justify-center px-1 py-2">
-          <div className="eyebrow mb-1.5">Performance</div>
-          <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">Latest training run</h2>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">Measured from real episodes only. Hover a label to learn what it means.</p>
+      {/* -------- live telemetry ticker -------- */}
+      <TelemetryTicker sim={sim} />
+
+      {/* -------- mission control: live LiDAR + performance -------- */}
+      <Reveal className="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)]">
+        <div className="panel flex flex-col p-4">
+          <div className="flex items-baseline justify-between">
+            <div>
+              <div className="eyebrow mb-1">Live sensor</div>
+              <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-ink" data-learn="lidar">LiDAR scan</h2>
+            </div>
+            <span className="mono text-[10.5px] text-ink-3">{sim ? `${sim.sensor.ranges.length} beams · heading up` : ""}</span>
+          </div>
+          <div className="mt-3 flex-1"><LidarRadar sim={sim} /></div>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Metric label="Current episode" value={training?.episode ? int(training.episode) : null} accent={running}
-            sub={training?.experiment_id ? `${training.algorithm?.toUpperCase()} · ${training.status}` : "no run this session"} icon={<CircleDot className="h-3.5 w-3.5" />}
-            empty="Start a training run to see progress" />
-          <Metric label="Mean reward" value={training?.mean_reward != null ? fmt(training.mean_reward, 1) : null}
-            sub={training?.window ? `last ${training.window} episodes` : "train to populate"} icon={<Zap className="h-3.5 w-3.5" />}
-            empty="Appears after training episodes finish" />
-          <Metric label="Goal success" value={training?.success_rate != null ? pct(training.success_rate) : null} trend={trend}
-            sub={!trend && training?.window ? `last ${training.window} episodes` : !training?.window ? "train to populate" : undefined} icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-            empty="Share of episodes reaching the goal" />
-          <Metric label="Collision rate" value={training?.collision_rate != null ? pct(training.collision_rate) : null}
-            sub={training?.window ? `last ${training.window} episodes` : "train to populate"} icon={<XCircle className="h-3.5 w-3.5" />}
-            empty="Share of episodes ending in a crash" />
-          <Metric label="Avg path length" value={lastTest?.res.mean_path_length_success != null ? fmt(lastTest.res.mean_path_length_success) : null} unit="m"
-            sub={lastTest ? `last evaluation · ${lastTest.exp.name}` : "evaluate a policy"} icon={<Route className="h-3.5 w-3.5" />}
-            empty="Press Evaluate in the Training Lab" />
-          <Metric label="Training speed" value={training?.status === "running" && training.throughput ? int(training.throughput) : null} unit="steps/s"
-            sub={training?.status === "running" ? "measured, 10 s window" : "no active run"} icon={<Rocket className="h-3.5 w-3.5" />}
-            empty="Measured while training runs" />
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <div className="eyebrow mb-1">Performance</div>
+              <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">Latest training run</h2>
+            </div>
+            <p className="text-[12px] text-ink-3">Real episodes only{episodes.length > 1 ? ` · sparklines = last ${Math.min(episodes.length, 200)} training episodes` : ""}</p>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-3">
+            <Metric label="Current episode" value={training?.episode ? <AnimatedNumber value={training.episode} format={(v) => int(Math.round(v))} /> : null} accent={running}
+              sub={training?.experiment_id ? `${training.algorithm?.toUpperCase()} · ${training.status}` : "no run this session"} icon={<CircleDot className="h-3.5 w-3.5" />}
+              empty="Start a training run to see progress" />
+            <Metric label="Mean reward" value={training?.mean_reward != null ? <AnimatedNumber value={training.mean_reward} format={(v) => fmt(v, 1)} /> : null}
+              sub={training?.window ? `last ${training.window} episodes` : "train to populate"} icon={<Zap className="h-3.5 w-3.5" />}
+              empty="Appears after training episodes finish" spark={<Sparkline values={sparks.reward} />} />
+            <Metric label="Goal success" value={training?.success_rate != null ? <AnimatedNumber value={training.success_rate} format={pct} /> : null} trend={trend}
+              sub={!trend && training?.window ? `last ${training.window} episodes` : !training?.window ? "train to populate" : undefined} icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              empty="Share of episodes reaching the goal" spark={<Sparkline values={sparks.success} domain={[0, 1]} color="#3fb950" />} />
+            <Metric label="Collision rate" value={training?.collision_rate != null ? <AnimatedNumber value={training.collision_rate} format={pct} /> : null}
+              sub={training?.window ? `last ${training.window} episodes` : "train to populate"} icon={<XCircle className="h-3.5 w-3.5" />}
+              empty="Share of episodes ending in a crash" spark={<Sparkline values={sparks.collision} domain={[0, 1]} color="#d95926" />} />
+            <Metric label="Avg path length" value={lastTest?.res.mean_path_length_success != null ? <AnimatedNumber value={lastTest.res.mean_path_length_success} format={(v) => fmt(v)} /> : null} unit="m"
+              sub={lastTest ? `last evaluation · ${lastTest.exp.name}` : "evaluate a policy"} icon={<Route className="h-3.5 w-3.5" />}
+              empty="Press Evaluate in the Training Lab" />
+            <Metric label="Training speed" value={training?.status === "running" && training.throughput ? <AnimatedNumber value={training.throughput} format={(v) => int(Math.round(v))} /> : null} unit="steps/s"
+              sub={training?.status === "running" ? "measured, 10 s window" : "no active run"} icon={<Rocket className="h-3.5 w-3.5" />}
+              empty="Measured while training runs" />
+          </div>
         </div>
       </Reveal>
 
@@ -192,6 +220,9 @@ export function Overview() {
           <WorkflowSteps />
         </Reveal>
       )}
+
+      {/* -------- scrollytelling -------- */}
+      <HowItLearns experiments={experiments} reduceMotion={reduceMotion} />
 
       <Reveal className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {/* -------- activity -------- */}
