@@ -569,7 +569,9 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
             f = os.path.join(dist, path)
             if path and os.path.isfile(f) and os.path.commonpath([os.path.abspath(f), dist]) == os.path.abspath(dist):
                 return FileResponse(f)
-            return FileResponse(os.path.join(dist, "index.html"))
+            # index.html must be re-checked on every load so a rebuilt frontend shows up immediately
+            # (the hashed files under /assets can still be cached forever)
+            return FileResponse(os.path.join(dist, "index.html"), headers={"Cache-Control": "no-cache"})
 
     return app
 
