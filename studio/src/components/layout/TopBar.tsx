@@ -95,7 +95,15 @@ export function TopBar() {
       >
         Hardware mode enables the Hardware Bridge controls. It does <b className="text-ink">not</b> connect to or move a robot:
         a backend must be connected and the robot explicitly armed first.
-        {!hw?.ros2_available && <div className="mt-2 text-warn">ROS 2 is not installed on this machine, so no physical robot can be connected.</div>}
+        {!hw?.ros2_available && (
+          <div className="mt-2 space-y-1.5">
+            <div className="text-warn">This backend has no ROS 2, so a physical robot can't be connected from this window.</div>
+            <div className="text-ink-3">
+              You can still switch: the Hardware Bridge's <span className="text-ink-2">loopback</span> connection runs the full hardware pipeline on a simulated robot.
+              For a real robot, close this window and open <span className="text-ink-2">NEXUS Robotics Studio (ROS 2)</span>, which starts the backend inside WSL where ROS 2 is installed.
+            </div>
+          </div>
+        )}
       </ConfirmDialog>
     </header>
   );

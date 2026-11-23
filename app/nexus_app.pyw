@@ -7,6 +7,9 @@ Double-click (or use the Desktop / Start Menu shortcut) to:
   3. stop the backend again when the window is closed - but only if this launcher
      started it (a server you started yourself is left running).
 
+With --ros2 the backend runs inside WSL (Ubuntu) with ROS 2 Jazzy sourced, so the
+Hardware Bridge can connect to a real ROS 2 robot (see docs/HARDWARE.md, section 0).
+
 No extra dependencies. Logs: data/logs/app_launcher.log and data/logs/app_server.log.
 """
 import json
@@ -28,6 +31,13 @@ BROWSERS = [
     os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
 ]
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+ROS2 = "--ros2" in sys.argv
+WSL_DISTRO = os.environ.get("NEXUS_WSL_DISTRO", "Ubuntu")
+
+
+def wsl_path(p):
+    drive, rest = os.path.splitdrive(os.path.abspath(p))
+    return f"/mnt/{drive[0].lower()}" + rest.replace("\\", "/")
 
 
 def log(msg):
@@ -37,10 +47,13 @@ def log(msg):
 
 
 def server_status():
-    """'nexus' if a NEXUS backend answers, 'other' if something else holds the port, None if free."""
+    """'nexus' / 'nexus-ros2' if a NEXUS backend answers, 'other' if something else holds the port, None if free."""
     try:
         with urllib.request.urlopen(URL + "/api/health", timeout=1.5) as r:
-            return "nexus" if json.load(r).get("status") == "ok" else "other"
+            h = json.load(r)
+            if h.get("status") != "ok":
+                return "other"
+            return "nexus-ros2" if h.get("ros2_available") else "nexus"
     except urllib.error.HTTPError:
         return "other"
     except Exception:
@@ -58,14 +71,20 @@ def message(text):
 def start_server():
     os.makedirs(LOG_DIR, exist_ok=True)
     out = open(os.path.join(LOG_DIR, "app_server.log"), "a", encoding="utf-8")
-    exe = sys.executable
-    if exe.lower().endswith("pythonw.exe"):          # console-less interpreter for the server too
-        exe = exe[:-len("pythonw.exe")] + "python.exe" if os.path.exists(exe[:-len("pythonw.exe")] + "python.exe") else exe
-    proc = subprocess.Popen([exe, "-W", "ignore", os.path.join(ROOT, "main.py"), "studio", "--port", str(PORT)],
-                            cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+    if ROS2:
+        cmd = (f"source /opt/ros/jazzy/setup.bash && source ~/nexus-venv/bin/activate && cd '{wsl_path(ROOT)}' && "
+               f"exec python -W ignore main.py studio --port {PORT}")
+        proc = subprocess.Popen(["wsl.exe", "-d", WSL_DISTRO, "--", "bash", "-c", cmd],
+                                stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+    else:
+        exe = sys.executable
+        if exe.lower().endswith("pythonw.exe"):          # console-less interpreter for the server too
+            exe = exe[:-len("pythonw.exe")] + "python.exe" if os.path.exists(exe[:-len("pythonw.exe")] + "python.exe") else exe
+        proc = subprocess.Popen([exe, "-W", "ignore", os.path.join(ROOT, "main.py"), "studio", "--port", str(PORT)],
+                                cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
     log(f"started backend pid {proc.pid}")
     for _ in range(240):                              # model loading can take a while on first start
-        if server_status() == "nexus":
+        if (server_status() or "").startswith("nexus"):
             return proc
         if proc.poll() is not None:
             raise RuntimeError(f"the backend exited with code {proc.returncode} - see data/logs/app_server.log")
@@ -92,6 +111,9 @@ def main():
     if status == "other":
         message(f"Port {PORT} is used by another program. Close it, or set NEXUS_PORT to a free port.")
         return
+    if ROS2 and status == "nexus":
+        message("NEXUS is already running without ROS 2. Close the NEXUS window first, then start the ROS 2 shortcut.")
+        return
     try:
         if status is None:
             owned = start_server()
@@ -108,6 +130,9 @@ def main():
     finally:
         if owned is not None and owned.poll() is None:
             log("window closed - stopping backend")
+            if ROS2:                                  # stop the Linux process, not just the wsl.exe wrapper
+                subprocess.run(["wsl.exe", "-d", WSL_DISTRO, "--", "pkill", "-f", f"main.py studio --port {PORT}"],
+                               creationflags=NO_WINDOW, timeout=20)
             owned.terminate()
             try:
                 owned.wait(timeout=10)
