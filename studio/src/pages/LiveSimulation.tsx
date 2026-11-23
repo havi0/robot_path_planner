@@ -6,6 +6,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { SimCanvas, type Tool } from "../components/sim/SimCanvas";
 import { Scene3DView } from "../components/three/Scene3DView";
+import { beamInfluence, ExplainPanel } from "../components/sim/ExplainPanel";
 import { COMPAT_LABEL } from "../components/workflow/WorkflowSteps";
 import { Button } from "../components/ui/button";
 import { Field, NumberInput, Select, Switch, TextInput } from "../components/ui/controls";
@@ -198,7 +199,7 @@ export function LiveSimulation() {
             <>
               {view === "3d" ? (
                 <>
-                  <Scene3DView variant="studio" world={sim.world} robot={sim.robot} robotVisual={sim.robot_profile?.visual} trail={sim.trail} sensor={sim.sensor} plannedPath={sim.planned_path}
+                  <Scene3DView variant="studio" world={sim.world} robot={sim.robot} robotVisual={sim.robot_profile?.visual} beamInfluence={beamInfluence(sim)} trail={sim.trail} sensor={sim.sensor} plannedPath={sim.planned_path}
                     referencePath={sim.reference_path} collisions={sim.collisions} outcome={sim.outcome} active={running}
                     showSensors={prefs.sim.showSensors} showTrail={prefs.sim.showTrail} showReference={prefs.sim.showReference} cameraMode={prefs.sim.camera ?? "orbit"}
                     fallback={<SimCanvas world={sim.world} robot={sim.robot} robotStep={sim.episode * 100000 + sim.telemetry.steps} trail={sim.trail} sensor={sim.sensor}
@@ -236,6 +237,7 @@ export function LiveSimulation() {
       {/* -------- side panels -------- */}
       <aside className="flex w-[330px] shrink-0 flex-col gap-4 overflow-y-auto">
         <LayoutBar />
+        <ExplainPanel sim={sim} />
         {prefs.workspace.layout.panels.map((pid) =>
           pid === "telemetry" ? <Telemetry key={pid} sim={sim} fields={prefs.workspace.layout.telemetry} />
             : pid === "analysis" ? <PathAnalysis key={pid} sim={sim} />

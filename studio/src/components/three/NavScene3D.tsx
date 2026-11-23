@@ -21,6 +21,8 @@ export interface NavScene3DProps {
   robot?: RobotPose | null;
   /** Visual of the selected robot (from the live snapshot); defaults to the reference robot. */
   robotVisual?: RobotVisual | null;
+  /** Per-beam influence on the DQN's decision, 0..1 (decision explanation); highlights beams. */
+  beamInfluence?: number[] | null;
   trail?: Vec2[];
   sensor?: SensorState | null;
   plannedPath?: Vec2[];
@@ -349,8 +351,9 @@ function Route({ f, points, color, animate }: { f: Frame; points: Vec2[]; color:
 }
 
 // ------------------------------------------------------------------ robot
-function Robot({ f, pose, radius, visual, collided, active, sensor, showSensors, animate, poseRef }: {
+function Robot({ f, pose, radius, visual, collided, active, sensor, showSensors, animate, poseRef, influence }: {
   f: Frame; pose: RobotPose; radius: number; visual: RobotVisual; collided: boolean; active: boolean; sensor?: SensorState | null; showSensors: boolean; animate: boolean;
+  influence?: number[] | null;
   poseRef: React.MutableRefObject<THREE.Vector3>;
 }) {
   const g = useRef<THREE.Group>(null);
@@ -376,20 +379,30 @@ function Robot({ f, pose, radius, visual, collided, active, sensor, showSensors,
   const beamY = bodyHeight(visual);
   const beams = useMemo(() => {
     if (!sensor || !showSensors) return null;
-    const pos: number[] = [], hits: number[] = [];
+    const pos: number[] = [], hits: number[] = [], col: number[] = [], hcol: number[] = [];
+    const base = new THREE.Color(C.violet).multiplyScalar(0.28), hot = new THREE.Color(C.orange), pt = new THREE.Color(C.lavender);
     sensor.angles.forEach((a, i) => {
       const r = sensor.ranges[i] ?? sensor.max_range;
       const x = Math.cos(a) * r, z = -Math.sin(a) * r;
+      const k = influence?.[i] ?? 0;                       // explanation: how much this beam drove the decision
+      const c = base.clone().lerp(hot, k);
       pos.push(0, beamY, 0, x, beamY, z);
-      if (sensor.ranges[i] !== null && r < sensor.max_range - 1e-3) hits.push(x, beamY, z);
+      col.push(c.r * 0.4, c.g * 0.4, c.b * 0.4, c.r, c.g, c.b);
+      if (sensor.ranges[i] !== null && r < sensor.max_range - 1e-3) {
+        hits.push(x, beamY, z);
+        const h = pt.clone().lerp(hot, k);
+        hcol.push(h.r, h.g, h.b);
+      }
     });
     const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    lg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     const hg = new THREE.BufferGeometry(); hg.setAttribute("position", new THREE.Float32BufferAttribute(hits, 3));
+    hg.setAttribute("color", new THREE.Float32BufferAttribute(hcol, 3));
     return {
-      lines: new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: C.violet, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending })),
-      pts: new THREE.Points(hg, new THREE.PointsMaterial({ color: C.lavender, size: 0.05, map: dot(), transparent: true, opacity: 0.95, depthWrite: false, alphaTest: 0.02 })),
+      lines: new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })),
+      pts: new THREE.Points(hg, new THREE.PointsMaterial({ vertexColors: true, size: 0.05, map: dot(), transparent: true, opacity: 0.95, depthWrite: false, alphaTest: 0.02 })),
     };
-  }, [sensor, showSensors, beamY]);
+  }, [sensor, showSensors, beamY, influence]);
   useEffect(() => () => { if (beams) { [beams.lines, beams.pts].forEach((o) => { o.geometry.dispose(); (o.material as THREE.Material).dispose(); }); } }, [beams]);
 
   const R = radius;
@@ -555,7 +568,7 @@ function Scene(p: NavScene3DProps & { animate: boolean }) {
       {p.collisions && <CollisionMarks f={f} points={p.collisions} />}
       {p.robot && (
         <Robot f={f} pose={p.robot} radius={p.world.robot_radius} visual={p.robotVisual ?? DEFAULT_VISUAL} collided={!!p.robot.collided || p.outcome === "collision"} active={!!p.active}
-          sensor={p.sensor} showSensors={p.showSensors !== false} animate={p.animate} poseRef={robotPos} />
+          sensor={p.sensor} showSensors={p.showSensors !== false} animate={p.animate} poseRef={robotPos} influence={p.beamInfluence} />
       )}
       <Dust f={f} animate={p.animate} count={p.variant === "hero" ? 200 : 110} />
       {p.variant === "hero" ? <HeroRig f={f} animate={p.animate} center={p.heroFraming === "center"} /> : <StudioRig f={f} mode={p.cameraMode ?? "orbit"} robotPos={robotPos} animate={p.animate} />}

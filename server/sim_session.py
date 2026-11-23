@@ -16,6 +16,7 @@ from environment.nav_env import NavigationEnv
 from environment.world import World
 from evaluation.evaluate import plan_with_fallback
 from navigation import robots as R
+from navigation.explain import explain_decision
 from navigation.policies import DQNPolicy, QTablePolicy, RecoveryWrapper, path_follower
 from evaluation.recorder import Runner, classify_collision, make_episode
 from scenarios.io import world_to_dict
@@ -209,6 +210,23 @@ class SimSession:
         self.rec = {k: [] for k in ("x", "y", "theta", "dist", "min_range", "action", "reward", "v", "w", "safety")}
         self.rec_terms, self.rec_interventions, self.rec_collision = {}, 0, None
         self._rec_state()
+        self._explain(self.obs, preview=True)
+
+    def _explain(self, obs, preview=False):
+        """Why the DQN picks its action for `obs` (None for planners / Q-learning)."""
+        self.explanation = None
+        if self.policy_key not in ("dqn", "dqn_recovery"):
+            return
+        entry = self.models.get("dqn")
+        if not entry:
+            return
+        try:
+            source = "preview" if preview else getattr(self.policy, "last_source", "policy")
+            self.explanation = explain_decision(entry[0], obs, self.env.action_set.names,
+                                                beam_angles(self.cfg.sensor.num_beams, self.cfg.sensor.fov_deg),
+                                                self.cfg.sensor.max_range, source=source)
+        except Exception as e:          # explanations must never break the simulator
+            self.explanation = {"available": False, "summary": f"Explanation unavailable: {e}"}
 
     # ------------------------------------------------------------ stepping
     def _step(self):
@@ -216,7 +234,9 @@ class SimSession:
             self.status = "finished"
             return
         core = self.env.core
+        decision_obs = self.obs
         action = self.policy.act(self.obs, core.last_pose, core.goal)
+        self._explain(decision_obs)
         pre_pose, pre_reading = core.last_pose, core.last_reading
         self.obs, r, term, trunc, info = self.env.step(action)
         for k, v in info["reward_terms"].items():
@@ -527,6 +547,7 @@ class SimSession:
                 "policy": self.policy_key, "policies": POLICIES, "shield": self.shield, "speed": self.speed,
                 "robot_profile": R.public(self.robot),
                 "policy_compat": {k: self.policy_compat(k) for k in POLICIES},
+                "explanation": getattr(self, "explanation", None),
                 "config": dict(self.config), "world_version": self.world_version,
                 "world": {"width": world.width, "height": world.height, "rects": world.rects.round(4).tolist(),
                           "movers": world.movers[:, :2].round(4).tolist(), "mover_radius": world.mover_radius,
