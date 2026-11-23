@@ -70,6 +70,12 @@ export function LidarRadar({ sim }: { sim: SimSnapshot | null }) {
     return best as { r: number; a: number } | null;
   }, [scan]);
   const radius = sim?.world.robot_radius ?? 0.15;
+  const infl = useMemo(() => {
+    const e = sim?.explanation;
+    if (!e?.available || !e.beams?.length) return [] as number[];
+    const max = Math.max(...e.beams.map((b) => b.importance), 1e-6);
+    return e.beams.map((b) => (b.obstacle && b.importance > 0 ? b.importance / max : 0));
+  }, [sim?.explanation]);
   const clearance = nearest ? nearest.r - radius : null;
   return (
     <div className="relative">
@@ -104,7 +110,7 @@ export function LidarRadar({ sim }: { sim: SimSnapshot | null }) {
             <polygon points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} fill="url(#radar-fill)" stroke="#9085e9" strokeOpacity={0.7} strokeWidth={1.2} strokeLinejoin="round" />
             {pts.map((p, i) => (
               <g key={i}>
-                <line x1={C} y1={C} x2={p.x} y2={p.y} stroke="#8b7cf6" strokeOpacity={0.18} />
+                <line x1={C} y1={C} x2={p.x} y2={p.y} stroke={infl[i] > 0.15 ? "#ec835a" : "#8b7cf6"} strokeOpacity={infl[i] > 0.15 ? 0.3 + 0.6 * infl[i] : 0.18} strokeWidth={infl[i] > 0.15 ? 1.6 : 1} />
                 {p.hit && <circle cx={p.x} cy={p.y} r={2.4} fill={p.r !== null && p.r - radius < 0.25 ? "#f0524f" : "#c4bcff"} />}
               </g>
             ))}

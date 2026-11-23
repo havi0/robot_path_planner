@@ -100,8 +100,23 @@ export interface RobotState {
   notes?: string[];
 }
 
+export interface Explanation {
+  available: boolean;
+  source?: "policy" | "recovery" | "preview";
+  method?: string;
+  q_values: Record<string, number>;
+  network_choice: string;
+  margin: number;
+  runner_up: string | null;
+  beams: { index: number; angle_deg: number; range_m: number; obstacle: boolean; importance: number; flips_to: string | null }[];
+  groups: { label: string; importance: number; flips_to: string | null }[];
+  factors: { label: string; importance: number; flips_to: string | null; beam?: number }[];
+  summary: string;
+}
+
 export interface SimSnapshot {
   status: SimStatus;
+  explanation?: Explanation | null;
   robot_profile?: RobotProfile;
   policy_compat?: Record<string, PolicyCompat>;
   episode: number;

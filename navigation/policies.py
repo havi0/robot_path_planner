@@ -72,6 +72,7 @@ class RecoveryWrapper(Policy):
         self.rng = np.random.default_rng(self.seed)   # reproducible per episode
         self.history = []
         self.remaining = 0
+        self.last_source = "policy"
         self.turn_dir = self.turns[0]
 
     def act(self, observation, pose, goal):
@@ -85,10 +86,12 @@ class RecoveryWrapper(Policy):
                 self.history = []
         if self.remaining > 0:
             self.remaining -= 1
+            self.last_source = "recovery"        # read by decision explanations
             front = observation[: self.n_beams][self.front].min() * self.max_range
             if front > self.front_clearance and self.rng.random() < 0.6:
                 return self.fwd
             return self.turn_dir
+        self.last_source = "policy"
         return self.inner.act(observation, pose, goal)
 
 
