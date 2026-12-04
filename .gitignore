@@ -9,3 +9,6 @@ firmware/esp32_robot/.pio/
 # ablation / matrix logs
 runs/ablation/
 runs/*_log.txt
+
+# slide decks contain personal details - never publish
+presentation/
