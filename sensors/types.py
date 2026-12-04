@@ -30,6 +30,10 @@ class SensorReading:
     # Simulation: sub-rays per beam; hardware: the raw LiDAR scan.
     safety_ranges: Optional[np.ndarray] = None
     safety_angles: Optional[np.ndarray] = None
+    # Set only by the simulator: safety_ranges is laid out as `sector_subrays` rays per policy
+    # beam (beam-major). Hardware raw scans leave it None (their policy ranges are already
+    # sector-minimised by resample_scan).
+    sector_subrays: Optional[int] = None
 
     @property
     def valid_mask(self):

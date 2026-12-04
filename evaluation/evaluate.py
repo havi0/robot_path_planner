@@ -12,6 +12,7 @@ from config import Config
 from evaluation.metrics import EpisodeMetrics, aggregate
 from navigation.actions import DiscreteActionSpace
 from navigation.controller import NavigationController
+from navigation.memory import memory_from_config, policy_input_dim
 from navigation.policies import DQNPolicy, PathFollowerPolicy, QTablePolicy, RecoveryWrapper
 from safety.safety_layer import SafetyLayer
 from sensors.observation import observation_builder_from_config
@@ -39,11 +40,20 @@ def load_checkpoint(path):
 def load_dqn(path):
     ckpt = load_checkpoint(path)
     cfg = Config.wrap(ckpt["config"])
-    obs_dim = observation_builder_from_config(cfg).dim
-    agent = DQNAgent(obs_dim, DiscreteActionSpace.from_config(cfg).n, cfg.dqn)
+    attach_memory = memory_attacher(cfg)
+    agent = DQNAgent(policy_input_dim(cfg), DiscreteActionSpace.from_config(cfg).n, cfg.dqn)
     agent.load_state_dict(ckpt["agent"], weights_only=True)
     agent.q.eval()
+    attach_memory(agent)
     return agent, cfg
+
+
+def memory_attacher(cfg):
+    """Returns f(agent) that gives the agent a memory factory when its config uses memory."""
+    def attach(agent):
+        agent.memory_factory = None if memory_from_config(cfg).is_identity else (lambda: memory_from_config(cfg))
+        return agent
+    return attach
 
 
 def make_discretizer(cfg):
@@ -63,9 +73,9 @@ def dqn_method(agent):
     return Method("DQN", DQNPolicy(agent))
 
 
-def with_recovery(method, cfg):
+def with_recovery(method, cfg, escape="random"):
     p = RecoveryWrapper(method.policy, DiscreteActionSpace.from_config(cfg),
-                        beam_angles(cfg.sensor.num_beams, cfg.sensor.fov_deg), cfg.sensor.max_range)
+                        beam_angles(cfg.sensor.num_beams, cfg.sensor.fov_deg), cfg.sensor.max_range, escape=escape)
     return Method(p.name, p)
 
 

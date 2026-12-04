@@ -3,14 +3,14 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Cable, Lock, OctagonX, Plug,
 import { useEffect, useRef, useState } from "react";
 import { SimCanvas } from "../components/sim/SimCanvas";
 import { Button } from "../components/ui/button";
-import { Field, NumberInput, Segmented, Slider, TextInput } from "../components/ui/controls";
+import { Field, NumberInput, Segmented, Select, Slider, TextInput } from "../components/ui/controls";
 import { Badge, EmptyState, Tag } from "../components/ui/feedback";
 import { ConfirmDialog, Dialog, useAction } from "../components/ui/overlay";
 import { KeyValue, Panel } from "../components/ui/panel";
 import { api } from "../lib/api";
 import { fmt, humanize, isTypingTarget, pct } from "../lib/format";
 import { useLive } from "../lib/live";
-import type { HardwareSnapshot } from "../lib/types";
+import { nearTracks, type HardwareSnapshot } from "../lib/types";
 
 export function HardwareBridge() {
   const hw = useLive((s) => s.hardware);
@@ -96,6 +96,29 @@ export function HardwareBridge() {
               The software e-stop depends on this computer, the network and the robot driver. It does <b>not</b> replace a physical emergency stop that cuts motor power.
             </div>
           </Panel>
+          <Panel title="Safety mode" eyebrow="Moving obstacles" dense>
+            {hw?.shield_modes && (
+              <>
+                <Select
+                  value={hw.shield_mode ?? "basic"}
+                  disabled={!online || hw.mode === "autonomous"}
+                  onChange={(v) => run(() => api.hardware.shieldMode(v), `Safety mode: ${hw.shield_modes?.find((m) => m.id === v)?.label}`)}
+                  options={hw.shield_modes.map((m) => ({ value: m.id, label: m.label }))}
+                />
+                <div className="mt-2 text-[11px] leading-relaxed text-ink-3">{hw.shield_modes.find((m) => m.id === hw.shield_mode)?.detail}</div>
+                {hw.shield_mode !== "basic" && (
+                  <div className="mt-2 rounded-lg border border-[#e3b34133] bg-[#e3b3410a] p-2.5 text-[11.5px] leading-relaxed text-[#e9cf86]">
+                    Not yet tested on the real robot. {hw.shield_mode === "improved" ? "Checks every 0.125 s: the LiDAR should deliver a scan at least every ~0.15 s. " : ""}The escape can back up at up to {hw.shield_mode === "improved" ? "0.25" : "0.15"} m/s - keep the area behind the robot clear.
+                  </div>
+                )}
+                {hw.mode === "autonomous" && <div className="mt-2 text-[11px] text-ink-3">Stop autonomous navigation to change the mode.</div>}
+              </>
+            )}
+            {connected && hw?.shield_mode !== "basic" && (
+              <KeyValue label="Moving obstacles tracked" value={`${nearTracks(hw?.tracked_movers).length} within 2 m${(hw?.telemetry?.safety ?? []).includes("evasive") ? " · escaping" : ""}`}
+                tone={(hw?.telemetry?.safety ?? []).includes("evasive") ? "warn" : undefined} />
+            )}
+          </Panel>
           <Panel title="Command limits" eyebrow="Enforced server-side" dense>
             {hw && <>
               <KeyValue label="Max linear (safety layer)" value={`${hw.limits.max_linear} m/s`} />
@@ -116,6 +139,7 @@ export function HardwareBridge() {
             {connected && hw?.world ? (
               <>
                 <SimCanvas world={hw.world} robot={hw.telemetry?.pose ?? null} trail={hw.trail}
+                  trackedMovers={hw.tracked_movers ?? []} escaping={(hw.telemetry?.safety ?? []).includes("evasive")}
                   sensor={hw.telemetry?.sensor ? { ranges: hw.telemetry.sensor.ranges, angles: hw.telemetry.sensor.angles, max_range: hw.telemetry.sensor.max_range } : null}
                   options={{ grid: true, trail: true, sensors: true }} active={hw.mode !== "idle"} showControls annotation="LOOPBACK · SIMULATED BACKEND" />
                 <div className="pointer-events-none absolute left-3 top-8"><Badge tone="info">Simulated - not a physical robot</Badge></div>

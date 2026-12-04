@@ -55,6 +55,8 @@ export interface TrainRequest {
   randomization?: boolean;
   eval_every?: number;
   curriculum?: { enabled: boolean; types: string[]; threshold: number; window: number; min_episodes: number };
+  moving_obstacles_max?: number;   // extra moving obstacles per training episode, 0..max (0 = none)
+  mover_inputs?: boolean;          // experimental: tracked movers added to the observation (DQN only)
   robot?: { id: string; custom?: CustomRobot };
 }
 
@@ -73,6 +75,7 @@ export const api = {
     speed: (steps_per_second: number) => post("/api/sim/speed", { steps_per_second }),
     policy: (policy: string) => post("/api/sim/policy", { policy }),
     shield: (enabled: boolean) => post("/api/sim/shield", { enabled }),
+    shieldMode: (mode: string) => post("/api/sim/shield_mode", { mode }),
     config: (cfg: Partial<SimConfig>) => post<SimSnapshot>("/api/sim/config", cfg),
     goal: (x: number, y: number) => post("/api/sim/goal", { x, y }),
     start: (x: number, y: number, theta?: number) => post("/api/sim/start", { x, y, theta }),
@@ -115,5 +118,6 @@ export const api = {
     manual: (v: number, w: number) => post("/api/hardware/manual", { v, w }),
     deploy: (goal?: [number, number]) => post<HardwareSnapshot>("/api/hardware/deploy", { goal }),
     stop: () => post<HardwareSnapshot>("/api/hardware/stop"),
+    shieldMode: (mode: string) => post<HardwareSnapshot>("/api/hardware/shield_mode", { mode }),
   },
 };

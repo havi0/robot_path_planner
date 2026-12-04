@@ -9,14 +9,17 @@ import time
 
 import torch
 
-from agent.dqn import DQNAgent
+from agent.dqn import DQNAgent, NStepAccumulator
 from environment.nav_env import NavigationEnv
-from evaluation.evaluate import dqn_method, evaluate_method, validation_seeds
+from evaluation.evaluate import dqn_method, evaluate_method, load_dqn, memory_attacher, run_episode, validation_seeds
+from evaluation.metrics import aggregate
+from navigation.memory import memory_from_config
+from scenarios.io import world_from_dict
 from training.logger import CSVLogger, make_run_dir, plain, snapshot_config
 
 
 class DQNTrainer:
-    def __init__(self, cfg, run_dir=None, seed=None, quiet=False):
+    def __init__(self, cfg, run_dir=None, seed=None, quiet=False, init_from=None, hard_pool=None):
         self.cfg = cfg
         self.seed = cfg.training.seed if seed is None else seed
         torch.set_num_threads(cfg.training.torch_threads)
@@ -24,9 +27,23 @@ class DQNTrainer:
         os.makedirs(self.run_dir, exist_ok=True)
         snapshot_config(cfg, self.run_dir)
         self.env = NavigationEnv(cfg, mode="train", use_safety=cfg.training.use_safety_shield)
-        self.agent = DQNAgent(self.env.observation_space.shape[0], self.env.action_space.n, cfg.dqn, self.seed)
-        self.obs, _ = self.env.reset(seed=self.seed)
-        self.reset_options = None      # dict, or callable returning one per episode (curriculum)
+        self.memory = memory_from_config(cfg)
+        self.agent = DQNAgent(self.memory.dim, self.env.action_space.n, cfg.dqn, self.seed)
+        memory_attacher(cfg)(self.agent)
+        if init_from:                          # warm start (e.g. fine-tuning on failure-finder maps)
+            src, _ = load_dqn(init_from)
+            self.agent.q.load_state_dict(src.q.state_dict())
+            self.agent.q_target.load_state_dict(src.q.state_dict())
+        self.nstep = NStepAccumulator(cfg.dqn.get("n_step", 1), cfg.dqn.gamma)
+        self.mixer = None
+        if (cfg.training.get("scenario_mix") or {}).get("p_scenario", 0) > 0 or hard_pool:
+            from training.mix import EpisodeMixer
+            self.mixer = EpisodeMixer(cfg, self.seed, hard_pool)
+        self.reset_options = self.mixer if self.mixer else None   # dict, or callable returning one per episode
+        self.obs, _ = self.env.reset(seed=self.seed, options=self.reset_options() if self.reset_options else None)
+        self.memory.reset()
+        self.x = self.memory.push(self.obs)
+        self._val_scenarios = None
         self.quiet = quiet
         self.total_steps = 0
         self.episode = 0
@@ -48,9 +65,12 @@ class DQNTrainer:
         """One environment step + learning update. Returns the episode summary
         dict when an episode finished during this step, else None."""
         c = self.cfg.dqn
-        action = self.agent.act(self.obs, self.epsilon)
+        action = self.agent.act(self.x, self.epsilon)
         nxt, reward, term, trunc, info = self.env.step(action)
-        self.agent.buffer.add(self.obs, action, reward, nxt, term)
+        x_next = self.memory.push(nxt)
+        for t in self.nstep.push(self.x, action, reward, x_next, term, trunc):
+            self.agent.buffer.add(*t)
+        self.x = x_next
         self.total_steps += 1
         if self.total_steps >= c.learning_starts and self.total_steps % c.train_freq == 0:
             self.last_loss = self.agent.update()
@@ -73,6 +93,8 @@ class DQNTrainer:
             self.ep_return, self.ep_len = 0.0, 0
             opts = self.reset_options() if callable(self.reset_options) else self.reset_options
             self.obs, _ = self.env.reset(options=opts)
+            self.memory.reset()
+            self.x = self.memory.push(self.obs)
             if not self.quiet and self.episode % self.cfg.training.log_every_episodes == 0:
                 self._print_progress()
 
@@ -89,17 +111,32 @@ class DQNTrainer:
               f"return {ret:7.2f}  success {sr:.2f}  collision {cr:.2f}  "
               f"loss {self.last_loss:.4f}  [{time.perf_counter() - self.t0:.0f}s]", flush=True)
 
+    def _validation_scenarios(self):
+        if self._val_scenarios is None:
+            from training.mix import validation_scenarios
+            per = int(self.cfg.training.get("validation_scenarios_per_type", 0))
+            self._val_scenarios = validation_scenarios(self.cfg.robot.radius, per) if per > 0 else []
+        return self._val_scenarios
+
     def evaluate(self):
+        """Validation for checkpoint selection: held-out random maps, plus (if configured) fixed
+        validation scenarios of every type. Never touches the test maps or the benchmark."""
         self.agent.q.eval()
         n = self.cfg.training.eval_episodes
-        stats, _ = evaluate_method(self.cfg, dqn_method(self.agent), validation_seeds(self.cfg, n))
+        method = dqn_method(self.agent)
+        _, eps = evaluate_method(self.cfg, method, validation_seeds(self.cfg, n))
+        for sc in self._validation_scenarios():
+            eps.append(run_episode(self.cfg, method, sc["seed"], world=world_from_dict(sc["world"])))
+        stats = aggregate(eps)
         self.agent.q.train()
         row = {"total_steps": self.total_steps, "episode": self.episode,
                **{k: round(v, 4) for k, v in stats.items()}}
         self.eval_history.append(row)
         self.eval_log.log(row)
         self.save("last.pt", stats)
-        score = (stats["success_rate"], -stats["collision_rate"])
+        w = float(self.cfg.training.get("selection_collision_weight", 0.0))
+        score = (stats["success_rate"] - w * stats["collision_rate"], -stats["collision_rate"]) if w \
+            else (stats["success_rate"], -stats["collision_rate"])
         if self.best_score is None or score > self.best_score:
             self.best_score = score
             self.save("best.pt", stats)
@@ -125,8 +162,8 @@ class DQNTrainer:
         return os.path.join(self.run_dir, "best.pt")
 
 
-def train_dqn(cfg, run_dir=None, export_to="models/dqn.pt"):
-    trainer = DQNTrainer(cfg, run_dir)
+def train_dqn(cfg, run_dir=None, export_to="models/dqn.pt", init_from=None, hard_pool=None):
+    trainer = DQNTrainer(cfg, run_dir, init_from=init_from, hard_pool=hard_pool)
     print(f"Training DQN for {cfg.training.total_steps} steps -> {trainer.run_dir}")
     best = trainer.train()
     if export_to:

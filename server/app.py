@@ -83,6 +83,10 @@ class ShieldReq(BaseModel):
     enabled: bool
 
 
+class ShieldModeReq(BaseModel):
+    mode: str
+
+
 class SimConfigReq(BaseModel):
     width: Optional[float] = None
     height: Optional[float] = None
@@ -126,6 +130,8 @@ class TrainReq(BaseModel):
     randomization: Optional[bool] = None
     eval_every: Optional[int] = None
     curriculum: Optional[dict] = None
+    moving_obstacles_max: Optional[int] = None   # extra moving obstacles per training episode (0..max)
+    mover_inputs: Optional[bool] = None          # experimental: tracked movers in the observation (DQN)
     robot: Optional[dict] = None          # {"id": ..., "custom": {...}}; omitted = reference robot
 
 
@@ -354,6 +360,14 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
         svc(request, "sim").set_shield(req.enabled)
         return {"shield": req.enabled}
 
+    @app.post("/api/sim/shield_mode")
+    def sim_shield_mode(req: ShieldModeReq, request: Request):
+        from safety.modes import MODES
+        if req.mode not in MODES:
+            raise HTTPException(400, f"unknown shield mode {req.mode!r}")
+        svc(request, "sim").set_shield_mode(req.mode)
+        return {"shield_mode": req.mode}
+
     @app.post("/api/sim/config")
     def sim_config(req: SimConfigReq, request: Request):
         svc(request, "sim").apply_config(req.model_dump(exclude_unset=True))
@@ -532,6 +546,14 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
         if req.goal is not None and len(req.goal) != 2:
             raise HTTPException(400, "goal must be [x, y]")
         svc(request, "hardware").deploy(req.goal)
+        return svc(request, "hardware").snapshot()
+
+    @app.post("/api/hardware/shield_mode")
+    def hw_shield_mode(req: ShieldModeReq, request: Request):
+        from safety.modes import MODES
+        if req.mode not in MODES:
+            raise HTTPException(400, f"unknown shield mode {req.mode!r}")
+        svc(request, "hardware").set_shield_mode(req.mode)
         return svc(request, "hardware").snapshot()
 
     @app.post("/api/hardware/stop")

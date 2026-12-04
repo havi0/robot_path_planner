@@ -16,6 +16,7 @@ from scenarios.analyzer import analyze_world
 from scenarios.generator import EVAL_SEED_OFFSET, SCENARIO_TYPES, TRAIN_SEED_LIMIT, generate_scenario
 from scenarios.io import world_from_dict, world_to_dict
 from server.catalog import compatibility_issues
+from navigation.policies import network_input
 
 BENCHMARK_ID = "benchmark-v1"
 
@@ -191,7 +192,7 @@ class ResearchService:
                 for r in range(repeats):
                     job.progress(done, total, f"{POLICY_NAMES[key]} on {sc['name']} (run {r + 1})")
                     seed = 10_000 * (1 + r) + (sc["seed"] % 10_000)
-                    cond = {"sensor_noise": sensor_noise, "motion_noise": motion_noise, "shield": shield}
+                    cond = {"sensor_noise": sensor_noise, "motion_noise": motion_noise, "shield": shield, "recovery": "open_space"}
                     ep = record_episode(self.cfg, sc["world"], key, cond, seed, agent, acfg, source="benchmark",
                                         model=meta, scenario={"id": sc["id"], "type": sc["type"], "name": sc["name"],
                                                               "difficulty": sc["difficulty"]["score"]}, run_id=run_id)
@@ -360,7 +361,7 @@ class ResearchService:
         detail = runner.observation_detail()
         q = None
         if ep["policy"] in ("dqn", "dqn_recovery") and agent is not None:
-            qv = agent.q_values(runner.obs)
+            qv = agent.q_values(network_input(runner.policy, runner.obs))
             q = {name: round(float(v), 4) for name, v in zip(runner.env.action_set.names, qv)}
         return {"step": k, "recorded_action": ep["steps"]["action"][k], "pose": {"x": ep["steps"]["x"][k], "y": ep["steps"]["y"][k],
                 "theta": ep["steps"]["theta"][k]}, "observation": detail, "q_values": q, "restoration": rest,

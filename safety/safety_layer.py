@@ -73,13 +73,48 @@ class SafetyLayer:
         self.override = ManualOverride()
         self.last_output = STOP
         self.intervention_count = 0
+        # Predictive mode (safety.predictive): track moving obstacles and check predicted conflicts.
+        self.predictive = bool(scfg.get("predictive", False))
+        self.tracker = None
+        self.moving = []
+        self.evading = None                  # escape arc under way (sustained evasion), for commitment
+        self._scan_pts, self._ego_t, self._ego_vt, self._ego_wt = None, 0.0, 0.0, 0.0
+        if self.predictive:
+            from safety.motion_tracker import MotionTracker
+            self.tracker = MotionTracker()
 
     def reset_motion_state(self):
         self.last_output = STOP
+        if self.tracker:
+            self.tracker.reset()
+            self.moving = []
+        self.evading = None
+        self._scan_pts, self._ego_t, self._ego_vt, self._ego_wt = None, 0.0, 0.0, 0.0
 
     def filter(self, requested, reading, now, connected, dt):
         reasons = []
+        if self.tracker is not None and reading is not None:
+            # Ego motion since the tracker last saw a NEW scan. When the shield runs faster than the
+            # LiDAR (safety.substeps on a ~7 Hz YDLIDAR X2) the same scan (identical points) can arrive
+            # twice; feeding it again would read as "nothing moved" and halve mover speeds, so a repeat
+            # within one LiDAR period (repeat_scan_s) is skipped and its elapsed motion carried over
+            # (average v, w over the interval). Older repeats are real: a still robot in a still room
+            # sees identical scans, and skipping those forever would freeze stale mover tracks.
+            self._ego_t += dt
+            self._ego_vt += self.last_output.v * dt
+            self._ego_wt += self.last_output.w * dt
+            pts = self._points(reading)
+            repeat = self._scan_pts is not None and pts.shape == self._scan_pts.shape \
+                and np.array_equal(pts, self._scan_pts) and self._ego_t < float(self.cfg.get("repeat_scan_s", 0.2))
+            if not repeat:
+                T = self._ego_t
+                self.moving = self.tracker.update(pts, self._ego_vt / T, self._ego_wt / T, T)
+                self._scan_pts, self._ego_t, self._ego_vt, self._ego_wt = pts, 0.0, 0.0, 0.0
         cmd = self._check(requested, reading, now, connected, dt, reasons)
+        if self.tracker is not None and not (set(reasons) & {"emergency_stop", "communication_lost", "sensor_timeout",
+                                                              "sensor_fault", "invalid_command"}) \
+                and not any(r.startswith("emergency_stop") for r in reasons) and not self.override.active:
+            cmd = self._predictive(cmd, reading, dt, reasons)
         if reasons:
             self.intervention_count += 1
         self.last_output = cmd
@@ -155,6 +190,125 @@ class SafetyLayer:
                 reasons.append("accel_limited")
             vy = vy_r
         return VelocityCommand(v, w, vy) if vy else VelocityCommand(v, w)
+
+    # ------------------------------------------------------------------ predictive mode
+    @staticmethod
+    def _points(reading):
+        if reading.safety_ranges is not None:
+            ok = np.isfinite(reading.safety_ranges)
+            r, a = reading.safety_ranges[ok], reading.safety_angles[ok]
+        else:
+            ok = reading.valid_mask
+            r, a = reading.ranges[ok], reading.angles[ok]
+        return np.column_stack([r * np.cos(a), r * np.sin(a)])
+
+    def _poses(self, v, w, times):
+        """Robot centre (in the current robot frame) at the given times when driving (v, w)."""
+        if abs(w) < 1e-6:
+            return np.column_stack([v * times, np.zeros_like(times)])
+        return np.column_stack([v / w * np.sin(w * times), v / w * (1 - np.cos(w * times))])
+
+    def conflict_margin(self, v, w, dt, horizon=None, drive_time=None):
+        """Smallest predicted clearance (m) to any tracked MOVING obstacle if the robot drives (v, w)
+        for `drive_time` (default: one control period) and then stops, over `horizon` seconds
+        (constant-velocity prediction). Negative = predicted contact closer than robot radius +
+        mover margin. +inf if nothing moves."""
+        if not self.moving:
+            return float("inf")
+        c = self.cfg
+        H = horizon if horizon is not None else c.get("prediction_horizon", 1.2)
+        ts = np.linspace(0.0, H, int(np.ceil(H / 0.05)) + 1)
+        drive = np.minimum(ts, dt if drive_time is None else drive_time)   # drive, then stand still
+        robot = self._poses(v, w, drive)                 # (T, 2)
+        need = self.robot_radius + c.get("mover_margin", 0.10)
+        worst = float("inf")
+        for tr in self.moving:
+            pts = tr.points[None, :, :] + ts[:, None, None] * tr.velocity[None, None, :]   # (T, P, 2)
+            d = np.hypot(pts[..., 0] - robot[:, 0:1], pts[..., 1] - robot[:, 1:2]).min()
+            worst = min(worst, float(d) - need)
+        return worst
+
+    def _predictive(self, cmd, reading, dt, reasons):
+        """Block commands predicted to conflict with a moving obstacle; if even standing still is
+        predicted to be hit, evade forward (only along a path the static check allows)."""
+        if not self.moving:
+            self.evading = None
+            return cmd
+        c = self.cfg
+        if c.get("evasion_mode", "step") == "sustained" and c.get("evasive", True):
+            out = self._sustained_evasion(cmd, reading, dt, reasons)
+            if out is not cmd:
+                return out                               # escaping a predicted hit on the stopped robot
+        stay = self.conflict_margin(0.0, cmd.w, dt)
+        if cmd.v != 0:
+            go = self.conflict_margin(cmd.v, cmd.w, dt)
+            if go >= 0:
+                return cmd                               # no predicted conflict
+            if stay >= 0:
+                reasons.append("predicted_conflict")      # yield: let the obstacle pass
+                return VelocityCommand(0.0, cmd.w)
+            if go >= stay and not c.get("evasive", True):
+                return cmd                               # both conflict; driving on is the lesser evil
+        if stay >= 0 or not c.get("evasive", True):
+            return cmd
+        # Standing still is predicted to be hit: try escape motions the static check allows -
+        # forward, and (only as an evasive safety action) a short, slow reverse.
+        best, best_m = None, stay
+        rev = float(c.get("evasive_reverse_speed", 0.15))
+        speeds = [c.max_linear_speed] + ([-rev] if rev > 0 else [])
+        for v in speeds:
+            for w in sorted({cmd.w, 0.0, c.max_angular_speed * 0.5, -c.max_angular_speed * 0.5}, key=abs):
+                if self.motion_blocked(reading, v, w, dt):
+                    continue
+                m = self.conflict_margin(v, w, dt)
+                if m > best_m + 0.02:
+                    best, best_m = VelocityCommand(v, w), m
+        if best is not None:
+            reasons.append("evasive")
+            return best
+        return cmd
+
+    def _sustained_evasion(self, cmd, reading, dt, reasons):
+        """Evasion that plans further ahead (evasion_mode: sustained). Looks evasion_horizon seconds
+        ahead; if standing still is predicted to be hit, picks the escape arc with the largest
+        clearance assuming the robot KEEPS driving it (re-planned every period), among arcs whose
+        sustained path (evasion_check_s) is free of static obstacles. The one-step check of the
+        'step' mode undervalues every escape (one period moves ~7 cm), so the robot stayed put."""
+        c = self.cfg
+        H = float(c.get("evasion_horizon", 2.5))
+        stay = self.conflict_margin(0.0, cmd.w, dt, horizon=H, drive_time=0.0)
+        if stay >= 0:
+            self.evading = None
+            return cmd
+        rev = float(c.get("evasive_reverse_speed", 0.15))
+        wmax = c.max_angular_speed
+        cands = [(v, w) for v in [c.max_linear_speed] + ([-rev] if rev > 0 else [])
+                 for w in (0.0, 0.25 * wmax, -0.25 * wmax, 0.5 * wmax, -0.5 * wmax)]
+        prev = self.evading
+        # Escape arcs must be free of static obstacles for evasion_check_s; in tight spots fall
+        # back to shorter checks rather than giving up and standing in the mover's way.
+        for hold in (float(c.get("evasion_check_s", 1.0)), 0.5, 0.25):
+            cur = self.conflict_margin(cmd.v, cmd.w, dt, horizon=H, drive_time=H) \
+                if cmd.v and not self.motion_blocked(reading, cmd.v, cmd.w, hold) else -np.inf
+            best, best_m, prev_m = None, max(stay, cur), None
+            for v, w in cands:
+                if self.motion_blocked(reading, v, w, hold):
+                    continue
+                m = self.conflict_margin(v, w, dt, horizon=H, drive_time=H)
+                if prev is not None and (v, w) == prev:
+                    prev_m = m
+                if m > best_m + 0.02:
+                    best, best_m = (v, w), m
+            if best is not None:
+                # Commit: keep the escape already under way unless another is clearly better,
+                # otherwise re-planning every period flips forward/back and the robot goes nowhere.
+                if prev_m is not None and prev_m > max(stay, cur) + 0.02 and prev_m >= best_m - float(c.get("evasion_switch_margin", 0.08)):
+                    best = prev
+                self.evading = best
+                reasons.append("evasive")
+                return VelocityCommand(*best)
+        self.evading = None
+        return cmd
 
     def motion_blocked(self, reading, v, w, dt, vy=0.0):
         """Predict the motion produced by (v, w) and test it against the sensed obstacles.

@@ -2,7 +2,7 @@ import { getApiBase } from "./base";
 import { get, post, request } from "./api";
 import type {
   BenchmarkRun, CopilotAnswer, CounterfactualResult, Design, DesignPlan, Episode, EpisodeSummary, Job, MapAnalysis,
-  ModelComparison, RegionResult, ReliabilityReport, RegisteredModel, RiskMap, RiskSummary, Scenario, ScenarioSet, SearchHit, StepInspection,
+  ModelComparison, MovingObstacleResults, RegionResult, ReliabilityReport, RegisteredModel, RiskMap, RiskSummary, Scenario, ScenarioSet, SearchHit, StepInspection,
 } from "./research-types";
 
 const qs = (o: Record<string, unknown>) =>
@@ -70,6 +70,7 @@ export const research = {
     ask: (intent: string, params: Record<string, unknown> = {}, question?: string) =>
       post<CopilotAnswer>("/api/copilot/ask", { intent, params, question }),
   },
+  movingObstacleResults: () => get<MovingObstacleResults>("/api/results/moving_obstacles"),
   reliability: (modelId?: string) => get<ReliabilityReport>(`/api/reliability${modelId ? `?model_id=${modelId}` : ""}`),
   search: (q: string) => get<SearchHit[]>(`/api/search?q=${encodeURIComponent(q)}`),
   bundleUrl: (expId: string) => `${getApiBase()}/api/experiments/${expId}/bundle`,

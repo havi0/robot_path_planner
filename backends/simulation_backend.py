@@ -33,7 +33,7 @@ class SimulationBackend(RobotBackend):
     # ---------- episode management (simulation only) ----------
     def new_episode(self, map_seed=None, world=None, density=None, randomize=False,
                     sensor_noise=None, dropout=None, motion_noise=None, num_movers=None,
-                    num_obstacles=None):
+                    num_obstacles=None, cmd_latency=None, motor_tau=None):
         """Create a new map (or reuse `world`) and place the robot at the start.
         Everything random in the episode is derived from `map_seed`, so an
         episode is exactly reproducible."""
@@ -63,6 +63,26 @@ class SimulationBackend(RobotBackend):
         self.world = world or generate_world(self.cfg.world, self.cfg.robot.radius, self.rng,
                                              density=p["density"], num_movers=num_movers,
                                              num_obstacles=num_obstacles)
+        # Actuation delay and motor lag (sim-to-real: commands travel over Wi-Fi and cheap motors
+        # do not reach their speed instantly). Drawn AFTER the map so maps are unchanged; zero
+        # unless configured, so older recordings replay bit-exactly.
+        p["cmd_latency"], p["motor_tau"] = 0.0, 0.0
+        if randomize and rcfg.get("cmd_latency_s"):
+            p["cmd_latency"] = float(self.rng.uniform(*rcfg.cmd_latency_s))
+        if randomize and rcfg.get("motor_tau_s"):
+            p["motor_tau"] = float(self.rng.uniform(*rcfg.motor_tau_s))
+        for key, val in (("cmd_latency", cmd_latency), ("motor_tau", motor_tau)):
+            if val is not None:
+                p[key] = float(val)
+        # Extra moving obstacles (training only, drawn last so everything above is unchanged).
+        p["extra_movers"] = 0
+        if randomize and rcfg.get("moving_obstacles") and num_movers is None:
+            from environment.world import _spawn_movers
+            p["extra_movers"] = int(self.rng.integers(rcfg.moving_obstacles[0], rcfg.moving_obstacles[1] + 1))
+            if p["extra_movers"]:
+                extra = _spawn_movers(self.world, p["extra_movers"], tuple(rcfg.get("moving_obstacle_speed", [0.1, 0.35])),
+                                      self.rng, p_targeted=max(float(rcfg.get("p_targeted_mover", 0.5)), 1e-9))
+                self.world.movers = np.vstack([self.world.movers.reshape(-1, 4), extra])
         self.model = make_motion_model(self.cfg.robot.get("kinematics"), self.cfg.robot.radius, p["linear_scale"],
                                        p["angular_scale"], p["motion_noise"], self.rng, self.cfg.robot.get("kinematics_params"))
         self.sensor.noise_std = p["sensor_noise"]
@@ -72,6 +92,9 @@ class SimulationBackend(RobotBackend):
         self.collided = False
         self.collision_info = None
         self._cmd = STOP
+        self._prev_cmd = STOP
+        self._applied = (0.0, 0.0, 0.0)       # (v, w, vy) the wheels are actually producing
+        self._since_cmd = 0.0
         return self.world.goal
 
     # ---------- RobotBackend interface ----------
@@ -87,7 +110,31 @@ class SimulationBackend(RobotBackend):
         return Pose(s.x, s.y, s.theta, self.sim_time)
 
     def send_command(self, cmd):
+        if cmd != self._cmd:
+            self._prev_cmd = self._cmd
+            self._since_cmd = 0.0
         self._cmd = cmd
+
+    def _dynamics(self):
+        p = self.episode_params
+        return p.get("cmd_latency", 0.0), p.get("motor_tau", 0.0)
+
+    def _target_velocity(self):
+        """Command the motors are trying to follow: the previous one until the latency has passed."""
+        latency, _ = self._dynamics()
+        c = self._cmd if self._since_cmd >= latency else self._prev_cmd
+        return (c.v, c.w, c.vy)
+
+    def _advance_actuators(self, h):
+        latency, tau = self._dynamics()
+        tgt = self._target_velocity()
+        if tau <= 0:
+            self._applied = tgt
+        else:
+            k = 1.0 - math.exp(-h / tau)
+            self._applied = tuple(a + (t - a) * k for a, t in zip(self._applied, tgt))
+        self._since_cmd += h
+        return self._applied
 
     # Collision checking resolution: the footprint is tested at least every MAX_CHECK_TRANSLATION
     # metres and MAX_CHECK_ROTATION radians of motion, whatever the commanded speed, so the robot
@@ -99,8 +146,11 @@ class SimulationBackend(RobotBackend):
         """Number of collision-checked integration steps for one command of duration dt.
         Never fewer than configured (keeps existing recordings bit-exact at nominal speeds)."""
         m = self.model
-        trans = math.hypot(self._cmd.v, self._cmd.vy) * max(m.linear_scale, 1.0) * (1 + 3 * m.noise_std) * dt
-        rot = abs(self._cmd.w) * max(m.angular_scale, 1.0) * (1 + 3 * m.noise_std) * dt
+        a = getattr(self, "_applied", (0.0, 0.0, 0.0))
+        v = max(math.hypot(self._cmd.v, self._cmd.vy), math.hypot(a[0], a[2]))
+        w = max(abs(self._cmd.w), abs(a[1]))
+        trans = v * max(m.linear_scale, 1.0) * (1 + 3 * m.noise_std) * dt
+        rot = w * max(m.angular_scale, 1.0) * (1 + 3 * m.noise_std) * dt
         base = max(1, round(dt / self.sub_dt))
         return max(base, math.ceil(trans / self.MAX_CHECK_TRANSLATION), math.ceil(rot / self.MAX_CHECK_ROTATION))
 
@@ -108,13 +158,20 @@ class SimulationBackend(RobotBackend):
         r = self.cfg.robot.radius
         n = self.substeps_for(dt)
         h = dt / n
+        latency, tau = self._dynamics()
+        ideal = latency <= 0 and tau <= 0
         for _ in range(n):
             if self.collided:
                 break
-            if self._cmd.vy:          # holonomic robots only
-                new = self.model.integrate(self.state, self._cmd.v, self._cmd.w, h, self._cmd.vy)
+            if ideal:                 # exact original path (bit-exact replays of older recordings)
+                v, w, vy = self._cmd.v, self._cmd.w, self._cmd.vy
+                self._applied = (v, w, vy)
             else:
-                new = self.model.integrate(self.state, self._cmd.v, self._cmd.w, h)
+                v, w, vy = self._advance_actuators(h)
+            if vy:                    # holonomic robots only
+                new = self.model.integrate(self.state, v, w, h, vy)
+            else:
+                new = self.model.integrate(self.state, v, w, h)
             self.world.step_movers(h)
             if self.world.collides(new.x, new.y, r):
                 self._record_collision(self.state, new, r)

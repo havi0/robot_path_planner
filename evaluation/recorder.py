@@ -35,14 +35,15 @@ def world_hash(world_dict):
     return hashlib.sha1(json.dumps(world_dict, sort_keys=True).encode()).hexdigest()[:12]
 
 
-def build_policy(key, cfg, agent=None, agent_cfg=None):
+def build_policy(key, cfg, agent=None, agent_cfg=None, recovery="random"):
     """Returns (policy, planner_or_None). Learned policies need `agent`."""
     from navigation.actions import DiscreteActionSpace
     acts = DiscreteActionSpace.from_config(cfg)
     if key in ("dqn", "dqn_recovery"):
         pol = DQNPolicy(agent)
         if key == "dqn_recovery":
-            pol = RecoveryWrapper(pol, acts, beam_angles(cfg.sensor.num_beams, cfg.sensor.fov_deg), cfg.sensor.max_range)
+            pol = RecoveryWrapper(pol, acts, beam_angles(cfg.sensor.num_beams, cfg.sensor.fov_deg), cfg.sensor.max_range,
+                                  escape=recovery)
         return pol, None
     if key == "qlearning":
         return QTablePolicy(agent), None
@@ -59,6 +60,14 @@ def episode_cfg(base_cfg, world, conditions):
     if conditions.get("max_angular"):
         w = float(conditions["max_angular"])
         cfg.actions.turn_left, cfg.actions.turn_right = [0.0, w], [0.0, -w]
+    from safety.modes import apply_mode
+    if conditions.get("shield_mode"):          # recordings since the shield modes were added
+        apply_mode(cfg.safety, conditions["shield_mode"])
+    elif conditions.get("predictive_shield"):  # older studio recordings: the original moving-obstacle shield
+        apply_mode(cfg.safety, "original")
+        cfg.safety.evasive = bool(conditions.get("evasive", True))
+    elif "shield_toggles" in conditions:      # older studio recordings before that: static shield, 4 Hz
+        apply_mode(cfg.safety, "basic")
     robot = conditions.get("robot")           # absent for the reference robot (older recordings too)
     if robot:
         from navigation.robots import apply_profile, get_profile
@@ -80,11 +89,14 @@ class Runner:
             self.env.core.obs_builder = b
         if agent is not None and hasattr(agent, "rng"):
             agent.rng = np.random.default_rng(seed)    # Q-table tie-breaking deterministic per episode
-        self.policy, planner = build_policy(policy_key, self.cfg, agent, agent_cfg)
+        self.policy, planner = build_policy(policy_key, self.cfg, agent, agent_cfg, conditions.get("recovery", "random"))
         self.obs, _ = self.env.reset(options={"map_seed": int(seed), "world": world,
                                               "sensor_noise": conditions.get("sensor_noise", 0.0),
                                               "dropout": conditions.get("dropout", 0.0),
-                                              "motion_noise": conditions.get("motion_noise", 0.0)})
+                                              "motion_noise": conditions.get("motion_noise", 0.0),
+                                              # actuation delay / motor lag (absent in older recordings = 0)
+                                              "cmd_latency": conditions.get("cmd_latency", 0.0),
+                                              "motor_tau": conditions.get("motor_tau", 0.0)})
         self.set_shield(conditions.get("shield", False))
         ctx = {}
         self.planned = []
@@ -106,6 +118,14 @@ class Runner:
 
     def set_shield(self, on):
         self.env.core.safety = self.env.safety if on else None
+
+    def set_shield_mode(self, mode):
+        from safety.modes import apply_mode
+        from safety.safety_layer import SafetyLayer
+        on = self.env.core.safety is not None
+        apply_mode(self.env.cfg.safety, mode)
+        self.env.safety = SafetyLayer(self.env.cfg.safety, self.env.cfg.robot.radius)
+        self.set_shield(on)
 
     def _log_state(self):
         p = self.env.core.last_pose
@@ -231,6 +251,9 @@ def resimulate_to(base_cfg, episode, k, agent=None, agent_cfg=None):
             for t in episode["conditions"]["shield_toggles"]:
                 if t["step"] == i:
                     runner.set_shield(t["enabled"])
+        for t in episode["conditions"].get("shield_mode_changes", []):
+            if t["step"] == i:
+                runner.set_shield_mode(t["mode"])
         runner.step(recorded)                    # always follow the recorded action sequence
         dev = math.hypot(runner.steps["x"][-1] - rec["x"][i + 1], runner.steps["y"][-1] - rec["y"][i + 1])
         max_dev = max(max_dev, dev)

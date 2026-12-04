@@ -286,6 +286,18 @@ def register(app):
         m["validation"] = model_validation(m, S(request)["cfg"].validation)
         return m
 
+    @app.get("/api/results/moving_obstacles")
+    def moving_obstacle_results():
+        """Offline moving-obstacle benchmark summary (results/moving_obstacles_shield.json,
+        written alongside results/moving_obstacles_shield.md). 404 if it has not been generated."""
+        import json
+        import os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "moving_obstacles_shield.json")
+        if not os.path.exists(path):
+            raise KeyError("results/moving_obstacles_shield.json")
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
     @app.get("/api/reliability")
     def reliability(request: Request, model_id: str = None, window: int = 200):
         svc = S(request)

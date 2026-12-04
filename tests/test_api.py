@@ -178,3 +178,51 @@ def test_websocket_streams_backend_state(client):
         assert hello["type"] == "hello"
         tick = json.loads(ws.receive_text())
         assert tick["type"] == "tick" and "sim" in tick and "training" in tick and "hardware" in tick
+
+
+def test_sim_shield_modes(client):
+    client.post("/api/sim/control", json={"action": "pause"})
+    s = client.get("/api/sim/state").json()
+    assert s["shield_mode"] == "improved" and {m["id"] for m in s["shield_modes"]} == {"improved", "original", "basic"}
+    assert "tracked_movers" in s
+    for mode in ("original", "basic", "improved"):
+        r = client.post("/api/sim/shield_mode", json={"mode": mode})
+        assert r.status_code == 200 and client.get("/api/sim/state").json()["shield_mode"] == mode
+    assert client.post("/api/sim/shield_mode", json={"mode": "warp"}).status_code == 400
+
+
+def test_sim_tracks_movers_for_display(client):
+    client.post("/api/sim/control", json={"action": "reset"})
+    client.post("/api/sim/config", json={"dynamic_obstacles": 3, "seed": 1_030_001})
+    client.post("/api/sim/shield_mode", json={"mode": "improved"})
+    seen = 0
+    for _ in range(25):
+        s = client.post("/api/sim/control", json={"action": "step"}).json()
+        seen = max(seen, len(s["tracked_movers"]))
+        if s["status"] == "finished":
+            break
+    assert seen >= 1
+    m = s["tracked_movers"][0] if s["tracked_movers"] else None
+    assert m is None or set(m) == {"x", "y", "vx", "vy", "dist"}
+    client.post("/api/sim/config", json={"dynamic_obstacles": 0})
+
+
+def test_hardware_shield_mode_defaults_to_static_only(client):
+    s = client.get("/api/hardware/state").json()
+    assert s["shield_mode"] == "basic"
+    r = client.post("/api/hardware/shield_mode", json={"mode": "improved"})
+    assert r.status_code == 200 and r.json()["shield_mode"] == "improved"
+    client.post("/api/hardware/shield_mode", json={"mode": "basic"})
+
+
+def test_old_recordings_replay_with_the_shield_they_were_recorded_with():
+    from config import load_config
+    from evaluation.recorder import episode_cfg
+    from environment.world import World
+    w = World(6, 6, [], (1, 1, 0), (5, 5))
+    base = load_config()
+    assert episode_cfg(base, w, {"shield_toggles": []}).safety.substeps == 1                      # pre-predictive
+    c = episode_cfg(base, w, {"shield_toggles": [], "predictive_shield": True})                     # original predictive
+    assert c.safety.predictive and c.safety.evasion_mode == "step" and c.safety.substeps == 1
+    c = episode_cfg(base, w, {"shield_mode": "improved"})
+    assert c.safety.evasion_mode == "sustained" and c.safety.substeps == 2

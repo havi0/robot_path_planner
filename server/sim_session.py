@@ -17,7 +17,11 @@ from environment.world import World
 from evaluation.evaluate import plan_with_fallback
 from navigation import robots as R
 from navigation.explain import explain_decision
-from navigation.policies import DQNPolicy, QTablePolicy, RecoveryWrapper, path_follower
+
+RECOVERY_ESCAPE = "open_space"   # stuck-recovery escape for new runs (recorded per episode)
+PREDICTIVE_SHIELD = True        # shield also tracks moving obstacles and evades (results/dynamic_benchmark.md)
+from safety.modes import DEFAULT_SIM as DEFAULT_SHIELD_MODE, apply_mode, public_modes, tracked_movers
+from navigation.policies import DQNPolicy, QTablePolicy, RecoveryWrapper, network_input, path_follower
 from evaluation.recorder import Runner, classify_collision, make_episode
 from scenarios.io import world_to_dict
 from sensors.observation import observation_builder_from_config
@@ -69,6 +73,7 @@ class SimSession:
         self.on_robot_change = None              # callback(selection) - set by the app to persist the choice
         self.policy_key = "dqn_recovery" if models.get("dqn") else "astar"
         self.shield = True              # safety layer ON by default; switch off only to study the raw policy
+        self.shield_mode = DEFAULT_SHIELD_MODE   # safety/modes.py
         self.speed = 8.0                    # decisions per second (4 = real time)
         self.status = "idle"                # idle | running | paused | finished
         self.world_version = 0
@@ -116,6 +121,7 @@ class SimSession:
         cfg.actions.turn_left = [0.0, float(c["max_angular"])]
         cfg.actions.turn_right = [0.0, -float(c["max_angular"])]
         R.apply_profile(cfg, self.robot, c["max_linear"], c["max_angular"])   # no-op for the reference robot
+        apply_mode(cfg.safety, getattr(self, "shield_mode", DEFAULT_SHIELD_MODE))
         return cfg
 
     def _build_world(self, seed):
@@ -157,7 +163,7 @@ class SimSession:
             pol = DQNPolicy(entry[0])
             if key == "dqn_recovery":
                 pol = RecoveryWrapper(pol, acts, beam_angles(self.cfg.sensor.num_beams, self.cfg.sensor.fov_deg),
-                                      self.cfg.sensor.max_range)
+                                      self.cfg.sensor.max_range, escape=RECOVERY_ESCAPE)
             return pol
         if key == "qlearning":
             entry = self.models.get("qlearning")
@@ -204,7 +210,9 @@ class SimSession:
         self.rec_world = world_to_dict(self.base_world)
         self.rec_conditions = {"sensor_noise": self.cfg.sensor.noise_std, "dropout": self.cfg.sensor.dropout_prob,
                                "motion_noise": 0.0, "shield": self.shield, "max_linear": self.config["max_linear"],
-                               "max_angular": self.config["max_angular"], "shield_toggles": []}
+                               "max_angular": self.config["max_angular"], "shield_toggles": [], "predictive_shield": self.cfg.safety.predictive,
+                               "shield_mode": self.shield_mode,
+                               "recovery": RECOVERY_ESCAPE}
         if self.robot["id"] != R.REFERENCE:      # recordings of the reference robot keep their original format
             self.rec_conditions["robot"] = {"id": self.robot["id"], "custom": self.robot.get("custom")}
         self.rec = {k: [] for k in ("x", "y", "theta", "dist", "min_range", "action", "reward", "v", "w", "safety")}
@@ -222,7 +230,8 @@ class SimSession:
             return
         try:
             source = "preview" if preview else getattr(self.policy, "last_source", "policy")
-            self.explanation = explain_decision(entry[0], obs, self.env.action_set.names,
+            x = network_input(self.policy, obs, decided=not preview)
+            self.explanation = explain_decision(entry[0], x, self.env.action_set.names,
                                                 beam_angles(self.cfg.sensor.num_beams, self.cfg.sensor.fov_deg),
                                                 self.cfg.sensor.max_range, source=source)
         except Exception as e:          # explanations must never break the simulator
@@ -363,6 +372,23 @@ class SimSession:
                 self.rec_conditions["shield"] = self.shield
             else:
                 self.rec_conditions["shield_toggles"].append({"step": self.steps, "enabled": self.shield})
+
+    def set_shield_mode(self, mode):
+        """Switch the shield settings (safety/modes.py). Allowed while paused or idle; applies from the
+        next step (recordings note the step, like shield on/off toggles)."""
+        from safety.safety_layer import SafetyLayer
+        with self.lock:
+            if self.status == "running":
+                raise ValidationError("Pause the simulation to change the safety mode")
+            apply_mode(self.cfg.safety, mode)
+            self.shield_mode = mode
+            self.env.safety = SafetyLayer(self.cfg.safety, self.cfg.robot.radius)
+            self.env.core.safety = self.env.safety if self.shield else None
+            if self.steps == 0:
+                self.rec_conditions["shield_mode"] = mode
+                self.rec_conditions["predictive_shield"] = self.cfg.safety.predictive
+            else:
+                self.rec_conditions.setdefault("shield_mode_changes", []).append({"step": self.steps, "mode": mode})
 
     def apply_config(self, cfg):
         with self.lock:
@@ -545,6 +571,8 @@ class SimSession:
             return {
                 "status": self.status, "episode": self.episode, "outcome": self.outcome,
                 "policy": self.policy_key, "policies": POLICIES, "shield": self.shield, "speed": self.speed,
+                "shield_mode": self.shield_mode, "shield_modes": public_modes(),
+                "tracked_movers": tracked_movers(self.env.core.safety, p),
                 "robot_profile": R.public(self.robot),
                 "policy_compat": {k: self.policy_compat(k) for k in POLICIES},
                 "explanation": getattr(self, "explanation", None),

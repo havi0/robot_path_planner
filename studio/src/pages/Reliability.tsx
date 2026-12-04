@@ -8,7 +8,7 @@ import { Panel } from "../components/ui/panel";
 import { dateTime, pct } from "../lib/format";
 import { useLive } from "../lib/live";
 import { research } from "../lib/research-api";
-import type { ReliabilityReport, ValidationStatus } from "../lib/research-types";
+import type { MovingObstacleResults, ReliabilityReport, ValidationStatus } from "../lib/research-types";
 
 export const VALIDATION_TONE: Record<ValidationStatus["status"], Tone> = { validated: "good", failed: "bad", not_validated: "warn" };
 
@@ -122,6 +122,8 @@ export function Reliability() {
         </>
       )}
 
+      <MovingObstaclesPanel />
+
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Training episodes (not evaluations)" eyebrow={r.training.note} dense>
           <div className="text-[12px] text-ink-2">{r.training.episodes ? `${r.training.not_reaching_goal} of the last ${r.training.episodes} training episodes did not reach the goal (${r.training.collisions} ended in a collision).` : "No training run in this server session."}</div>
@@ -131,6 +133,58 @@ export function Reliability() {
         </Panel>
       </div>
     </div>
+  );
+}
+
+const SHIELD_LABEL: Record<string, string> = { basic: "Static only", original: "Moving obstacles (original)", improved: "Moving obstacles (improved)" };
+
+/** Offline benchmark of the shield against moving obstacles (not computed from recorded episodes). */
+function MovingObstaclesPanel() {
+  const [m, setM] = useState<MovingObstacleResults | null | undefined>(undefined);
+  useEffect(() => { research.movingObstacleResults().then(setM).catch(() => setM(null)); }, []);
+  if (m === undefined) return <Skeleton className="h-40" />;
+  if (m === null) return null;
+  const best = m.moving.filter((r) => r.shield === "improved");
+  return (
+    <Panel title="Moving obstacles - safety layer benchmark" eyebrow={`Offline benchmark ${m.date} · not from recorded episodes · ${m.report}`} dense>
+      <div className="mb-2 text-[11.5px] text-ink-3">{m.protocol}</div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div>
+          <div className="eyebrow mb-1">With 1-3 moving obstacles</div>
+          <table className="w-full text-[12px]">
+            <thead><tr className="text-left text-ink-3"><th className="py-1 font-normal">Model</th><th className="font-normal">Safety mode</th><th className="text-right font-normal">Success</th><th className="text-right font-normal">Collision (95% CI)</th></tr></thead>
+            <tbody>
+              {m.moving.map((r, i) => (
+                <tr key={i} className="border-t border-line">
+                  <td className="py-1 text-ink-2">{r.model}</td>
+                  <td className={r.shield === "improved" ? "text-ink" : "text-ink-3"}>{SHIELD_LABEL[r.shield]}</td>
+                  <td className="mono text-right">{pct(r.success, 1)}</td>
+                  <td className={`mono text-right ${r.collision <= m.target_collision ? "text-good" : "text-bad"}`}>{pct(r.collision, 1)}{r.collision_ci && <span className="text-ink-3"> [{pct(r.collision_ci[0], 1)}-{pct(r.collision_ci[1], 1)}]</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-1 text-[11px] text-ink-3">Target (milestone M2): collision ≤ {pct(m.target_collision)}. {best.length > 0 && best.every((r) => r.collision <= m.target_collision) ? "Met by the improved safety layer." : ""} {m.moving[0]?.episodes} / {m.moving[2]?.episodes} episodes per row.</div>
+          <div className="eyebrow mb-1 mt-3">Static maps, no moving obstacles (side-effect check)</div>
+          {m.static.map((r, i) => (
+            <div key={i} className="flex justify-between border-t border-line py-1 text-[12px]"><span className="text-ink-2">{SHIELD_LABEL[r.shield]}</span><span className="mono">success {pct(r.success, 1)} · collision {pct(r.collision, 1)}</span></div>
+          ))}
+        </div>
+        <div>
+          <div className="eyebrow mb-1">What each change did</div>
+          {m.steps.map((s, i) => (
+            <div key={i} className="flex items-center gap-2 border-t border-line py-1 text-[12px]">
+              <span className="min-w-0 flex-1 text-ink-2">{s.change}</span>
+              <div className="h-1.5 w-24 overflow-hidden rounded bg-surface-3"><div className="h-full bg-warn" style={{ width: `${Math.min(100, (s.collision / 0.08) * 100)}%` }} /></div>
+              <span className="mono w-12 text-right">{pct(s.collision, 1)}</span>
+            </div>
+          ))}
+          <div className="mt-1 text-[11px] text-ink-3">{m.steps_note}</div>
+          <div className="eyebrow mb-1 mt-3">Tried, did not help</div>
+          {m.not_helpful.map((x, i) => <div key={i} className="text-[11.5px] text-ink-3">• {x}</div>)}
+        </div>
+      </div>
+    </Panel>
   );
 }
 

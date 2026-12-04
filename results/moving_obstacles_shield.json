@@ -1,0 +1,99 @@
+{
+  "title": "Moving-obstacle benchmark",
+  "date": "2026-12-04",
+  "protocol": "DQN + recovery, 60 never-used maps x 1/2/3 moving obstacles (0.2 m/s, never swerve), sensor noise 0.02 m, motion noise 0.05. Milestone M2 target: collision <= 10%.",
+  "target_collision": 0.1,
+  "moving": [
+    {
+      "model": "Best configuration (5 seeds)",
+      "shield": "original",
+      "episodes": 900,
+      "success": 0.9033,
+      "collision": 0.0678,
+      "collision_ci": [
+        0.0531,
+        0.0861
+      ]
+    },
+    {
+      "model": "Best configuration (5 seeds)",
+      "shield": "improved",
+      "episodes": 900,
+      "success": 0.93,
+      "collision": 0.0311,
+      "collision_ci": [
+        0.0216,
+        0.0446
+      ]
+    },
+    {
+      "model": "models/dqn.pt",
+      "shield": "original",
+      "episodes": 180,
+      "success": 0.8611,
+      "collision": 0.1111,
+      "collision_ci": [
+        0.0731,
+        0.1654
+      ]
+    },
+    {
+      "model": "models/dqn.pt",
+      "shield": "improved",
+      "episodes": 180,
+      "success": 0.9278,
+      "collision": 0.0389,
+      "collision_ci": [
+        0.019,
+        0.0781
+      ]
+    }
+  ],
+  "static": [
+    {
+      "model": "Best configuration (5 seeds)",
+      "shield": "basic",
+      "episodes": 450,
+      "success": 0.9533,
+      "collision": 0.0133
+    },
+    {
+      "model": "Best configuration (5 seeds)",
+      "shield": "original",
+      "episodes": 450,
+      "success": 0.9644,
+      "collision": 0.0
+    },
+    {
+      "model": "Best configuration (5 seeds)",
+      "shield": "improved",
+      "episodes": 450,
+      "success": 0.9489,
+      "collision": 0.0022
+    }
+  ],
+  "steps": [
+    {
+      "change": "Original moving-obstacle shield",
+      "collision": 0.066
+    },
+    {
+      "change": "+ escapes planned 2.5 s ahead, reverse 0.25 m/s, tight-spot fallback",
+      "collision": 0.044
+    },
+    {
+      "change": "+ keep to an escape once started",
+      "collision": 0.043
+    },
+    {
+      "change": "+ shield checks every 0.125 s",
+      "collision": 0.019
+    }
+  ],
+  "steps_note": "Measured on the map set used for diagnosis, so indicative only; the table above uses untouched maps.",
+  "not_helpful": [
+    "Training with 0-3 extra moving obstacles per episode: no clear change.",
+    "Tracked-mover position and velocity in the network input: slightly worse with movers, static success 88% -> 81%."
+  ],
+  "report": "results/moving_obstacles_shield.md"
+}

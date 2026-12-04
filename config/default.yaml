@@ -24,6 +24,10 @@ sensor:
   max_range: 3.0
   noise_std: 0.0                # gaussian range noise (m)
   dropout_prob: 0.0             # probability a beam returns no reading
+  sector_min: false             # beam = closest return in its 15-deg sector (as on hardware); off = one ray per beam
+  mover_slots: 0                # >0: add position + velocity of the K nearest tracked moving obstacles to the observation
+  mover_range: 2.0              # m; movers farther than this are left out (walls at the range edge look like movers)
+  mover_confirm: 3              # scans a track must keep moving before it counts as a mover
 
 # Discrete action set: name -> [linear m/s, angular rad/s]
 actions:
@@ -54,6 +58,14 @@ randomization:
   motion_noise_std: 0.05        # relative velocity noise per physics substep
   sensor_noise_std: [0.0, 0.03]
   sensor_dropout_prob: [0.0, 0.02]
+  # actuation delay (s) and first-order motor time constant (s), drawn per training episode;
+  # null = off. Models Wi-Fi command latency and motors that do not reach speed instantly.
+  cmd_latency_s: null           # e.g. [0.0, 0.12]
+  motor_tau_s: null             # e.g. [0.0, 0.12]
+  # extra moving obstacles per training episode (added to any map or scenario); null = off.
+  moving_obstacles: null        # e.g. [0, 3] = uniform count 0..3
+  moving_obstacle_speed: [0.1, 0.35]
+  p_targeted_mover: 0.5         # share of movers aimed across the start-goal line or at the start (people-like)
 
 safety:
   max_linear_speed: 0.3
@@ -65,6 +77,18 @@ safety:
   sensor_timeout: 0.5
   min_valid_beam_fraction: 0.5
   allow_reverse: false
+  # Predictive mode (safety/motion_tracker.py): track moving obstacles in the LiDAR scan and block
+  # commands predicted to conflict with them; evade forward if standing still would be hit.
+  predictive: false
+  prediction_horizon: 1.2       # s, constant-velocity prediction of moving obstacles
+  mover_margin: 0.10            # m, extra clearance kept from moving obstacles
+  evasive: true                 # allow forward evasion when an obstacle is predicted to hit a stopped robot
+  evasive_reverse_speed: 0.25   # m/s; evasion may also back up (0 = forward only). The policy itself never reverses. Was 0.15.
+  evasion_mode: sustained       # sustained = plan escapes over evasion_horizon; step = original (score escapes by one period)
+  evasion_horizon: 2.5          # s, sustained mode: how far ahead a hit on the stopped robot is predicted
+  evasion_check_s: 1.0          # s, sustained mode: escape arc must be free of static obstacles for this long
+  substeps: 2                   # shield checks per control period on fresh scans (2 = every 0.125 s, ~YDLIDAR X2 rate); policy still decides every period. 1 = original
+  repeat_scan_s: 0.2            # an identical scan within this time is a LiDAR repeat, not a new scan
 
 dqn:
   hidden: [128, 128]
@@ -80,6 +104,16 @@ dqn:
   eps_decay_steps: 100000
   double_dqn: true
   grad_clip: 10.0
+  # --- optional extensions (all off = the original memoryless Double DQN) ---
+  dueling: false                # V(s) + A(s,a) heads (Wang et al. 2016)
+  prioritized_replay: false     # proportional PER (Schaul et al. 2016)
+  per_alpha: 0.6
+  per_beta_start: 0.4           # importance-sampling exponent, annealed to 1
+  per_beta_updates: 245000
+  n_step: 1                     # k-step returns
+  frame_stack: 1                # observation memory: last k observations (navigation/memory.py)
+  progress_memory: false        # + "steps since goal distance improved" and "behind best distance"
+  stall_horizon: 40
 
 qlearning:
   alpha: 0.1
@@ -98,6 +132,14 @@ training:
   eval_episodes: 100
   log_every_episodes: 50
   torch_threads: 1
+  # training-episode mix (training/mix.py); p_scenario 0 = random maps only (original setup)
+  scenario_mix:
+    p_scenario: 0.0             # share of episodes on generated scenarios of all 9 types
+    p_hard: 0.0                 # share on failure-finder maps (only with --hard-pool)
+    per_type: 60
+    pool_path: data/training_pools/mix-v1.json
+  validation_scenarios_per_type: 0   # extra validation scenarios per type for checkpoint selection
+  selection_collision_weight: 0.0    # best checkpoint = max(success - w * collision); 0 = original rule
 
 evaluation:
   # Training maps are drawn from seeds below this value; evaluation maps from

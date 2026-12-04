@@ -3,3 +3,9 @@ data/logs/
 studio/node_modules/
 studio/dist/
 runs/live_*/
+
+# PlatformIO build output
+firmware/esp32_robot/.pio/
+# ablation / matrix logs
+runs/ablation/
+runs/*_log.txt

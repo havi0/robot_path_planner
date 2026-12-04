@@ -14,6 +14,9 @@ export interface Heatmap {
 
 export interface Marker { x: number; y: number; color: string; label?: string }
 
+/** A moving obstacle the safety shield is tracking (world frame), with its estimated velocity. */
+export interface TrackedMover { x: number; y: number; vx: number; vy: number; dist?: number }
+
 export interface PathOverlay {
   points: Vec2[];
   color: string;
@@ -38,6 +41,9 @@ export interface SimCanvasProps {
   active?: boolean;              // robot currently moving (enables glow)
   robotStep?: number;            // backend action counter: interpolate only across exactly one action
   annotation?: string;
+  trackedMovers?: TrackedMover[];  // shield's tracked movers: drawn with their predicted path
+  predictionHorizon?: number;      // seconds of predicted path to draw (default 2.5)
+  escaping?: boolean;              // shield is steering the robot out of a mover's way
   heatmap?: Heatmap | null;
   markers?: Marker[];
   selection?: number[] | null;
@@ -285,6 +291,35 @@ export function SimCanvas(props: SimCanvasProps) {
       ctx.stroke();
     }
 
+    // movers the safety shield is tracking: estimated velocity as a dashed predicted path with
+    // ghost positions every second (what the shield plans its escapes against)
+    const H = p.predictionHorizon ?? 2.5;
+    for (const m of p.trackedMovers ?? []) {
+      const [sx, sy] = toScreen(m.x, m.y);
+      const [ex, ey] = toScreen(m.x + m.vx * H, m.y + m.vy * H);
+      const far = (m.dist ?? 0) > 2.0;          // often a wall edge at the range limit, not a real mover
+      ctx.save();
+      if (far) ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      for (let t = 1; t <= H; t += 1) {
+        const [gx, gy] = toScreen(m.x + m.vx * t, m.y + m.vy * t);
+        ctx.beginPath(); ctx.arc(gx, gy, world.mover_radius * s, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(227,179,65,${0.45 - 0.12 * t})`; ctx.lineWidth = 1; ctx.stroke();
+      }
+      const a = Math.atan2(ey - sy, ex - sx);
+      ctx.fillStyle = "#e3b341";
+      ctx.beginPath(); ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - 8 * Math.cos(a - 0.45), ey - 8 * Math.sin(a - 0.45));
+      ctx.lineTo(ex - 8 * Math.cos(a + 0.45), ey - 8 * Math.sin(a + 0.45));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx, sy, world.mover_radius * s + 3, 0, Math.PI * 2);
+      ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!p.compact && !far) label(ctx, `TRACKED ${Math.hypot(m.vx, m.vy).toFixed(2)} m/s`, sx + world.mover_radius * s + 6, sy - world.mover_radius * s, "#e3b341");
+      ctx.restore();
+    }
+
     const path = (pts: Vec2[], color: string, width: number, dash: number[] = [], alpha = 1) => {
       if (pts.length < 2) return;
       ctx.save();
@@ -405,6 +440,13 @@ export function SimCanvas(props: SimCanvasProps) {
         });
       }
       drawRobot(ctx, rx, ry, rr, pose.theta, pose.collided ? C.bad : C.violet, !!p.active);
+      if (p.escaping && !pose.collided) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(rx, ry, rr + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.stroke();
+        ctx.restore();
+        if (!p.compact) label(ctx, "ESCAPING", rx - 26, ry - rr - 12, "#e3b341");
+      }
     }
 
     // collisions

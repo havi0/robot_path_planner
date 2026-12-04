@@ -28,6 +28,7 @@ function defaults(prefs: ReturnType<typeof usePrefs>): Form {
     algorithm: "dqn", episodes: prefs.training.episodes, lr: prefs.training.lr, gamma: prefs.training.gamma,
     eps_start: 1.0, eps_end: 0.05, eps_decay: 100000, buffer_size: 200000, batch_size: prefs.training.batch,
     target_update: 2000, seed: 0, density_min: 0.05, density_max: 0.25, randomization: true, eval_every: 10000, alpha: 0.1,
+    moving_obstacles_max: 0, mover_inputs: false,
   };
 }
 
@@ -35,7 +36,7 @@ const LIMITS: Partial<Record<keyof Form, [number, number, boolean?]>> = {
   episodes: [1, 200000, true], lr: [1e-6, 0.1], gamma: [0.5, 0.9999], eps_start: [0, 1], eps_end: [0, 1],
   eps_decay: [1, 10000000, true], buffer_size: [1000, 2000000, true], batch_size: [8, 1024, true],
   target_update: [10, 1000000, true], seed: [0, 2147483647, true], density_min: [0, 0.35], density_max: [0, 0.35],
-  eval_every: [1000, 1000000, true], alpha: [0.0001, 1],
+  eval_every: [1000, 1000000, true], alpha: [0.0001, 1], moving_obstacles_max: [0, 5, true],
 };
 
 export function TrainingLab() {
@@ -90,7 +91,9 @@ export function TrainingLab() {
       robot: robot && !robot.reference ? { id: robot.id, custom: robot.custom } : undefined };
     if (form.algorithm === "qlearning") {
       delete req.lr; delete req.buffer_size; delete req.batch_size; delete req.target_update; delete req.eval_every;
+      delete req.mover_inputs;
     } else delete req.alpha;
+    if (!form.randomization) req.moving_obstacles_max = 0;
     updatePrefs((p) => ({ ...p, training: { episodes: form.episodes, lr: form.lr, gamma: form.gamma, batch: form.batch_size } }));
     await run(() => api.training.start(req), "Training started");
   };
@@ -153,6 +156,16 @@ export function TrainingLab() {
                 <Switch checked={form.randomization} disabled={active} onChange={(v) => setForm({ ...form, randomization: v })} label="Domain randomisation"
                   description="New random map, wheel error, sensor & motion noise each episode" />
               </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Field label="Moving obstacles (max)" hint="0 to this many per episode, 0.1-0.35 m/s, half cut across the robot's path. Needs domain randomisation."
+                  error={err("moving_obstacles_max")}><NumberInput {...num("moving_obstacles_max", true)} disabled={active || !form.randomization} /></Field>
+              </div>
+              {form.algorithm === "dqn" && (
+                <div className="mt-3">
+                  <Switch checked={form.mover_inputs} disabled={active} onChange={(v) => setForm({ ...form, mover_inputs: v })} label="Moving-obstacle inputs (experimental)"
+                    description="Adds the position and velocity of the 2 nearest tracked movers to the network input. In testing this did not help and made static navigation worse." />
+                </div>
+              )}
             </div>
             <div className="rounded-lg border border-line bg-surface-2 p-3">
               <Switch checked={cur.enabled} disabled={active} onChange={(v) => setCur({ ...cur, enabled: v })} label="Curriculum mode (DQN)"

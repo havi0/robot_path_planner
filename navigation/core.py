@@ -41,6 +41,8 @@ class NavigationCore:
         self.path_length = 0.0
         if self.safety:
             self.safety.reset_motion_state()
+        if hasattr(self.obs_builder, "reset"):
+            self.obs_builder.reset()
         self.last_pose = self.backend.get_pose()
         self.last_reading = self.backend.read_sensors()
         return self._observe(self.last_reading, self.last_pose)
@@ -52,15 +54,33 @@ class NavigationCore:
         requested = self.actions.to_command(action)
         decision = None
         cmd = requested
-        if self.safety:
-            decision = self.safety.filter(requested, self.last_reading, self.backend.now(),
-                                          self.backend.is_connected(), self.control_dt)
-            cmd = decision.command
-        self.backend.send_command(cmd)
-        self.backend.wait(self.control_dt)
+        n = int(self.safety.cfg.get("substeps", 1) or 1) if self.safety else 1
+        if n <= 1:
+            if self.safety:
+                decision = self.safety.filter(requested, self.last_reading, self.backend.now(),
+                                              self.backend.is_connected(), self.control_dt)
+                cmd = decision.command
+            self.backend.send_command(cmd)
+            self.backend.wait(self.control_dt)
+            reading = self.backend.read_sensors()
+        else:
+            # safety.substeps > 1: the policy still decides once per control period, but the shield
+            # re-checks the held command on a fresh scan n times per period (e.g. at the LiDAR's own
+            # scan rate), so movers are confirmed and evaded sooner. Training never uses the shield.
+            h = self.control_dt / n
+            reading, reasons = self.last_reading, []
+            for i in range(n):
+                decision = self.safety.filter(requested, reading, self.backend.now(), self.backend.is_connected(), h)
+                cmd = decision.command
+                reasons += [r for r in decision.reasons if r not in reasons]
+                self.backend.send_command(cmd)
+                self.backend.wait(h)
+                reading = self.backend.read_sensors()
+                if self.backend.collision_detected():
+                    break
+            decision = type(decision)(cmd, requested, reasons)
 
         pose = self.backend.get_pose()
-        reading = self.backend.read_sensors()
         if pose is not None and self.last_pose is not None:
             self.path_length += math.hypot(pose.x - self.last_pose.x, pose.y - self.last_pose.y)
         self.last_cmd = cmd

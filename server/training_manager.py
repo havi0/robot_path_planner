@@ -25,7 +25,7 @@ HP_LIMITS = {
     "eps_decay": (1, 10_000_000), "buffer_size": (1_000, 2_000_000), "batch_size": (8, 1024),
     "target_update": (10, 1_000_000), "episodes": (1, 200_000), "seed": (0, 2 ** 31 - 1),
     "density_min": (0.0, 0.35), "density_max": (0.0, 0.35), "eval_every": (1_000, 1_000_000),
-    "alpha": (1e-4, 1.0),
+    "alpha": (1e-4, 1.0), "moving_obstacles_max": (0, 5),
 }
 
 
@@ -46,6 +46,8 @@ def validate_training_request(req):
         raise TrainingError("eps_end must not exceed eps_start")
     if req.get("density_min", 0) > req.get("density_max", 0.35):
         raise TrainingError("density_min must not exceed density_max")
+    if req.get("mover_inputs") and algo != "dqn":
+        raise TrainingError("moving-obstacle inputs are available for DQN only")
     cur = req.get("curriculum")
     if cur and cur.get("enabled"):
         if algo != "dqn":
@@ -116,6 +118,12 @@ class TrainingManager:
             cfg.randomization.obstacle_density = [float(lo), float(hi)]
         if req.get("randomization") is not None:
             cfg.randomization.enabled = bool(req["randomization"])
+        # moving obstacles during training (0..max extra per episode, half aimed across the robot's
+        # path) and the experimental mover inputs - see results/mover_study.md
+        if req.get("moving_obstacles_max"):
+            cfg.randomization.moving_obstacles = [0, int(req["moving_obstacles_max"])]
+        if req.get("mover_inputs"):
+            cfg.sensor.mover_slots = 2
         robot = req.get("robot")
         if robot and robot.get("id", R.REFERENCE) != R.REFERENCE:
             try:

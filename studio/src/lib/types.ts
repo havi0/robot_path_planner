@@ -124,6 +124,9 @@ export interface SimSnapshot {
   policy: string;
   policies: Record<string, string>;
   shield: boolean;
+  shield_mode?: string;
+  shield_modes?: ShieldModeInfo[];
+  tracked_movers?: TrackedMoverState[];
   speed: number;
   config: SimConfig;
   world_version: number;
@@ -214,7 +217,20 @@ export interface NexusEvent {
   data: Record<string, unknown>;
 }
 
+/** Named safety-shield settings (safety/modes.py). */
+export interface ShieldModeInfo { id: string; label: string; detail: string }
+
+/** A moving obstacle the shield is tracking, world frame. */
+export interface TrackedMoverState { x: number; y: number; vx: number; vy: number; dist?: number }
+
+/** Tracks farther than this (m) are often wall edges at the LiDAR's range limit: shown faintly, not counted. */
+export const NEAR_TRACK_M = 2.0;
+export const nearTracks = (t?: TrackedMoverState[]) => (t ?? []).filter((m) => (m.dist ?? 0) <= NEAR_TRACK_M);
+
 export interface HardwareSnapshot {
+  shield_mode?: string;
+  shield_modes?: ShieldModeInfo[];
+  tracked_movers?: TrackedMoverState[];
   status: "disconnected" | "connected" | "error";
   kind: "ros2" | "loopback" | null;
   simulated: boolean;

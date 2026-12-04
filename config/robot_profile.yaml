@@ -1,22 +1,29 @@
-# Physical robot profile — only used by HardwareBackend.
-# Fill in the values for your robot. Nothing here is needed for simulation.
+# Physical robot profile - only used by the hardware backends (ros2, wifi).
+# Fill in the values for YOUR robot. Nothing here is needed for simulation.
+# Defaults below are for the low-cost Wi-Fi robot (docs/BUILD_GUIDE.md); measure and correct them.
 
-name: diff_drive_robot
+name: low_cost_wifi_robot
 
 geometry:
-  radius: 0.15              # must match robot.radius used in training
-  wheel_base: 0.23          # distance between wheel contact points (m)
-  wheel_radius: 0.033
+  radius: 0.15              # must match robot.radius used in training (the robot must fit in a 30 cm circle)
+  wheel_base: 0.20          # distance between the two wheel contact points (m) - MEASURE on your robot
+  wheel_radius: 0.0325      # 65 mm wheels
 
-limits:                     # hard limits; the safety layer never exceeds these
-  max_linear_speed: 0.22
-  max_angular_speed: 1.5
+limits:                     # hard limits, applied here AND again in the firmware
+  # Speed stages (docs/BUILD_GUIDE.md): stage 1 = 0.1 / 0.5, stage 2 = 0.2 / 0.9, stage 3 = 0.3 / 1.2
+  max_linear_speed: 0.10
+  max_angular_speed: 0.5
 
-calibration:                # produced by `python main.py calibrate`
-  linear_scale: 1.0         # multiply commanded v by this before sending
+calibration:                # produced by `python main.py calibrate --backend wifi`
+  linear_scale: 1.0         # robot really moves linear_scale x commanded
   angular_scale: 1.0
 
-ros2:
+wifi:                       # Wi-Fi backend (ESP32 firmware creates its own access point)
+  robot_ip: 192.168.4.1
+  port: 4210
+  local_port: 0             # 0 = any free port on the laptop
+
+ros2:                       # ROS 2 backend (e.g. a TurtleBot3)
   node_name: rl_navigator
   cmd_vel_topic: /cmd_vel
   scan_topic: /scan
@@ -24,10 +31,10 @@ ros2:
   qos_depth: 10
 
 sensor:
-  # The real scan is resampled to exactly the beam layout used in training.
-  scan_angle_offset_deg: 0.0  # rotate scan so 0 deg = robot forward
+  # The real scan is resampled to exactly the beam layout used in training (minimum per sector).
+  scan_angle_offset_deg: 0.0  # rotate scan so 0 deg = robot forward (fix this during the bench test)
   min_valid_range: 0.05
 
 watchdog:
-  command_timeout: 0.5      # backend stops motors if no command within this time
+  command_timeout: 0.5      # motors stop if no command within this time (laptop AND firmware)
   odom_timeout: 0.5

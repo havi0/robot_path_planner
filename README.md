@@ -74,6 +74,21 @@ Writes CSVs, figures and `results/RESULTS.md`: method comparison, obstacle-densi
 sweep, generalisation to out-of-distribution maps, sensor/motion-noise sweeps,
 moving obstacles.
 
+### Validation, ablation and robustness studies
+```bash
+python main.py validate --model models/dqn.pt        # policy alone vs the 90-episode benchmark target
+python main.py find-failures --model models/dqn.pt   # search unseen maps for failures -> hard training pool
+python main.py train-dqn --init-from models/dqn.pt --hard-pool <pool.json>   # fine-tune on the failures
+python -m evaluation.ablation run --workers 9        # leave-one-out ablation, 5 seeds (resumable)
+python -m evaluation.ablation report                 # -> results/ablation.md
+python -m evaluation.robot_matrix                    # 5 robots x 5 controllers -> results/robot_matrix.md
+python -m evaluation.dynamic_benchmark               # moving obstacles, shield variants -> results/dynamic_benchmark.md
+```
+Optional training extensions (all off by default, see `config/default.yaml`): dueling
+heads, prioritised replay, n-step returns, observation memory (frame stack + progress
+features), command-latency and motor-lag randomisation, a 9-type scenario mix,
+sector-minimum LiDAR beams and collision-weighted checkpoint selection.
+
 ### Simulator controls (`python main.py demo`)
 | Key / button | Action |
 |---|---|
@@ -88,12 +103,20 @@ moving obstacles.
 | L, + / − | LiDAR beams, simulation speed |
 | mouse click | move the goal |
 
-### Robot-side tools (work with the simulator; `--backend ros2` for hardware)
+### Robot-side tools (work with the simulator; `--backend wifi` or `ros2` for hardware)
 ```bash
 python main.py monitor --drive           # monitor + teleop (arrows), D = autonomous, SPACE = e-stop
 python main.py calibrate                 # motion calibration (sim verifies against hidden ground truth)
 python main.py deploy --backend sim      # run the policy through the full deployment path
+python main.py deploy --predictive       # ... with the moving-obstacle (predictive) shield
+python main.py virtual-robot             # software stand-in for the ESP32 robot (Wi-Fi protocol)
+python main.py deploy --backend wifi --robot-ip 127.0.0.1 --goal 1.5 0   # drive it
+python main.py deploy --backend wifi --arena arenas/example-3x3.yaml --goal-index 0   # logged real trial
+python main.py arena-sim --arena arenas/example-3x3.yaml   # simulated twin of the arena trials
+python main.py sim-vs-real --arena-name example-3x3       # compare real trial log with the twin
 ```
+Hardware: ESP32 + YDLIDAR X2 + TB6612 two-wheel robot, firmware in `firmware/esp32_robot/`
+(PlatformIO). Build steps: `docs/BUILD_GUIDE.md`; link protocol: `docs/WIFI_PROTOCOL.md`.
 
 ## How it works (short)
 
@@ -102,7 +125,7 @@ python main.py deploy --backend sim      # run the policy through the full deplo
   one decision every 0.25 s.
 * **Observation (29 values, robot frame):** 24 LiDAR ranges (360°, 3 m), goal
   distance, sin/cos of goal bearing, last linear/angular command.
-* **Reward:** +10 goal, −10 collision, time penalty, progress toward goal,
+* **Reward:** +10 goal, −40 collision, time penalty, progress toward goal,
   penalties for stopping, near-obstacle proximity and left/right dithering.
 * **DQN:** 2×128 MLP, Double DQN, replay buffer, target network, ε-greedy.
 * **Domain randomisation:** new random map per episode, density, wheel
@@ -111,4 +134,9 @@ python main.py deploy --backend sim      # run the policy through the full deplo
   Dijkstra on the **known** map, executed by a path follower using the same actions.
 * **Safety layer:** velocity/acceleration limits, latched e-stop, swept-corridor
   proximity stop, sensor timeout/fault, link loss, manual override, plus
-  backend and firmware watchdogs.
+  backend and firmware watchdogs. Optional predictive mode (`safety.predictive`,
+  on in the studio, `deploy --predictive`) tracks moving obstacles in the scan,
+  holds the robot back from predicted conflicts and evades (forward or slow
+  reverse) when standing still would be hit.
+* **Stuck recovery:** when no progress is made, turn toward the most open
+  LiDAR direction and drive out before handing control back to the policy.

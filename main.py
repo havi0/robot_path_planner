@@ -11,6 +11,11 @@ Commands (run `python main.py <command> -h` for options):
     monitor          monitoring window for a robot backend (sim or ROS 2)
     deploy           run a trained policy on a backend (sim or ROS 2 hardware)
     studio           NEXUS web studio (FastAPI backend + React UI) on http://127.0.0.1:8000
+    validate         check a model against the validation criterion (shared benchmark)
+    find-failures    find maps the policy fails on, saved as a hard pool for training
+    virtual-robot    simulated robot speaking the ESP32 Wi-Fi protocol (rehearse without hardware)
+    arena-sim        run a real test arena's goals in simulation (sim-vs-real twin)
+    sim-vs-real      compare logged real trials with their simulated twin
 """
 import argparse
 import os
@@ -38,7 +43,14 @@ def cmd_train_dqn(args, cfg):
     from visualization.plots import plot_training_run
     if args.steps:
         cfg.training.total_steps = args.steps
-    trainer = train_dqn(cfg, args.run_dir, export_to=args.export)
+    hard = None
+    if args.hard_pool:
+        from training.mix import load_hard_pool
+        hard = load_hard_pool(args.hard_pool)
+        if cfg.training.scenario_mix.p_hard <= 0:
+            cfg.training.scenario_mix.p_hard = 0.3
+        print(f"Hard pool: {len(hard)} failing maps, replayed in {cfg.training.scenario_mix.p_hard:.0%} of episodes")
+    trainer = train_dqn(cfg, args.run_dir, export_to=args.export, init_from=args.init_from, hard_pool=hard)
     plot_training_run(trainer.run_dir, "DQN")
     print(f"Training plots saved in {trainer.run_dir}")
 
@@ -50,6 +62,64 @@ def cmd_train_qlearning(args, cfg):
         cfg.qlearning.episodes = args.episodes
     run_dir = train_qlearning(cfg, args.run_dir, export_to=args.export)
     plot_training_run(run_dir, "Q-learning")
+
+
+def cmd_arena_sim(args, cfg):
+    """Simulated twin of a real test arena: same goals, model, shield and recovery as the real trials."""
+    from evaluation.arena import load_arena, run_sim_twin
+    a = load_arena(args.arena)
+    rows = run_sim_twin(cfg, a, args.model, repeats=args.repeats, shield=not args.no_shield, out=args.out)
+    for gi in range(len(a["goals"])):
+        rs = [r for r in rows if r["goal_index"] == gi]
+        print(f"goal {gi}: {sum(r['outcome'] == 'success' for r in rs)}/{len(rs)} success, "
+              f"{sum(r['outcome'] == 'contact' for r in rs)} contacts")
+    print(f"Appended {len(rows)} simulated trials to {args.out}")
+
+
+def cmd_sim_vs_real(args, cfg):
+    from evaluation.arena import compare
+    r = compare(args.real, args.sim, arena=args.arena_name, model=args.model)
+    print(r["table"])
+
+
+def cmd_virtual_robot(args, cfg):
+    from backends.wifi_sim_robot import serve
+    serve(cfg, port=args.port, map_seed=args.map_seed, host=args.host)
+
+
+def cmd_validate(args, cfg):
+    """Check a model against the project's validation criterion on the shared benchmark."""
+    from evaluation.benchmark import check_validation, evaluate_on_benchmark, fmt_rate, save_json
+    from evaluation.evaluate import load_dqn
+    agent, acfg = load_dqn(args.model)
+    cond = {"shield": args.shield}
+    if args.latency:
+        cond.update(cmd_latency=args.latency[0], motor_tau=args.latency[1])
+    r = evaluate_on_benchmark(cfg, "dqn_recovery" if args.recovery else "dqn", agent, acfg, repeats=args.repeats, conditions=cond)
+    v = check_validation(r, cfg.validation)
+    print(f"{args.model}: {r['episodes']} episodes, shield={'on' if args.shield else 'off'}, recovery={'on' if args.recovery else 'off'}")
+    print(f"  success   {fmt_rate(r['success'])}")
+    print(f"  collision {fmt_rate(r['collision'])}   causes: {r['collision_causes']}")
+    print(f"  timeout   {fmt_rate(r['timeout'])}")
+    for t, b in r["by_type"].items():
+        print(f"    {t:22s} success {b['success']['rate']:.0%}  collision {b['collision']['rate']:.0%}")
+    crit = "policy alone, no shield" if not (args.shield or args.recovery) else "NOTE: criterion is defined for the policy alone"
+    print(f"VALIDATION ({crit}): {'PASSED' if v['passed'] else 'FAILED'}" + ("" if v["passed"] else " - " + "; ".join(v["reasons"])))
+    if args.out:
+        save_json({"model": args.model, "result": r, "validation": v}, args.out)
+
+
+def cmd_find_failures(args, cfg):
+    from evaluation.evaluate import load_dqn
+    from scenarios.failure_finder import find_failures, report_lines, save_pool
+    agent, acfg = load_dqn(args.model)
+    doc = find_failures(cfg, agent, acfg, per_type=args.per_type,
+                        progress=lambda i, n, k: print(f"\r  {i}/{n} {k:22s}", end="", flush=True))
+    print()
+    doc["model"] = args.model
+    save_pool(doc, args.out)
+    print("\n".join(report_lines(doc)))
+    print(f"Saved to {args.out} - train on it with: python main.py train-dqn --init-from {args.model} --hard-pool {args.out}")
 
 
 def _load_methods(names, cfg, dqn_path, q_path):
@@ -100,22 +170,27 @@ def cmd_safety_test(args, cfg):
     sys.exit(0 if ok else 1)
 
 
-def _make_backend(name, cfg, profile_path=None):
+def _make_backend(name, cfg, profile_path=None, robot_ip=None):
     if name == "sim":
         from backends.simulation_backend import SimulationBackend
         backend = SimulationBackend(cfg)
         backend.new_episode(map_seed=cfg.evaluation.heldout_seed_offset + 999, randomize=True)
         return backend
-    from backends.hardware_backend import HardwareBackend
     from config import load_robot_profile
-    backend = HardwareBackend(load_robot_profile(profile_path), cfg.sensor)
+    profile = load_robot_profile(profile_path)
+    if name == "wifi":
+        from backends.wifi_backend import WifiBackend
+        backend = WifiBackend(profile, cfg.sensor, robot_ip=robot_ip)
+    else:
+        from backends.hardware_backend import HardwareBackend
+        backend = HardwareBackend(profile, cfg.sensor)
     backend.connect()
     return backend
 
 
 def cmd_calibrate(args, cfg):
     from navigation.calibration import calibrate
-    backend = _make_backend(args.backend, cfg, args.profile)
+    backend = _make_backend(args.backend, cfg, args.profile, getattr(args, "robot_ip", None))
     try:
         calibrate(backend, cfg, distance=args.distance, angle_deg=args.angle,
                   interactive=args.backend != "sim")
@@ -125,7 +200,7 @@ def cmd_calibrate(args, cfg):
 
 def cmd_monitor(args, cfg):
     from visualization.hardware_monitor import HardwareMonitor
-    backend = _make_backend(args.backend, cfg, args.profile)
+    backend = _make_backend(args.backend, cfg, args.profile, getattr(args, "robot_ip", None))
     try:
         HardwareMonitor(backend, cfg, args.model if args.drive else None).run()
     finally:
@@ -143,9 +218,25 @@ def cmd_deploy(args, cfg):
     agent, train_cfg = load_dqn(args.model)    # use the TRAINING config for obs/actions
     policy = DQNPolicy(agent)
     if not args.no_recovery:
-        policy = with_recovery(Method("DQN", policy), train_cfg).policy
-    backend = _make_backend(args.backend, train_cfg, args.profile)
-    goal = tuple(args.goal) if args.goal else backend.world.goal
+        policy = with_recovery(Method("DQN", policy), train_cfg, escape="open_space").policy
+    arena = None
+    if args.arena:
+        from evaluation.arena import arena_world, goal_in_odometry, load_arena
+        arena = load_arena(args.arena)
+    backend = _make_backend(args.backend, train_cfg, args.profile, getattr(args, "robot_ip", None))
+    if arena and args.backend == "sim":
+        backend.new_episode(map_seed=args.goal_index, world=arena_world(arena, args.goal_index))
+    if args.goal:
+        goal = tuple(args.goal)
+    elif arena:
+        goal = backend.world.goal if args.backend == "sim" else goal_in_odometry(arena, args.goal_index)
+    elif hasattr(backend, "world"):
+        goal = backend.world.goal
+    else:
+        backend.disconnect()
+        raise SystemExit("A goal is required on a real robot: --goal X Y (odometry frame) or --arena FILE --goal-index N")
+    if args.predictive:
+        cfg.safety.predictive = cfg.safety.evasive = True
     safety = SafetyLayer(cfg.safety, train_cfg.robot.radius)       # safety is never optional here
     ctrl = NavigationController(backend, policy, observation_builder_from_config(train_cfg),
                                 DiscreteActionSpace.from_config(train_cfg), train_cfg.robot.control_dt,
@@ -159,12 +250,67 @@ def cmd_deploy(args, cfg):
                        if r.pose else None)
         print(f"\nResult: {res.outcome} after {res.steps} steps, path {res.path_length:.2f} m, "
               f"safety interventions {res.safety_interventions} {res.safety_reasons}")
+        if args.log or args.backend != "sim":
+            _log_trial(args, train_cfg, backend, res, goal, arena)
     except KeyboardInterrupt:
         safety.estop.trigger("keyboard")
         backend.stop()
         print("\nEMERGENCY STOP: robot stopped.")
     finally:
         backend.disconnect()
+
+
+def _ask(prompt, default=""):
+    try:
+        v = input(prompt).strip()
+    except EOFError:
+        v = ""
+    return v or default
+
+
+def _log_trial(args, train_cfg, backend, res, goal, arena):
+    """Append one trial to results/real_trials.csv. On a real robot the operator confirms the outcome
+    (the robot has no contact sensor) and enters the end position measured on the floor."""
+    import math
+    import time as _t
+    from evaluation.arena import append_trial, odometry_to_arena
+    real = args.backend != "sim"
+    pose = backend.get_pose()
+    auto = {"success": "success", "collision": "contact", "timeout": "timeout", "aborted": "e-stop"}.get(res.outcome, res.outcome)
+    st = backend.status() if hasattr(backend, "status") else {}
+    if st.get("estop"):
+        auto = "e-stop"
+    outcome, mx, my, notes = auto, "", "", ""
+    if real:
+        ans = _ask(f"Outcome? [s]uccess / [c]ontact / [e]-stop / [t]imeout (Enter = {auto}): ").lower()
+        outcome = {"s": "success", "c": "contact", "e": "e-stop", "t": "timeout"}.get(ans[:1], auto)
+        m = _ask("Measured end position 'x y' in the arena frame, metres (Enter to skip): ")
+        if m:
+            mx, my = (float(v) for v in m.replace(",", " ").split()[:2])
+        notes = _ask("Notes (Enter to skip): ")
+    if pose is not None:
+        ox, oy = odometry_to_arena(arena, pose.x, pose.y) if (arena and real) else (pose.x, pose.y)
+    else:
+        ox = oy = ""
+    gx, gy = arena["goals"][args.goal_index] if arena else goal
+    err = round(math.hypot(ox - mx, oy - my), 3) if mx != "" and ox != "" else ""
+    if mx != "" and outcome == "success" and math.hypot(mx - gx, my - gy) > train_cfg.world.goal_radius:
+        print(f"NOTE: measured end point is {math.hypot(mx - gx, my - gy):.2f} m from the goal (more than the goal radius); "
+              "odometry drifted - consider recording this trial as a timeout.")
+    lat = st.get("latency_ms") or {}
+    limits = (getattr(backend, "profile", None) or {}).get("limits") or {}
+    row = {"time": _t.strftime("%Y-%m-%d %H:%M:%S"), "where": "real" if real else "sim",
+           "arena": arena["name"] if arena else "", "goal_index": args.goal_index if arena else "",
+           "goal_x": gx, "goal_y": gy, "model": args.model, "speed_limit": limits.get("max_linear_speed", ""),
+           "shield": True, "outcome_auto": res.outcome, "outcome": outcome, "measured_x": mx, "measured_y": my,
+           "odom_x": round(ox, 3) if ox != "" else "", "odom_y": round(oy, 3) if oy != "" else "", "odom_error_m": err,
+           "duration_s": round(res.duration, 2), "steps": res.steps, "path_length_m": round(res.path_length, 3),
+           "safety_interventions": res.safety_interventions, "safety_reasons": res.safety_reasons,
+           "inference_ms": round(res.mean_inference_ms, 3), "loop_latency_mean_ms": lat.get("mean") or "",
+           "loop_latency_max_ms": lat.get("max") or "", "notes": notes}
+    path = "results/real_trials.csv" if real else "results/sim_deploy_trials.csv"
+    append_trial(row, path)
+    print(f"Trial logged to {path}")
 
 
 def main():
@@ -182,7 +328,45 @@ def main():
     sp.add_argument("--steps", type=int)
     sp.add_argument("--run-dir")
     sp.add_argument("--export", default="models/dqn.pt")
+    sp.add_argument("--init-from", help="warm-start from this checkpoint (fine-tuning)")
+    sp.add_argument("--hard-pool", help="failure-finder pool (JSON) to replay during training")
     sp.set_defaults(func=cmd_train_dqn)
+
+    sp = sub.add_parser("validate", help="check a model against the validation criterion on the shared benchmark")
+    sp.add_argument("--model", default="models/dqn.pt")
+    sp.add_argument("--repeats", type=int, default=2)
+    sp.add_argument("--shield", action="store_true")
+    sp.add_argument("--recovery", action="store_true")
+    sp.add_argument("--latency", type=float, nargs=2, metavar=("DELAY_S", "MOTOR_TAU_S"))
+    sp.add_argument("--out")
+    sp.set_defaults(func=cmd_validate)
+
+    sp = sub.add_parser("arena-sim", help="run a real test arena's goals in simulation (sim-vs-real twin)")
+    sp.add_argument("--arena", required=True)
+    sp.add_argument("--model", default="models/dqn.pt")
+    sp.add_argument("--repeats", type=int, default=5)
+    sp.add_argument("--no-shield", action="store_true")
+    sp.add_argument("--out", default="results/sim_trials.csv")
+    sp.set_defaults(func=cmd_arena_sim)
+
+    sp = sub.add_parser("sim-vs-real", help="compare real trials with their simulated twin")
+    sp.add_argument("--real", default="results/real_trials.csv")
+    sp.add_argument("--sim", default="results/sim_trials.csv")
+    sp.add_argument("--arena-name", default=None)
+    sp.add_argument("--model", default=None)
+    sp.set_defaults(func=cmd_sim_vs_real)
+
+    sp = sub.add_parser("virtual-robot", help="simulated robot speaking the ESP32 Wi-Fi protocol (rehearse without hardware)")
+    sp.add_argument("--host", default="127.0.0.1")
+    sp.add_argument("--port", type=int, default=4210)
+    sp.add_argument("--map-seed", type=int, default=1)
+    sp.set_defaults(func=cmd_virtual_robot)
+
+    sp = sub.add_parser("find-failures", help="search fresh training-range scenarios for maps the policy fails on")
+    sp.add_argument("--model", default="models/dqn.pt")
+    sp.add_argument("--per-type", type=int, default=40)
+    sp.add_argument("--out", default="data/hard_pools/hard-pool.json")
+    sp.set_defaults(func=cmd_find_failures)
 
     sp = sub.add_parser("train-qlearning")
     sp.add_argument("--episodes", type=int)
@@ -227,7 +411,8 @@ def main():
 
     for name, fn in (("calibrate", cmd_calibrate), ("monitor", cmd_monitor), ("deploy", cmd_deploy)):
         sp = sub.add_parser(name)
-        sp.add_argument("--backend", choices=["sim", "ros2"], default="sim")
+        sp.add_argument("--backend", choices=["sim", "ros2", "wifi"], default="sim")
+        sp.add_argument("--robot-ip", default=None, help="wifi backend: robot address (default from the profile)")
         sp.add_argument("--profile", default=None, help="robot profile YAML (hardware)")
         model_args(sp)
         if name == "calibrate":
@@ -239,6 +424,11 @@ def main():
             sp.add_argument("--goal", type=float, nargs=2, metavar=("X", "Y"))
             sp.add_argument("--max-steps", type=int, default=400)
             sp.add_argument("--no-recovery", action="store_true", help="disable stuck-recovery behaviour")
+            sp.add_argument("--arena", help="arena YAML (see evaluation/arena.py); goal chosen with --goal-index")
+            sp.add_argument("--goal-index", type=int, default=0)
+            sp.add_argument("--log", action="store_true", help="also log simulated runs (real runs are always logged)")
+            sp.add_argument("--predictive", action="store_true",
+                            help="shield also tracks moving obstacles and may evade (results/dynamic_benchmark.md)")
         sp.set_defaults(func=fn)
 
     args = p.parse_args()

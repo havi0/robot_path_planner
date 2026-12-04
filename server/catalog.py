@@ -29,7 +29,7 @@ def file_hash(path):
 def interface_spec(cfg):
     """Everything a policy depends on at runtime. Two models with the same spec are
     interchangeable in the same environment."""
-    return {
+    spec = {
         "sensor": {"num_beams": cfg["sensor"]["num_beams"], "fov_deg": cfg["sensor"]["fov_deg"],
                    "max_range": cfg["sensor"]["max_range"]},
         "actions": {k: list(v) for k, v in cfg["actions"].items()},
@@ -37,6 +37,10 @@ def interface_spec(cfg):
         "observation": "ranges/max_range + goal(dist,sin,cos) + last(v,w)",
         "sim_version": SIM_VERSION,
     }
+    k = int(cfg["sensor"].get("mover_slots", 0) or 0)
+    if k:      # only added when used, so older models keep their env_version
+        spec["observation"] += f" + {k} tracked movers (present,dist,sin,cos,vx,vy)"
+    return spec
 
 
 def env_version(spec):
@@ -95,9 +99,14 @@ class ModelCatalog:
                 return self._models[mid]
             spec = interface_spec(cfg)
             if algo == "dqn":
-                obs_dim = cfg["sensor"]["num_beams"] + 5
-                arch = {"type": "MLP Q-network", "hidden": cfg["dqn"]["hidden"], "obs_dim": obs_dim,
-                        "n_actions": len(cfg["actions"]), "double_dqn": cfg["dqn"]["double_dqn"],
+                d = cfg["dqn"]
+                frames, progress = int(d.get("frame_stack", 1)), bool(d.get("progress_memory", False))
+                obs_dim = (cfg["sensor"]["num_beams"] + 5 + 6 * int(cfg["sensor"].get("mover_slots", 0) or 0)) * frames + (2 if progress else 0)
+                arch = {"type": "Dueling MLP Q-network" if d.get("dueling") else "MLP Q-network",
+                        "hidden": d["hidden"], "obs_dim": obs_dim,
+                        "n_actions": len(cfg["actions"]), "double_dqn": d["double_dqn"],
+                        "dueling": bool(d.get("dueling", False)), "prioritized_replay": bool(d.get("prioritized_replay", False)),
+                        "n_step": int(d.get("n_step", 1)), "frame_stack": frames, "progress_memory": progress,
                         "parameters": sum(v.numel() for v in ckpt["agent"]["q"].values())}
             else:
                 arch = {"type": "Tabular Q", "states": int(ckpt["q_table"].shape[0]), "n_actions": int(ckpt["q_table"].shape[1])}

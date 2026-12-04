@@ -211,3 +211,16 @@ export interface ReliabilityReport {
   baseline: null | { episodes: number; success: Ci; static_map_collisions: Ci; note: string };
   definitions: Record<string, string>;
 }
+
+
+/** Offline moving-obstacle benchmark summary (results/moving_obstacles_shield.json). */
+export interface MovingObstacleRow {
+  model: string; shield: "basic" | "original" | "improved"; episodes: number;
+  success: number; collision: number; collision_ci?: [number, number];
+}
+export interface MovingObstacleResults {
+  title: string; date: string; protocol: string; target_collision: number;
+  moving: MovingObstacleRow[]; static: MovingObstacleRow[];
+  steps: { change: string; collision: number }[]; steps_note: string;
+  not_helpful: string[]; report: string;
+}

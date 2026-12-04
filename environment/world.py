@@ -156,7 +156,11 @@ def _sample_free_points(world, clearance, rng, n):
     return [tuple(p) for p in pts if not world.collides(p[0], p[1], clearance, include_movers=False)]
 
 
-def _spawn_movers(world, n, speed, rng):
+def _spawn_movers(world, n, speed, rng, p_targeted=0.0):
+    """n movers at free positions away from start and goal. Random headings; with probability
+    p_targeted a mover instead heads for a point on the start-goal line (crossing the robot's
+    path) or straight at the start (head-on), like a person walking through. `speed` is a number
+    or a (lo, hi) range drawn per mover. p_targeted = 0 keeps the original RNG sequence."""
     movers = []
     r = world.mover_radius
     for _ in range(n * 50):
@@ -168,5 +172,15 @@ def _spawn_movers(world, n, speed, rng):
         if math.dist((x, y), world.start[:2]) < 1.0 or math.dist((x, y), world.goal) < 0.8:
             continue
         a = rng.uniform(-math.pi, math.pi)
-        movers.append([x, y, speed * math.cos(a), speed * math.sin(a)])
+        sp = speed
+        if p_targeted > 0:
+            sp = rng.uniform(*speed) if np.ndim(speed) else speed
+            if rng.random() < p_targeted:
+                sx, sy = world.start[:2]
+                f = rng.uniform(0.15, 0.85) if rng.random() < 0.7 else 0.0
+                tx, ty = sx + f * (world.goal[0] - sx), sy + f * (world.goal[1] - sy)
+                a = math.atan2(ty - y, tx - x)
+        elif np.ndim(speed):
+            sp = rng.uniform(*speed)
+        movers.append([x, y, sp * math.cos(a), sp * math.sin(a)])
     return np.array(movers).reshape(-1, 4)

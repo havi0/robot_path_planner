@@ -22,7 +22,7 @@ import { Link } from "react-router-dom";
 import { fmt, humanize, int, isTypingTarget, pct } from "../lib/format";
 import { useLive } from "../lib/live";
 import { updatePrefs, usePrefs } from "../lib/prefs";
-import type { SimConfig, SimSnapshot } from "../lib/types";
+import { nearTracks, type SimConfig, type SimSnapshot } from "../lib/types";
 
 const SPEEDS = [
   { sps: 4, label: "1×" },
@@ -176,7 +176,7 @@ export function LiveSimulation() {
               </span>
             </Tooltip>
           )}
-          <Tooltip content="Safety layer: blocks motion into obstacles and enforces velocity limits" side="bottom">
+          <Tooltip content="Safety layer: blocks motion into obstacles, enforces velocity limits and (moving-obstacle modes) predicts and escapes moving obstacles" side="bottom">
             <button
               onClick={() => sim && run(() => api.sim.shield(!sim.shield))}
               disabled={!sim || !online}
@@ -185,6 +185,18 @@ export function LiveSimulation() {
               <Shield className="h-3.5 w-3.5" /> Safety shield {sim?.shield ? "on" : "off"}
             </button>
           </Tooltip>
+          {sim?.shield_modes && (
+            <Tooltip content={sim.shield_modes.find((m) => m.id === sim.shield_mode)?.detail ?? "Safety mode"} side="bottom">
+              <div className="w-[215px]" data-learn="shield-mode">
+                <Select
+                  value={sim.shield_mode ?? "improved"}
+                  disabled={!sim.shield || running || !online}
+                  onChange={(v) => run(() => api.sim.shieldMode(v), `Safety mode: ${sim.shield_modes?.find((m) => m.id === v)?.label}`)}
+                  options={sim.shield_modes.map((m) => ({ value: m.id, label: m.label }))}
+                />
+              </div>
+            </Tooltip>
+          )}
           {sim && ["dqn", "dqn_recovery"].includes(sim.policy) && rel?.validation && (
             <Link to="/reliability" className="inline-flex items-center gap-1.5" title={rel.validation[sim.policy]?.reasons.join("; ")}>
               <ValidationBadge v={rel.validation[sim.policy]} />
@@ -203,6 +215,7 @@ export function LiveSimulation() {
                     referencePath={sim.reference_path} collisions={sim.collisions} outcome={sim.outcome} active={running}
                     showSensors={prefs.sim.showSensors} showTrail={prefs.sim.showTrail} showReference={prefs.sim.showReference} cameraMode={prefs.sim.camera ?? "orbit"}
                     fallback={<SimCanvas world={sim.world} robot={sim.robot} robotStep={sim.episode * 100000 + sim.telemetry.steps} trail={sim.trail} sensor={sim.sensor}
+                      trackedMovers={sim.shield ? sim.tracked_movers : []} escaping={escaping(sim)}
                       plannedPath={sim.planned_path} referencePath={sim.reference_path} collisions={sim.collisions} outcome={sim.outcome}
                       options={{ grid: prefs.sim.showGrid, trail: prefs.sim.showTrail, sensors: prefs.sim.showSensors, reference: prefs.sim.showReference }} active={running} showControls />} />
                   <CameraBar />
@@ -211,6 +224,8 @@ export function LiveSimulation() {
               <SimCanvas
                 world={sim.world}
                 robot={sim.robot}
+                trackedMovers={sim.shield ? sim.tracked_movers : []}
+                escaping={escaping(sim)}
                 robotStep={sim.episode * 100000 + sim.telemetry.steps}
                 trail={sim.trail}
                 sensor={sim.sensor}
@@ -291,7 +306,11 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
         <Badge tone={tone} pulse={sim.status === "running"}>{sim.status.toUpperCase()}</Badge>
         <Badge tone="info">{sim.policies[sim.policy]}</Badge>
         {sim.shield && <Badge tone="good">Shield</Badge>}
-        {sim.telemetry.safety.length > 0 && <Badge tone="warn">{humanize(sim.telemetry.safety[0])}</Badge>}
+        {nearTracks(sim.tracked_movers).length > 0 && sim.shield && (
+          <Badge tone="warn">Tracking {nearTracks(sim.tracked_movers).length} mover{nearTracks(sim.tracked_movers).length > 1 ? "s" : ""} nearby</Badge>
+        )}
+        {escaping(sim) ? <Badge tone="warn">Escaping</Badge>
+          : sim.telemetry.safety.length > 0 && <Badge tone="warn">{humanize(sim.telemetry.safety[0])}</Badge>}
       </div>
       {beginner && !sim.outcome && (sim.status === "idle" || sim.status === "paused") && (
         <div className="pointer-events-none absolute bottom-12 left-1/2 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-[#111317]/90 px-3 py-1.5 text-center text-[12px] text-ink-2 backdrop-blur">
@@ -397,6 +416,11 @@ function LayoutBar() {
   );
 }
 
+/** The shield is steering the robot out of a moving obstacle's way this step. */
+function escaping(sim: SimSnapshot | null) {
+  return !!sim?.shield && (sim.telemetry?.safety ?? []).includes("evasive");
+}
+
 function Telemetry({ sim, fields }: { sim: SimSnapshot | null; fields: TelemetryField[] }) {
   const t = sim?.telemetry;
   const has = (f: TelemetryField) => fields.includes(f);
@@ -421,6 +445,7 @@ function Telemetry({ sim, fields }: { sim: SimSnapshot | null; fields: Telemetry
           {has("collision") && <KeyValue label="Collision" value={t.collision ? "YES" : "no"} tone={t.collision ? "bad" : "good"} />}
           {has("rate") && <KeyValue label="Simulation rate" value={`${t.sim_hz} steps/s`} />}
           {has("safety") && <KeyValue label="Safety layer" value={sim.shield ? (t.safety.length ? humanize(t.safety.join(", ")) : "nominal") : "off"} tone={sim.shield ? (t.safety.length ? "warn" : "good") : "muted"} />}
+          {has("safety") && sim.shield && sim.shield_mode !== "basic" && <KeyValue label="Moving obstacles tracked" value={`${nearTracks(sim.tracked_movers).length} within 2 m${(sim.tracked_movers?.length ?? 0) > nearTracks(sim.tracked_movers).length ? ` (+${(sim.tracked_movers?.length ?? 0) - nearTracks(sim.tracked_movers).length} far)` : ""}${escaping(sim) ? " · escaping" : ""}`} tone={escaping(sim) ? "warn" : undefined} />}
         </>
       )}
     </Panel>

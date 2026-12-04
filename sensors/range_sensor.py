@@ -32,4 +32,5 @@ class SimulatedRangeSensor:
         dense = raycast(x, y, self.safety_angles + theta, world.rects, world.mover_circles,
                         world.width, world.height, self.max_range)
         return SensorReading(ranges, self.angles.copy(), self.max_range, timestamp,
-                             safety_ranges=dense, safety_angles=self.safety_angles.copy())
+                             safety_ranges=dense, safety_angles=self.safety_angles.copy(),
+                             sector_subrays=SAFETY_SUBRAYS)

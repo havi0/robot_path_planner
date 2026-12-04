@@ -27,6 +27,7 @@ from backends.simulation_backend import SimulationBackend
 from navigation.actions import STOP, DiscreteActionSpace, VelocityCommand
 from navigation.core import NavigationCore
 from navigation.policies import DQNPolicy, RecoveryWrapper
+from safety.modes import apply_mode, public_modes, tracked_movers
 from safety.safety_layer import SafetyLayer
 from sensors.observation import observation_builder_from_config
 from sensors.types import beam_angles
@@ -40,22 +41,27 @@ class HardwareError(ValueError):
 
 
 class _PacedOutside:
-    """Wraps a hardware backend so wait() is a no-op: the bridge loop paces the
-    control rate itself, outside its lock, so status reads never block."""
+    """Wraps a hardware backend so wait() for a full control period is a no-op: the bridge loop
+    paces the control rate itself, outside its lock, so status reads never block. A shorter wait
+    is a shield sub-step (safety.substeps > 1) inside one period and really sleeps, so the extra
+    checks are spread over the period instead of running back to back; the loop's own sleep
+    then covers only the rest of the period."""
 
-    def __init__(self, inner):
+    def __init__(self, inner, control_dt=None):
         self.inner = inner
+        self.control_dt = control_dt
 
     def __getattr__(self, item):
         return getattr(self.inner, item)
 
     def wait(self, dt):
-        pass
+        if self.control_dt and dt < self.control_dt - 1e-9:
+            time.sleep(dt)
 
 
 class HardwareBridge:
     def __init__(self, cfg, profile, models, events, app_state):
-        self.cfg = cfg
+        self.cfg = copy.deepcopy(cfg)            # own copy: the safety mode below must not leak into the app config
         self.profile = profile
         self.models = models
         self.events = events
@@ -68,6 +74,10 @@ class HardwareBridge:
         self.last_error = None
         self.armed = False
         self.mode = "idle"                          # idle | manual | autonomous
+        # Shield settings (safety/modes.py). "basic" = the static-obstacle shield the robot has always
+        # used; the moving-obstacle modes are opt-in here until tested on the real robot.
+        self.shield_mode = "basic"
+        apply_mode(cfg.safety, self.shield_mode)
         self.safety = SafetyLayer(cfg.safety, cfg.robot.radius)
         self.manual_cmd, self.manual_time = STOP, 0.0
         self.last_decision = None
@@ -119,7 +129,7 @@ class HardwareBridge:
             else:
                 raise HardwareError("backend must be 'ros2' or 'loopback'")
             self.backend, self.kind, self.status, self.last_error = backend, kind, "connected", None
-            self.drive = _PacedOutside(backend) if kind == "ros2" else backend   # sim wait() integrates physics
+            self.drive = _PacedOutside(backend, self.cfg.robot.control_dt) if kind == "ros2" else backend   # sim wait() integrates physics
             self.armed, self.mode, self.trail = False, "idle", []
             self.safety = SafetyLayer(self.cfg.safety, self.cfg.robot.radius)
         label = "ROS 2 robot" if kind == "ros2" else "simulation loopback (no hardware)"
@@ -203,13 +213,24 @@ class HardwareBridge:
             acts = DiscreteActionSpace.from_config(train_cfg)
             self.policy = RecoveryWrapper(DQNPolicy(agent), acts,
                                           beam_angles(train_cfg.sensor.num_beams, train_cfg.sensor.fov_deg),
-                                          train_cfg.sensor.max_range)
+                                          train_cfg.sensor.max_range, escape="open_space")
             self.policy.reset()
             self.core = NavigationCore(self.drive, observation_builder_from_config(train_cfg), acts,
                                        train_cfg.robot.control_dt, train_cfg.world.goal_radius, self.safety)
             self.core.begin(tuple(goal))
             self.goal, self.mode, self.deploy_outcome, self.trail = tuple(goal), "autonomous", None, []
         self.events.emit("warning", "hardware", f"Autonomous navigation started to goal ({goal[0]:.2f}, {goal[1]:.2f})")
+
+    def set_shield_mode(self, mode):
+        with self.lock:
+            if self.mode == "autonomous":
+                raise HardwareError("Stop autonomous navigation before changing the safety mode")
+            apply_mode(self.cfg.safety, mode)
+            estop = self.safety.estop
+            self.safety = SafetyLayer(self.cfg.safety, self.cfg.robot.radius)
+            self.safety.estop = estop                    # an engaged e-stop stays engaged
+            self.shield_mode = mode
+        self.events.emit("info", "hardware", f"Safety mode: {mode}")
 
     def stop_motion(self):
         with self.lock:
@@ -310,6 +331,8 @@ class HardwareBridge:
                 "ros2_available": ros2_available(), "last_error": self.last_error, "armed": self.armed,
                 "estop": self.safety.estop.engaged, "mode": self.mode, "goal": self.goal,
                 "deploy_outcome": self.deploy_outcome, "telemetry": tel, "world": world,
+                "shield_mode": self.shield_mode, "shield_modes": public_modes(),
+                "tracked_movers": tracked_movers(self.safety, b.get_pose() if b is not None and self.status == "connected" else None),
                 "trail": self.trail[-800:], "arm_phrase": ARM_PHRASE,
                 "limits": {"max_linear": self.cfg.safety.max_linear_speed,
                            "max_angular": self.cfg.safety.max_angular_speed,
