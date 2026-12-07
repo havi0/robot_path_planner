@@ -197,6 +197,18 @@ export function LiveSimulation() {
               </div>
             </Tooltip>
           )}
+          {sim?.route_guide && ["dqn", "dqn_recovery"].includes(sim.policy) && (
+            <Tooltip content="Route planning: maps what the LiDAR has seen and, when the direct way is blocked or too narrow for the robot, guides the policy the long way round. Changing it restarts the episode." side="bottom">
+              <button
+                onClick={() => run(() => api.sim.routeGuide(!sim.route_guide!.enabled), `Route planning ${sim.route_guide!.enabled ? "off" : "on"}`)}
+                disabled={running || !online}
+                data-learn="route-guide"
+                className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px] disabled:opacity-60", sim.route_guide.enabled ? "border-[#8b7cf655] bg-[#8b7cf614] text-[#b3a8ff]" : "border-line-strong text-ink-3 hover:text-ink-2")}
+              >
+                <Route className="h-3.5 w-3.5" /> Route planning {sim.route_guide.enabled ? "on" : "off"}
+              </button>
+            </Tooltip>
+          )}
           {sim && ["dqn", "dqn_recovery"].includes(sim.policy) && rel?.validation && (
             <Link to="/reliability" className="inline-flex items-center gap-1.5" title={rel.validation[sim.policy]?.reasons.join("; ")}>
               <ValidationBadge v={rel.validation[sim.policy]} />
@@ -216,6 +228,7 @@ export function LiveSimulation() {
                     showSensors={prefs.sim.showSensors} showTrail={prefs.sim.showTrail} showReference={prefs.sim.showReference} cameraMode={prefs.sim.camera ?? "orbit"}
                     fallback={<SimCanvas world={sim.world} robot={sim.robot} robotStep={sim.episode * 100000 + sim.telemetry.steps} trail={sim.trail} sensor={sim.sensor}
                       trackedMovers={sim.shield ? sim.tracked_movers : []} escaping={escaping(sim)}
+                      routePath={sim.route_guide?.path} routeWaypoint={sim.route_guide?.waypoint}
                       plannedPath={sim.planned_path} referencePath={sim.reference_path} collisions={sim.collisions} outcome={sim.outcome}
                       options={{ grid: prefs.sim.showGrid, trail: prefs.sim.showTrail, sensors: prefs.sim.showSensors, reference: prefs.sim.showReference }} active={running} showControls />} />
                   <CameraBar />
@@ -226,6 +239,8 @@ export function LiveSimulation() {
                 robot={sim.robot}
                 trackedMovers={sim.shield ? sim.tracked_movers : []}
                 escaping={escaping(sim)}
+                routePath={sim.route_guide?.path}
+                routeWaypoint={sim.route_guide?.waypoint}
                 robotStep={sim.episode * 100000 + sim.telemetry.steps}
                 trail={sim.trail}
                 sensor={sim.sensor}
@@ -309,6 +324,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
         {nearTracks(sim.tracked_movers).length > 0 && sim.shield && (
           <Badge tone="warn">Tracking {nearTracks(sim.tracked_movers).length} mover{nearTracks(sim.tracked_movers).length > 1 ? "s" : ""} nearby</Badge>
         )}
+        {sim.route_guide?.engaged && <Badge tone="info">Taking the long way round</Badge>}
         {escaping(sim) ? <Badge tone="warn">Escaping</Badge>
           : sim.telemetry.safety.length > 0 && <Badge tone="warn">{humanize(sim.telemetry.safety[0])}</Badge>}
       </div>

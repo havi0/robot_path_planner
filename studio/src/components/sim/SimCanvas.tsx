@@ -44,6 +44,8 @@ export interface SimCanvasProps {
   trackedMovers?: TrackedMover[];  // shield's tracked movers: drawn with their predicted path
   predictionHorizon?: number;      // seconds of predicted path to draw (default 2.5)
   escaping?: boolean;              // shield is steering the robot out of a mover's way
+  routePath?: Vec2[];              // route guide: the long way round (only while it is steering)
+  routeWaypoint?: Vec2 | null;     // route guide: the point the policy is currently driving to
   heatmap?: Heatmap | null;
   markers?: Marker[];
   selection?: number[] | null;
@@ -341,6 +343,16 @@ export function SimCanvas(props: SimCanvasProps) {
     // reference (A*) path and planned path
     if (opt.reference && p.referencePath?.length) path(p.referencePath, C.cyan, 1.2, [2, 5], 0.7);
     if (p.plannedPath?.length) path(p.plannedPath, C.cyan, 1.8, [7, 5], 0.95);
+    if (p.routePath?.length) path(p.routePath, C.violet, 2, [5, 4], 0.9);
+    if (p.routeWaypoint) {
+      const [sx, sy] = toScreen(p.routeWaypoint[0], p.routeWaypoint[1]);
+      ctx.save();
+      ctx.fillStyle = C.violet;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // comparison overlays
     for (const o of p.overlays ?? []) {

@@ -29,6 +29,7 @@ class NavigationCore:
         self.control_dt = control_dt
         self.goal_radius = goal_radius
         self.safety = safety
+        self.route = None         # optional navigation.route_guide.RouteGuide (long way round)
         self.goal = None
         self.last_cmd = STOP
         self.last_reading = None
@@ -43,6 +44,8 @@ class NavigationCore:
             self.safety.reset_motion_state()
         if hasattr(self.obs_builder, "reset"):
             self.obs_builder.reset()
+        if self.route is not None:
+            self.route.reset()
         self.last_pose = self.backend.get_pose()
         self.last_reading = self.backend.read_sensors()
         return self._observe(self.last_reading, self.last_pose)
@@ -97,4 +100,7 @@ class NavigationCore:
     def _observe(self, reading, pose):
         if reading is None or pose is None:
             return None
-        return self.obs_builder.build(reading, pose, self.goal, self.last_cmd)
+        # with a route guide, the policy drives toward a point on the planned route while the direct
+        # way is blocked; success is still measured against the real goal
+        target = self.route.update(reading, pose, self.goal) if self.route is not None else self.goal
+        return self.obs_builder.build(reading, pose, target, self.last_cmd)

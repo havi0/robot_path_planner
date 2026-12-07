@@ -87,6 +87,9 @@ class Runner:
             b = observation_builder_from_config(agent_cfg)
             self.env.obs_builder = b
             self.env.core.obs_builder = b
+        if conditions.get("route_guide"):              # long way round narrow gaps (absent = off)
+            from navigation.route_guide import RouteGuide
+            self.env.core.route = RouteGuide(self.cfg.robot.radius)
         if agent is not None and hasattr(agent, "rng"):
             agent.rng = np.random.default_rng(seed)    # Q-table tie-breaking deterministic per episode
         self.policy, planner = build_policy(policy_key, self.cfg, agent, agent_cfg, conditions.get("recovery", "random"))

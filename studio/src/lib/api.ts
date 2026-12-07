@@ -76,6 +76,7 @@ export const api = {
     policy: (policy: string) => post("/api/sim/policy", { policy }),
     shield: (enabled: boolean) => post("/api/sim/shield", { enabled }),
     shieldMode: (mode: string) => post("/api/sim/shield_mode", { mode }),
+    routeGuide: (enabled: boolean) => post("/api/sim/route_guide", { enabled }),
     config: (cfg: Partial<SimConfig>) => post<SimSnapshot>("/api/sim/config", cfg),
     goal: (x: number, y: number) => post("/api/sim/goal", { x, y }),
     start: (x: number, y: number, theta?: number) => post("/api/sim/start", { x, y, theta }),

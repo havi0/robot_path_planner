@@ -127,6 +127,7 @@ export interface SimSnapshot {
   shield_mode?: string;
   shield_modes?: ShieldModeInfo[];
   tracked_movers?: TrackedMoverState[];
+  route_guide?: RouteGuideState;
   speed: number;
   config: SimConfig;
   world_version: number;
@@ -219,6 +220,9 @@ export interface NexusEvent {
 
 /** Named safety-shield settings (safety/modes.py). */
 export interface ShieldModeInfo { id: string; label: string; detail: string }
+
+/** Route guide (navigation/route_guide.py): goes the long way round gaps too narrow for the robot. */
+export interface RouteGuideState { enabled: boolean; engaged: boolean; path: Vec2[]; waypoint: Vec2 | null }
 
 /** A moving obstacle the shield is tracking, world frame. */
 export interface TrackedMoverState { x: number; y: number; vx: number; vy: number; dist?: number }

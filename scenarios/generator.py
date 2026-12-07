@@ -27,7 +27,12 @@ SCENARIO_TYPES = {
     "moving": "Moderate clutter with moving obstacles",
     "temporary_blockage": "Shortest gap blocked for the first seconds",
     "difficult_start_goal": "Start facing away in a tight spot, goal near obstacles",
+    "blocked_shortcut": "Wall with a gap too narrow for the robot on the direct route; a wide gap further away",
 }
+# The original nine types. The shared benchmark (benchmark-v1) and the training mix use exactly
+# these, so results stay comparable; newer types are available everywhere else.
+CORE_TYPES = ("open", "dense_field", "narrow_passage", "dead_end", "u_trap", "multi_route", "moving",
+              "temporary_blockage", "difficult_start_goal")
 
 EVAL_SEED_OFFSET = 3_000_000
 TRAIN_SEED_LIMIT = 1_000_000
@@ -107,6 +112,22 @@ def _layout(kind, rng, W, H):
         rects = [_wall(gx, 0, gx, lo - gap / 2), _wall(gx, lo + gap / 2, gx, hi - gap / 2), _wall(gx, hi + gap / 2, gx, H)]
         t_off = rng.uniform(6.0, 14.0)
         timed = [[gx - 0.15, g1 - gap / 2 - 0.05, gx + 0.15, g1 + gap / 2 + 0.05, 0.0, t_off]]
+    elif kind == "blocked_shortcut":
+        # The direct route meets a gap narrower than the robot (it can see through, but not fit);
+        # the only way through is a wide gap near one end of the wall.
+        gx = W / 2 + rng.uniform(-0.4, 0.4)
+        start[1] = goal[1] = cy + rng.uniform(-0.6, 0.6)
+        ny = start[1] + rng.uniform(-0.2, 0.2)               # narrow gap on the straight line
+        narrow = rng.uniform(0.14, 0.22)                      # < robot diameter (0.30 m for the reference robot)
+        wy = rng.uniform(0.7, 1.1) if rng.random() < 0.5 else rng.uniform(H - 1.1, H - 0.7)
+        wide = rng.uniform(0.6, 0.8)
+        cuts = sorted([(ny - narrow / 2, ny + narrow / 2), (wy - wide / 2, wy + wide / 2)])
+        rects, y0 = [], 0.0
+        for a, b in cuts:
+            rects.append(_wall(gx, y0, gx, a))
+            y0 = b
+        rects.append(_wall(gx, y0, gx, H))
+        rects += _scatter(rng, W, H, 3, 0.25, 0.45, keep + [(gx, ny), (gx, wy)])
     elif kind == "difficult_start_goal":
         rects = _scatter(rng, W, H, int(rng.integers(6, 10)), 0.3, 0.8, [])
         start = [rng.uniform(0.6, 1.4), rng.uniform(0.6, H - 0.6), 0.0]

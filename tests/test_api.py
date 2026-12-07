@@ -226,3 +226,13 @@ def test_old_recordings_replay_with_the_shield_they_were_recorded_with():
     assert c.safety.predictive and c.safety.evasion_mode == "step" and c.safety.substeps == 1
     c = episode_cfg(base, w, {"shield_mode": "improved"})
     assert c.safety.evasion_mode == "sustained" and c.safety.substeps == 2
+
+
+def test_sim_route_guide_toggle(client):
+    s = client.get("/api/sim/state").json()
+    assert s["route_guide"]["enabled"] is True          # on by default in the studio
+    assert client.post("/api/sim/route_guide", json={"enabled": False}).status_code == 200
+    s = client.get("/api/sim/state").json()
+    assert s["route_guide"] == {"enabled": False, "engaged": False, "path": [], "waypoint": None}
+    assert client.post("/api/sim/route_guide", json={"enabled": True}).status_code == 200
+    assert client.get("/api/sim/state").json()["route_guide"]["enabled"] is True

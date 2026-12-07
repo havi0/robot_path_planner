@@ -368,6 +368,11 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
         svc(request, "sim").set_shield_mode(req.mode)
         return {"shield_mode": req.mode}
 
+    @app.post("/api/sim/route_guide")
+    def sim_route_guide(req: ShieldReq, request: Request):
+        svc(request, "sim").set_route_guide(req.enabled)
+        return {"route_guide": req.enabled}
+
     @app.post("/api/sim/config")
     def sim_config(req: SimConfigReq, request: Request):
         svc(request, "sim").apply_config(req.model_dump(exclude_unset=True))

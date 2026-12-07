@@ -20,6 +20,7 @@ from navigation.explain import explain_decision
 
 RECOVERY_ESCAPE = "open_space"   # stuck-recovery escape for new runs (recorded per episode)
 PREDICTIVE_SHIELD = True        # shield also tracks moving obstacles and evades (results/dynamic_benchmark.md)
+from navigation.route_guide import RouteGuide, route_state
 from safety.modes import DEFAULT_SIM as DEFAULT_SHIELD_MODE, apply_mode, public_modes, tracked_movers
 from navigation.policies import DQNPolicy, QTablePolicy, RecoveryWrapper, network_input, path_follower
 from evaluation.recorder import Runner, classify_collision, make_episode
@@ -74,6 +75,7 @@ class SimSession:
         self.policy_key = "dqn_recovery" if models.get("dqn") else "astar"
         self.shield = True              # safety layer ON by default; switch off only to study the raw policy
         self.shield_mode = DEFAULT_SHIELD_MODE   # safety/modes.py
+        self.route_guide = True         # go the long way round gaps too narrow for the robot (navigation/route_guide.py)
         self.speed = 8.0                    # decisions per second (4 = real time)
         self.status = "idle"                # idle | running | paused | finished
         self.world_version = 0
@@ -174,6 +176,7 @@ class SimSession:
 
     def _reset_episode(self):
         world = copy.deepcopy(self.base_world)
+        self.env.core.route = RouteGuide(self.cfg.robot.radius) if getattr(self, "route_guide", False) else None
         self.obs, _ = self.env.reset(options={"map_seed": int(self.config["seed"]), "world": world})
         self.env.core.safety = self.env.safety if self.shield else None
         self.policy = self._make_policy()
@@ -211,7 +214,7 @@ class SimSession:
         self.rec_conditions = {"sensor_noise": self.cfg.sensor.noise_std, "dropout": self.cfg.sensor.dropout_prob,
                                "motion_noise": 0.0, "shield": self.shield, "max_linear": self.config["max_linear"],
                                "max_angular": self.config["max_angular"], "shield_toggles": [], "predictive_shield": self.cfg.safety.predictive,
-                               "shield_mode": self.shield_mode,
+                               "shield_mode": self.shield_mode, "route_guide": self.route_guide,
                                "recovery": RECOVERY_ESCAPE}
         if self.robot["id"] != R.REFERENCE:      # recordings of the reference robot keep their original format
             self.rec_conditions["robot"] = {"id": self.robot["id"], "custom": self.robot.get("custom")}
@@ -389,6 +392,15 @@ class SimSession:
                 self.rec_conditions["predictive_shield"] = self.cfg.safety.predictive
             else:
                 self.rec_conditions.setdefault("shield_mode_changes", []).append({"step": self.steps, "mode": mode})
+
+    def set_route_guide(self, on):
+        """Turn the route guide on/off. Takes effect from the start of an episode, so a running or
+        part-run episode is reset."""
+        with self.lock:
+            if self.status == "running":
+                raise ValidationError("Pause the simulation to change route planning")
+            self.route_guide = bool(on)
+            self._reset_episode()
 
     def apply_config(self, cfg):
         with self.lock:
@@ -573,6 +585,7 @@ class SimSession:
                 "policy": self.policy_key, "policies": POLICIES, "shield": self.shield, "speed": self.speed,
                 "shield_mode": self.shield_mode, "shield_modes": public_modes(),
                 "tracked_movers": tracked_movers(self.env.core.safety, p),
+                "route_guide": route_state(core.route, self.route_guide),
                 "robot_profile": R.public(self.robot),
                 "policy_compat": {k: self.policy_compat(k) for k in POLICIES},
                 "explanation": getattr(self, "explanation", None),

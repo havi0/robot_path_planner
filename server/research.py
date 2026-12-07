@@ -13,7 +13,7 @@ from evaluation.evaluate import load_dqn, load_qlearning
 from evaluation.metrics import wilson_interval
 from evaluation.recorder import LEARNED, POLICY_NAMES, make_episode, record_episode, resimulate_to, run_counterfactual
 from scenarios.analyzer import analyze_world
-from scenarios.generator import EVAL_SEED_OFFSET, SCENARIO_TYPES, TRAIN_SEED_LIMIT, generate_scenario
+from scenarios.generator import CORE_TYPES, EVAL_SEED_OFFSET, SCENARIO_TYPES, TRAIN_SEED_LIMIT, generate_scenario
 from scenarios.io import world_from_dict, world_to_dict
 from server.catalog import compatibility_issues
 from navigation.policies import network_input
@@ -148,7 +148,7 @@ class ResearchService:
         """The shared benchmark: 5 evaluation scenarios of each type, fixed seeds."""
         if self.sets.exists(BENCHMARK_ID):
             return self.sets.get(BENCHMARK_ID)
-        ids, types = [], list(SCENARIO_TYPES)
+        ids, types = [], list(CORE_TYPES)      # fixed: benchmark-v1 never changes with new types
         for ti, t in enumerate(types):
             for i in range(5):
                 if job:

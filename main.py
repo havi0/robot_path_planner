@@ -241,6 +241,9 @@ def cmd_deploy(args, cfg):
     ctrl = NavigationController(backend, policy, observation_builder_from_config(train_cfg),
                                 DiscreteActionSpace.from_config(train_cfg), train_cfg.robot.control_dt,
                                 train_cfg.world.goal_radius, safety)
+    if args.route:
+        from navigation.route_guide import RouteGuide
+        ctrl.core.route = RouteGuide(train_cfg.robot.radius)
     print(f"Deploying on '{backend.name}' to goal {goal}. Ctrl+C = emergency stop.")
     try:
         res = ctrl.run(goal, args.max_steps,
@@ -429,6 +432,8 @@ def main():
             sp.add_argument("--log", action="store_true", help="also log simulated runs (real runs are always logged)")
             sp.add_argument("--predictive", action="store_true",
                             help="shield also tracks moving obstacles and may evade (results/dynamic_benchmark.md)")
+            sp.add_argument("--route", action="store_true",
+                            help="go the long way round gaps too narrow for the robot (results/route_guide.md)")
         sp.set_defaults(func=fn)
 
     args = p.parse_args()

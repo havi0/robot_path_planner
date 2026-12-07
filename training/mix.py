@@ -17,7 +17,7 @@ import time
 
 import numpy as np
 
-from scenarios.generator import SCENARIO_TYPES, TRAIN_SEED_LIMIT, generate_scenario
+from scenarios.generator import CORE_TYPES, TRAIN_SEED_LIMIT, generate_scenario
 from scenarios.io import world_from_dict, world_to_dict
 
 POOL_SEED_BASE = 200_000           # training-range seeds used for the scenario pool
@@ -26,7 +26,7 @@ VALIDATION_SCENARIO_BASE = 1_700_000  # validation range: checkpoint selection o
 
 def build_pool(per_type, seed_base, robot_radius, size=6.0):
     pool = []
-    for ti, kind in enumerate(SCENARIO_TYPES):
+    for ti, kind in enumerate(CORE_TYPES):     # the original nine: keeps the training mix reproducible
         made, s = 0, seed_base + ti * 10_000
         while made < per_type:
             try:
