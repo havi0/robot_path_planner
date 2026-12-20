@@ -84,8 +84,8 @@ export function RiskExplorer() {
         <>
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <Panel title="Success by scenario type" eyebrow={`${summary.episodes} recorded episodes · 95% Wilson intervals`} dense>
-              <CiRows rows={Object.entries(summary.by_type ?? {}).map(([t, v]) => ({ name: humanize(t), ci: v.success }))} color="#9085e9" label="success" />
-              <div className="mt-4"><CiRows rows={Object.entries(summary.by_type ?? {}).map(([t, v]) => ({ name: humanize(t), ci: v.collision }))} color="#d95926" label="collision" /></div>
+              <CiRows rows={Object.entries(summary.by_type ?? {}).map(([t, v]) => ({ name: humanize(t), ci: v.success }))} color="var(--color-violet)" label="success" />
+              <div className="mt-4"><CiRows rows={Object.entries(summary.by_type ?? {}).map(([t, v]) => ({ name: humanize(t), ci: v.collision }))} color="var(--color-serious)" label="collision" /></div>
               <div className="mt-1 text-[10.5px] text-ink-3">Top: success rate (violet). Bottom: collision rate (orange).</div>
             </Panel>
             <div className="space-y-4">
@@ -93,11 +93,11 @@ export function RiskExplorer() {
                 <div className="h-[150px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={(summary.clearance_hist?.counts ?? []).map((c, i) => ({ bin: `${summary.clearance_hist!.edges[i]}–${summary.clearance_hist!.edges[i + 1]}`, count: c }))} margin={{ left: -18, right: 6, top: 6 }}>
-                      <CartesianGrid stroke="#1d2129" vertical={false} />
-                      <XAxis dataKey="bin" tick={{ fill: "#6c7380", fontSize: 9.5, fontFamily: "JetBrains Mono" }} stroke="#2c313b" interval={0} angle={-25} textAnchor="end" height={40} />
-                      <YAxis tick={{ fill: "#6c7380", fontSize: 10 }} stroke="#2c313b" allowDecimals={false} />
-                      <Tooltip cursor={{ fill: "#ffffff08" }} contentStyle={{ background: "#14171d", border: "1px solid #2f3440", fontSize: 12 }} />
-                      <Bar dataKey="count" name="episodes" fill="#9085e9" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid stroke="var(--color-line)" vertical={false} />
+                      <XAxis dataKey="bin" tick={{ fill: "var(--color-ink-3)", fontSize: 9.5, fontFamily: "JetBrains Mono" }} stroke="var(--color-line)" interval={0} angle={-25} textAnchor="end" height={40} />
+                      <YAxis tick={{ fill: "var(--color-ink-3)", fontSize: 10 }} stroke="var(--color-line)" allowDecimals={false} />
+                      <Tooltip cursor={{ fill: "color-mix(in oklch, var(--color-ink) 4%, transparent)" }} contentStyle={{ background: "var(--popover)", color: "var(--popover-foreground)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                      <Bar dataKey="count" name="episodes" fill="var(--color-violet)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -139,7 +139,7 @@ export function RiskExplorer() {
                     <SimCanvas world={toWorldState(map.scenario.world)} heatmap={heatmap} overlays={overlays} selection={selection} tool={tool} showControls options={{ grid: true }}
                       onTool={async (_k, d) => { setSelection(d); setTool("pan"); const r = await run(() => research.risk.region({ scenario_id: map.scenario.id, rect: d, run_id: runId })); if (r) setRegion(r); }}
                       annotation={`${map.scenario.name.toUpperCase()} · ${LAYERS[layer].label.toUpperCase()}`} />
-                    <div className="pointer-events-none absolute bottom-3 left-3 flex gap-3 rounded-lg border border-line bg-[#0b0c0f]/85 px-3 py-1.5 text-[10.5px] text-ink-3">
+                    <div className="pointer-events-none absolute bottom-3 left-3 flex gap-3 rounded-lg border border-line bg-bg/85 px-3 py-1.5 text-[10.5px] text-ink-3">
                       {(["success", "collision", "timeout"] as const).map((o) => <span key={o} className="inline-flex items-center gap-1.5"><span className="h-0 w-4 border-t-2" style={{ borderColor: OUTCOME_COLOR[o], borderStyle: o === "success" ? "solid" : "dashed" }} />{o}</span>)}
                       <span>{layer === "failure_ratio" ? `shaded cells: share of passing episodes that failed (cells with ≥ ${map.min_visits} visits)` : `shaded by ${LAYERS[layer].label.toLowerCase()} count`}</span>
                     </div>

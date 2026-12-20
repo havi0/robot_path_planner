@@ -9,7 +9,7 @@ export function ExplainPanel({ sim }: { sim: SimSnapshot | null }) {
   const dqn = sim && ["dqn", "dqn_recovery"].includes(sim.policy);
   return (
     <Panel title="Why this action?" eyebrow="Decision explanation" dense
-      actions={<Lightbulb className="h-3.5 w-3.5 text-[#c4bcff]" />}>
+      actions={<Lightbulb className="h-3.5 w-3.5 text-violet" />}>
       {!dqn ? (
         <p className="text-[12px] leading-relaxed text-ink-3">Explanations are available for the learned DQN controllers. Planners follow a computed path, so there is no network decision to explain.</p>
       ) : !e || !e.available ? (
@@ -33,10 +33,10 @@ export function ExplainPanel({ sim }: { sim: SimSnapshot | null }) {
                         <span className="truncate text-ink-2">{f.label}</span>
                         <span className="mono shrink-0 text-ink-3">{f.importance.toFixed(2)}</span>
                       </div>
-                      <div className="mt-0.5 h-1 rounded-full bg-white/[0.05]">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[#ec835a] to-[#ffb38a]" style={{ width: `${(f.importance / max) * 100}%` }} />
+                      <div className="mt-0.5 h-1 rounded-full bg-ink/5">
+                        <div className="h-full rounded-full bg-gradient-to-r from-serious to-serious" style={{ width: `${(f.importance / max) * 100}%` }} />
                       </div>
-                      {f.flips_to && <div className="mt-0.5 text-[10.5px] text-[#ffb38a]">alone flips the choice → {f.flips_to}</div>}
+                      {f.flips_to && <div className="mt-0.5 text-[10.5px] text-serious">alone flips the choice → {f.flips_to}</div>}
                     </li>
                   );
                 })}
@@ -60,8 +60,8 @@ function QBars({ q, chosen }: { q: Record<string, number>; chosen: string }) {
       {Object.entries(q).map(([k, v]) => (
         <div key={k} className="flex items-center gap-2 text-[11.5px]">
           <span className={clsx("w-[72px] shrink-0", k === chosen ? "font-medium text-ink" : "text-ink-3")}>{k}</span>
-          <div className="h-2 flex-1 rounded-full bg-white/[0.04]">
-            <div className={clsx("h-full rounded-full transition-[width] duration-300", k === chosen ? "bg-violet" : "bg-white/20")}
+          <div className="h-2 flex-1 rounded-full bg-ink/4">
+            <div className={clsx("h-full rounded-full transition-[width] duration-300", k === chosen ? "bg-violet" : "bg-ink/20")}
               style={{ width: `${12 + ((v - lo) / span) * 88}%` }} />
           </div>
           <span className="mono w-12 shrink-0 text-right text-ink-3">{v.toFixed(2)}</span>

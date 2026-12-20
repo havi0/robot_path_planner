@@ -166,7 +166,7 @@ function ExperimentDetail({ exp, onChanged, onDeleted }: { exp: Experiment; onCh
       </section>
 
       <LineChartCard title="Learning curve" eyebrow={`${data ? int(data.length) : "…"} episodes · moving average 50`} data={rows} height={190} xLabel="episode"
-        series={[{ key: "avg", label: "Reward (avg 50)", color: "#9085e9" }]} yFormat={(v) => v.toFixed(0)} />
+        series={[{ key: "avg", label: "Reward (avg 50)", color: "var(--color-violet)" }]} yFormat={(v) => v.toFixed(0)} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="Checkpoints" dense>

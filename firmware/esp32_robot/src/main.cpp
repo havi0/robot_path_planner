@@ -145,7 +145,7 @@ static void handlePacket() {
   if (diff < 0) diff += 360.0f;
   for (int i = 0; i < lsn; i++) {
     uint16_t d = (pkt[10 + 2 * i] | (pkt[11 + 2 * i] << 8)) / 4;
-    if (d == 0 || d > LIDAR_MAX_MM) continue;
+    if (d < LIDAR_MIN_MM || d > LIDAR_MAX_MM) continue;
     float corr = atanf(21.8f * (155.3f - d) / (155.3f * d)) * 57.2958f;
     float cw = a0 + (lsn > 1 ? diff * i / (lsn - 1) : 0) + corr;
     float ccw = fmodf(720.0f - cw, 360.0f);                       // protocol uses counter-clockwise bins

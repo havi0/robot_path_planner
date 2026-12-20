@@ -15,7 +15,7 @@ import { research } from "../lib/research-api";
 import type { CounterfactualResult, Episode, EpisodeSummary, StepInspection } from "../lib/research-types";
 import { askCopilot, setUi } from "../lib/ui-store";
 
-const ACTION_COLOR: Record<string, string> = { forward: "#9085e9", turn_left: "#5ec8d8", turn_right: "#199e70", stop: "#6c7380" };
+const ACTION_COLOR: Record<string, string> = { forward: "var(--color-violet)", turn_left: "var(--color-cyan)", turn_right: "var(--color-good)", stop: "var(--color-ink-3)" };
 const BEHAVIOR_FILTERS = ["success", "collision", "timeout", "repeated_turning", "oscillation", "stagnation", "excessive_detour", "approach_retreat", "idle_stop", "near_miss"];
 
 export function Episodes() {
@@ -66,7 +66,7 @@ export function Episodes() {
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-1">
                   <Tag>{e.source}</Tag>
-                  {e.label && e.label.toLowerCase() !== e.source && <Tag className={e.exact === false ? "text-warn" : "text-[#d9a3ff]"}>{e.label.toLowerCase()}</Tag>}
+                  {e.label && e.label.toLowerCase() !== e.source && <Tag className={e.exact === false ? "text-warn" : "text-violet"}>{e.label.toLowerCase()}</Tag>}
                   {e.behaviors.map((b) => <Tag key={b}>{humanize(b)}</Tag>)}
                   {e.uncertain.map((b) => <Tag key={b} className="text-ink-3">{humanize(b)}?</Tag>)}
                   <span className="mono ml-auto text-[10px] text-ink-3">{e.steps} steps · {dateTime(e.created)}</span>
@@ -115,12 +115,12 @@ function EpisodeDetail({ ep }: { ep: Episode }) {
   const overlays: PathOverlay[] = [];
   const markers: Marker[] = [];
   if (cf) {
-    overlays.push({ points: ep.steps.x.map((x, i) => [x, ep.steps.y[i]] as [number, number]), color: "#9085e9", width: 2, label: "ORIGINAL" });
-    overlays.push({ points: cf.episode.steps.x.map((x, i) => [x, cf.episode.steps.y[i]] as [number, number]), color: "#d95926", dash: [7, 4], width: 2.2, label: "COUNTERFACTUAL" });
+    overlays.push({ points: ep.steps.x.map((x, i) => [x, ep.steps.y[i]] as [number, number]), color: "var(--color-violet)", width: 2, label: "ORIGINAL" });
+    overlays.push({ points: cf.episode.steps.x.map((x, i) => [x, cf.episode.steps.y[i]] as [number, number]), color: "var(--color-serious)", dash: [7, 4], width: 2.2, label: "COUNTERFACTUAL" });
     const k = cf.restoration.branch_step;
-    markers.push({ x: ep.steps.x[k], y: ep.steps.y[k], color: "#5ec8d8", label: `BRANCH @ step ${k}` });
+    markers.push({ x: ep.steps.x[k], y: ep.steps.y[k], color: "var(--color-cyan)", label: `BRANCH @ step ${k}` });
   }
-  if (ep.parent) markers.push({ x: ep.steps.x[ep.parent.branch_step], y: ep.steps.y[ep.parent.branch_step], color: "#5ec8d8", label: `BRANCHED @ step ${ep.parent.branch_step}` });
+  if (ep.parent) markers.push({ x: ep.steps.x[ep.parent.branch_step], y: ep.steps.y[ep.parent.branch_step], color: "var(--color-cyan)", label: `BRANCHED @ step ${ep.parent.branch_step}` });
 
   const series = useMemo(() => {
     let cum = 0;
@@ -177,7 +177,7 @@ function EpisodeDetail({ ep }: { ep: Episode }) {
             )}
           </div>
           <div className="border-t border-line px-3 py-2">
-            <input type="range" min={0} max={n} value={t} onChange={(e) => setT(Number(e.target.value))} className="w-full accent-[#8b7cf6]" aria-label="Replay step" />
+            <input type="range" min={0} max={n} value={t} onChange={(e) => setT(Number(e.target.value))} className="w-full accent-violet" aria-label="Replay step" />
             <div className="mono flex justify-between text-[10.5px] text-ink-3">
               <span>step {t} / {n}</span>
               <span>{t < n ? `action: ${humanize(ep.steps.action[t])}` : `end: ${ep.outcome}`}{t > 0 && ep.steps.safety[t - 1]?.length ? ` · safety: ${ep.steps.safety[t - 1].join(", ")}` : ""}</span>
@@ -195,8 +195,8 @@ function EpisodeDetail({ ep }: { ep: Episode }) {
       <Timeline ep={ep} t={t} onSeek={setT} />
       <div className="grid gap-4 lg:grid-cols-2">
         <LineChartCard title="Distance & clearance" eyebrow="metres per step" data={series} cursor={t} xLabel="step" height={170}
-          series={[{ key: "dist", label: "Distance to goal", color: "#9085e9" }, { key: "minr", label: "Nearest obstacle (range)", color: "#d95926", dash: "5 3" }]} yFormat={(v) => v.toFixed(1)} />
-        <LineChartCard title="Cumulative reward" data={series} cursor={t} xLabel="step" height={170} series={[{ key: "cum", label: "Reward", color: "#199e70" }]} yFormat={(v) => v.toFixed(0)} />
+          series={[{ key: "dist", label: "Distance to goal", color: "var(--color-violet)" }, { key: "minr", label: "Nearest obstacle (range)", color: "var(--color-serious)", dash: "5 3" }]} yFormat={(v) => v.toFixed(1)} />
+        <LineChartCard title="Cumulative reward" data={series} cursor={t} xLabel="step" height={170} series={[{ key: "cum", label: "Reward", color: "var(--color-good)" }]} yFormat={(v) => v.toFixed(0)} />
       </div>
     </div>
   );
@@ -226,7 +226,7 @@ function Timeline({ ep, t, onSeek }: { ep: Episode; t: number; onSeek: (v: numbe
             <div key={l.label} className="relative h-4 rounded bg-surface-3">
               {l.segments.map(([a, b], i) => (
                 <div key={i} className="absolute top-0 h-full rounded" style={{ left: `${(a / n) * 100}%`, width: `${Math.max(0.6, ((b - a) / n) * 100)}%`,
-                  background: l.status === "detected" ? "#e3b341" : "repeating-linear-gradient(45deg,#e3b34166 0 3px,transparent 3px 6px)" }} />
+                  background: l.status === "detected" ? "var(--color-warn)" : "repeating-linear-gradient(45deg,#e3b34166 0 3px,transparent 3px 6px)" }} />
               ))}
             </div>
           ))}
@@ -317,7 +317,7 @@ function CounterfactualPanel({ ep, step, result, onResult, requestPick }: {
                   return (
                     <div key={a} className="flex items-center gap-2 text-[11.5px]">
                       <span className="w-20 text-ink-2">{humanize(a)}</span>
-                      <div className="h-1.5 flex-1 rounded-full bg-surface-3"><div className="h-full rounded-full" style={{ width: `${hi > lo ? ((q - lo) / (hi - lo)) * 100 : 100}%`, background: a === insp.recorded_action ? "#9085e9" : "#3a404c" }} /></div>
+                      <div className="h-1.5 flex-1 rounded-full bg-surface-3"><div className="h-full rounded-full" style={{ width: `${hi > lo ? ((q - lo) / (hi - lo)) * 100 : 100}%`, background: a === insp.recorded_action ? "var(--color-violet)" : "var(--color-line-strong)" }} /></div>
                       <span className="mono w-16 text-right text-ink">{q.toFixed(3)}</span>
                     </div>
                   );
@@ -354,7 +354,7 @@ function CounterfactualPanel({ ep, step, result, onResult, requestPick }: {
           actions={<Badge tone={result.restoration.exact ? "good" : "warn"}>{result.restoration.exact ? "exact branch" : "approximate rerun"}</Badge>}>
           {!result.restoration.exact && <div className="mb-2 text-[11.5px] text-warn">{result.restoration.note}</div>}
           <table className="w-full text-[12px]">
-            <thead><tr className="eyebrow text-left"><th className="font-normal" /><th className="text-right font-normal text-[#b3a9ff]">Original</th><th className="text-right font-normal text-[#ec835a]">Counterfactual</th><th className="text-right font-normal">Δ</th></tr></thead>
+            <thead><tr className="eyebrow text-left"><th className="font-normal" /><th className="text-right font-normal text-violet">Original</th><th className="text-right font-normal text-serious">Counterfactual</th><th className="text-right font-normal">Δ</th></tr></thead>
             <tbody>
               {Object.entries(result.comparison).map(([k, v]) => (
                 <tr key={k} className="border-t border-line/60">
@@ -367,7 +367,7 @@ function CounterfactualPanel({ ep, step, result, onResult, requestPick }: {
             </tbody>
           </table>
           <div className="mt-2 text-[11px] text-ink-3">Branch at step {result.restoration.branch_step}; prefix deviation {result.restoration.max_prefix_deviation_m} m; modification {JSON.stringify(result.episode.parent?.modification)}.</div>
-          <Link to={`/episodes?id=${result.episode.id}`} className="mt-2 inline-block text-[12px] text-[#b3a9ff] hover:text-[#cfc8ff]">Open counterfactual episode →</Link>
+          <Link to={`/episodes?id=${result.episode.id}`} className="mt-2 inline-block text-[12px] text-violet hover:text-violet">Open counterfactual episode →</Link>
         </Panel>
       )}
     </>
@@ -378,13 +378,13 @@ function Polar({ ranges, angles }: { ranges: number[]; angles: number[] }) {
   const R = 60;
   return (
     <svg viewBox="-70 -70 140 140" className="mx-auto h-[150px]" role="img" aria-label="Normalised range scan at this step (forward = up)">
-      {[0.33, 0.66, 1].map((k) => <circle key={k} r={R * k} fill="none" stroke="#22262e" />)}
+      {[0.33, 0.66, 1].map((k) => <circle key={k} r={R * k} fill="none" stroke="var(--color-surface-2)" />)}
       {ranges.map((r, i) => {
         const a = (angles[i] * Math.PI) / 180;
-        return <line key={i} x1={0} y1={0} x2={-Math.sin(a) * r * R} y2={-Math.cos(a) * r * R} stroke={r < 0.15 ? "#f0524f" : "#8b7cf6"} strokeOpacity={0.75} />;
+        return <line key={i} x1={0} y1={0} x2={-Math.sin(a) * r * R} y2={-Math.cos(a) * r * R} stroke={r < 0.15 ? "var(--color-bad)" : "var(--color-violet)"} strokeOpacity={0.75} />;
       })}
-      <circle r={4} fill="#8b7cf6" />
-      <text y={68} textAnchor="middle" fontSize="7" fill="#6c7380" fontFamily="JetBrains Mono">scan · forward = up</text>
+      <circle r={4} fill="var(--color-violet)" />
+      <text y={68} textAnchor="middle" fontSize="7" fill="var(--color-ink-3)" fontFamily="JetBrains Mono">scan · forward = up</text>
     </svg>
   );
 }

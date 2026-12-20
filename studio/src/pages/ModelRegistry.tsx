@@ -70,7 +70,7 @@ export function ModelRegistry() {
               {m.active && <Badge tone="violet">loaded in simulator</Badge>}
             </div>
             {m.compatibility_issues.length > 0 && (
-              <div className="mt-3 rounded-lg border border-[#f0524f44] bg-[#f0524f10] p-2.5 text-[12px] text-[#ffb3b1]"><AlertTriangle className="mr-1 inline h-3.5 w-3.5" />Incompatible with this simulator - loading is refused: {m.compatibility_issues.join("; ")}</div>
+              <div className="mt-3 rounded-lg border border-bad/27 bg-bad/6 p-2.5 text-[12px] text-bad"><AlertTriangle className="mr-1 inline h-3.5 w-3.5" />Incompatible with this simulator - loading is refused: {m.compatibility_issues.join("; ")}</div>
             )}
             <div className="mt-3 grid grid-cols-2 gap-x-6 md:grid-cols-3">
               <KeyValue label="Algorithm" value={m.algorithm.toUpperCase()} />
@@ -81,7 +81,7 @@ export function ModelRegistry() {
               <KeyValue label="Training duration" value={duration(m.training.duration_s)} />
               <KeyValue label="Best validation" value={pct(m.training.best_validation_success)} />
               <KeyValue label="Created" value={dateTime(m.created)} />
-              <KeyValue label="Experiment" value={m.experiment_id ? <Link className="text-[#b3a9ff]" to="/experiments">{m.experiment_id.slice(0, 18)}…</Link> : "—"} />
+              <KeyValue label="Experiment" value={m.experiment_id ? <Link className="text-violet" to="/experiments">{m.experiment_id.slice(0, 18)}…</Link> : "—"} />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" variant="primary" disabled={m.compatibility_issues.length > 0 || m.checkpoint_exists === false} onClick={() => run(() => research.models.load(m.model_id), "Model loaded into the simulator")} icon={<Upload className="h-3.5 w-3.5" />}>Restore into simulator</Button>

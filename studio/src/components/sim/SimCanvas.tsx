@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Outcome, RobotPose, SensorState, Vec2, WorldState } from "../../lib/types";
+import { rgbaPrefix, tok } from "../../lib/theme";
 
 export type Tool = "pan" | "goal" | "start" | "add" | "remove" | "select";
 
@@ -55,22 +56,22 @@ export interface SimCanvasProps {
 }
 
 const C = {
-  bg: "#0b0c0f",
-  floor: "#0e1015",
-  gridMinor: "rgba(255,255,255,0.028)",
-  gridMajor: "rgba(255,255,255,0.065)",
-  border: "#2f3440",
-  label: "#5d6470",
-  obstacle: "#1d2129",
-  obstacleEdge: "#383f4b",
-  obstacleTop: "rgba(255,255,255,0.05)",
-  violet: "#8b7cf6",
-  violetSoft: "rgba(139,124,246,",
-  cyan: "#5ec8d8",
-  good: "#3fb950",
-  bad: "#f0524f",
-  serious: "#ec835a",
-  ink: "#eceef2",
+  get bg() { return tok("bg"); },
+  get floor() { return tok("canvas"); },
+  get gridMinor() { return tok("ink", 0.028); },
+  get gridMajor() { return tok("ink", 0.065); },
+  get border() { return tok("line-strong"); },
+  get label() { return tok("ink-3"); },
+  get obstacle() { return tok("surface-2"); },
+  get obstacleEdge() { return tok("line-strong"); },
+  get obstacleTop() { return tok("ink", 0.05); },
+  get violet() { return tok("violet"); },
+  get violetSoft() { return rgbaPrefix(tok("violet")); },
+  get cyan() { return tok("cyan"); },
+  get good() { return tok("good"); },
+  get bad() { return tok("bad"); },
+  get serious() { return tok("serious"); },
+  get ink() { return tok("ink"); },
 };
 
 interface View { zoom: number; px: number; py: number }
@@ -276,9 +277,9 @@ export function SimCanvas(props: SimCanvasProps) {
       const rw = (t[2] - t[0]) * s, rh = (t[3] - t[1]) * s;
       ctx.fillStyle = "rgba(227,179,65,0.10)";
       ctx.fillRect(sx, sy, rw, rh);
-      ctx.strokeStyle = "#e3b341"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = tok("warn"); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
       ctx.strokeRect(sx + 0.5, sy + 0.5, rw - 1, rh - 1); ctx.setLineDash([]);
-      if (!p.compact) label(ctx, `TEMPORARY ${t[4]}-${t[5].toFixed(1)}s`, sx + rw + 4, sy + 6, "#e3b341");
+      if (!p.compact) label(ctx, `TEMPORARY ${t[4]}-${t[5].toFixed(1)}s`, sx + rw + 4, sy + 6, tok("warn"));
     }
 
     // dynamic obstacles
@@ -286,7 +287,7 @@ export function SimCanvas(props: SimCanvasProps) {
       const [sx, sy] = toScreen(mx, my);
       ctx.beginPath();
       ctx.arc(sx, sy, world.mover_radius * s, 0, Math.PI * 2);
-      ctx.fillStyle = "#262a33";
+      ctx.fillStyle = tok("line");
       ctx.fill();
       ctx.strokeStyle = C.serious;
       ctx.lineWidth = 1.5;
@@ -302,7 +303,7 @@ export function SimCanvas(props: SimCanvasProps) {
       const far = (m.dist ?? 0) > 2.0;          // often a wall edge at the range limit, not a real mover
       ctx.save();
       if (far) ctx.globalAlpha = 0.3;
-      ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = tok("warn"); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
       for (let t = 1; t <= H; t += 1) {
@@ -311,14 +312,14 @@ export function SimCanvas(props: SimCanvasProps) {
         ctx.strokeStyle = `rgba(227,179,65,${0.45 - 0.12 * t})`; ctx.lineWidth = 1; ctx.stroke();
       }
       const a = Math.atan2(ey - sy, ex - sx);
-      ctx.fillStyle = "#e3b341";
+      ctx.fillStyle = tok("warn");
       ctx.beginPath(); ctx.moveTo(ex, ey);
       ctx.lineTo(ex - 8 * Math.cos(a - 0.45), ey - 8 * Math.sin(a - 0.45));
       ctx.lineTo(ex - 8 * Math.cos(a + 0.45), ey - 8 * Math.sin(a + 0.45));
       ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(sx, sy, world.mover_radius * s + 3, 0, Math.PI * 2);
-      ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 1.5; ctx.stroke();
-      if (!p.compact && !far) label(ctx, `TRACKED ${Math.hypot(m.vx, m.vy).toFixed(2)} m/s`, sx + world.mover_radius * s + 6, sy - world.mover_radius * s, "#e3b341");
+      ctx.strokeStyle = tok("warn"); ctx.lineWidth = 1.5; ctx.stroke();
+      if (!p.compact && !far) label(ctx, `TRACKED ${Math.hypot(m.vx, m.vy).toFixed(2)} m/s`, sx + world.mover_radius * s + 6, sy - world.mover_radius * s, tok("warn"));
       ctx.restore();
     }
 
@@ -388,11 +389,11 @@ export function SimCanvas(props: SimCanvasProps) {
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = "#8a909c";
+      ctx.strokeStyle = tok("ink-3");
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-5, -5, 10, 10);
       ctx.restore();
-      if (!p.compact) label(ctx, "START", sx + 10, sy - 10, "#8a909c");
+      if (!p.compact) label(ctx, "START", sx + 10, sy - 10, tok("ink-3"));
     }
 
     // goal
@@ -447,7 +448,7 @@ export function SimCanvas(props: SimCanvasProps) {
           if (r === null || r >= max_range - 1e-6) return;
           const near = r < world.robot_radius + 0.2;
           ctx.beginPath(); ctx.arc(pts[i][0], pts[i][1], near ? 3 : 2, 0, Math.PI * 2);
-          ctx.fillStyle = near ? C.bad : "#b3a9ff";
+          ctx.fillStyle = near ? C.bad : tok("violet");
           ctx.fill();
         });
       }
@@ -455,9 +456,9 @@ export function SimCanvas(props: SimCanvasProps) {
       if (p.escaping && !pose.collided) {
         ctx.save();
         ctx.beginPath(); ctx.arc(rx, ry, rr + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = "#e3b341"; ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.stroke();
+        ctx.strokeStyle = tok("warn"); ctx.lineWidth = 2; ctx.setLineDash([3, 3]); ctx.stroke();
         ctx.restore();
-        if (!p.compact) label(ctx, "ESCAPING", rx - 26, ry - rr - 12, "#e3b341");
+        if (!p.compact) label(ctx, "ESCAPING", rx - 26, ry - rr - 12, tok("warn"));
       }
     }
 
@@ -483,7 +484,7 @@ export function SimCanvas(props: SimCanvasProps) {
       const [ax, ay] = toScreen(Math.min(a0, a1), Math.max(b0, b1));
       const [bx, by] = toScreen(Math.max(a0, a1), Math.min(b0, b1));
       ctx.fillStyle = "rgba(94,200,216,0.10)"; ctx.fillRect(ax, ay, bx - ax, by - ay);
-      ctx.strokeStyle = "#5ec8d8"; ctx.setLineDash([5, 3]); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = tok("cyan"); ctx.setLineDash([5, 3]); ctx.lineWidth = 1.2;
       ctx.strokeRect(ax + 0.5, ay + 0.5, bx - ax, by - ay); ctx.setLineDash([]);
     }
 
@@ -504,9 +505,9 @@ export function SimCanvas(props: SimCanvasProps) {
     if (!p.compact) {
       const len = s >= 60 ? 1 : 2;
       const bx = w - 28 - len * s, by = h - 18;
-      ctx.strokeStyle = "#8a909c"; ctx.lineWidth = 1;
+      ctx.strokeStyle = tok("ink-3"); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(bx, by - 4); ctx.lineTo(bx, by); ctx.lineTo(bx + len * s, by); ctx.lineTo(bx + len * s, by - 4); ctx.stroke();
-      ctx.font = "10px 'JetBrains Mono', monospace"; ctx.fillStyle = "#8a909c"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.font = "10px 'JetBrains Mono', monospace"; ctx.fillStyle = tok("ink-3"); ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       ctx.fillText(`${len} m`, bx + (len * s) / 2, by - 4);
     }
   }
@@ -536,13 +537,13 @@ export function SimCanvas(props: SimCanvasProps) {
     // obstacle is exactly what the simulator tests (the heading arrow is an annotation only).
     if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 18; }
     ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#17142b"; ctx.fill();
+    ctx.fillStyle = tok("surface-2"); ctx.fill();
     ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.arc(0, 0, Math.max(0.5, r - 0.8), 0, Math.PI * 2);
     ctx.lineWidth = 1.6; ctx.strokeStyle = color; ctx.stroke();
     // wheels, fully inside the footprint (outer corners at ~0.86 r)
     const ww = r * 0.9, wt = Math.max(2, r * 0.22);
-    ctx.fillStyle = "#07080a"; ctx.strokeStyle = "#4b5160"; ctx.lineWidth = 1;
+    ctx.fillStyle = tok("bg"); ctx.strokeStyle = tok("line-strong"); ctx.lineWidth = 1;
     for (const side of [-1, 1]) {
       ctx.beginPath();
       ctx.roundRect(-ww / 2, side * r * 0.62 - wt / 2, ww, wt, 2);
@@ -555,7 +556,7 @@ export function SimCanvas(props: SimCanvasProps) {
     ctx.fillStyle = color; ctx.fill();
     // caster
     ctx.beginPath(); ctx.arc(r * 0.7, 0, Math.max(1.5, r * 0.1), 0, Math.PI * 2);
-    ctx.fillStyle = "#c4bcff"; ctx.fill();
+    ctx.fillStyle = tok("violet"); ctx.fill();
     ctx.restore();
   }
 

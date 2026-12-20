@@ -9,7 +9,7 @@ import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Experiment } from "../../lib/types";
 
-const VIOLET = "#9085e9", CYAN = "#5ec8d8", BLUE = "#5aa2ff", GOOD = "#3fb950", BAD = "#f0524f", INK3 = "#7f8694";
+const VIOLET = "var(--color-violet)", CYAN = "var(--color-cyan)", BLUE = "var(--color-cyan)", GOOD = "var(--color-good)", BAD = "var(--color-bad)", INK3 = "var(--color-ink-3)";
 
 interface Step { id: string; kicker: string; title: string; text: string; facts: string[] }
 const STEPS: Step[] = [
@@ -51,7 +51,7 @@ function castRays(n = 24) {
 
 function Obstacles({ dim = false }: { dim?: boolean }) {
   return <>{RECTS.map(([x0, y0, x1, y1], i) => (
-    <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill="#1f2230" stroke="#ffffff" strokeOpacity={dim ? 0.05 : 0.12} />
+    <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={dim ? 0.05 : 0.12} />
   ))}</>;
 }
 
@@ -59,8 +59,8 @@ function Robot({ x = ROBOT.x, y = ROBOT.y }: { x?: number; y?: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r={30} fill={VIOLET} opacity={0.12} />
-      <circle cx={x} cy={y} r={15} fill="#eceef4" stroke={VIOLET} strokeWidth={2} />
-      <circle cx={x} cy={y} r={5} fill="#14161c" />
+      <circle cx={x} cy={y} r={15} fill="var(--color-ink)" stroke={VIOLET} strokeWidth={2} />
+      <circle cx={x} cy={y} r={5} fill="var(--color-surface)" />
       <path d={`M${x + 15},${y} l-6,-5 v10 z`} fill={BLUE} />
     </g>
   );
@@ -77,14 +77,14 @@ function SenseScene({ still }: { still: boolean }) {
           initial={{ pathLength: still ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: still ? 0 : i * 0.025 }} />
       ))}
       {rays.filter((r) => r.hit).map((r, i) => (
-        <motion.circle key={i} cx={r.x} cy={r.y} r={3.5} fill="#c4bcff" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: still ? 0 : 0.6 + i * 0.03 }} />
+        <motion.circle key={i} cx={r.x} cy={r.y} r={3.5} fill="var(--color-violet)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: still ? 0 : 0.6 + i * 0.03 }} />
       ))}
       {!still && (
         <motion.g style={{ originX: `${ROBOT.x}px`, originY: `${ROBOT.y}px` }} animate={{ rotate: -360 }} transition={{ duration: 4, ease: "linear", repeat: Infinity }}>
           <path d={`M${ROBOT.x},${ROBOT.y} L${ROBOT.x + MAXR},${ROBOT.y} A${MAXR},${MAXR} 0 0,0 ${ROBOT.x + MAXR * Math.cos(0.5)},${ROBOT.y - MAXR * Math.sin(0.5)} Z`} fill={CYAN} opacity={0.12} />
         </motion.g>
       )}
-      <circle cx={ROBOT.x} cy={ROBOT.y} r={MAXR} fill="none" stroke="#ffffff" strokeOpacity={0.06} strokeDasharray="3 5" />
+      <circle cx={ROBOT.x} cy={ROBOT.y} r={MAXR} fill="none" stroke="var(--color-ink)" strokeOpacity={0.06} strokeDasharray="3 5" />
       <Robot />
       <text x={ROBOT.x + MAXR - 30} y={ROBOT.y + 16} fontSize={11} fill={INK3} fontFamily="JetBrains Mono, monospace">3 m</text>
     </g>
@@ -97,7 +97,7 @@ function ObserveScene({ still }: { still: boolean }) {
   const bw = 13, gap = 3, x0 = 30, base = 330;
   return (
     <g>
-      <text x={x0} y={70} fontSize={13} fill="#eceef4" fontFamily="JetBrains Mono, monospace">observation s ∈ ℝ²⁹</text>
+      <text x={x0} y={70} fontSize={13} fill="var(--color-ink)" fontFamily="JetBrains Mono, monospace">observation s ∈ ℝ²⁹</text>
       <text x={x0} y={92} fontSize={11} fill={INK3}>each bar is one input value (0 = touching, 1 = clear / max)</text>
       {rays.map((r, i) => {
         const h = (r.t / MAXR) * 200;
@@ -115,7 +115,7 @@ function ObserveScene({ still }: { still: boolean }) {
           </g>
         );
       })}
-      <line x1={x0} x2={x0 + 29 * (bw + gap) + 8} y1={base} y2={base} stroke="#ffffff" strokeOpacity={0.15} />
+      <line x1={x0} x2={x0 + 29 * (bw + gap) + 8} y1={base} y2={base} stroke="var(--color-ink)" strokeOpacity={0.15} />
       <text x={x0} y={base + 16} fontSize={9.5} fill={INK3} fontFamily="JetBrains Mono, monospace">r₀ … r₂₃ (24 LiDAR ranges)</text>
       <text x={x0} y={base + 50} fontSize={11} fill={INK3}>bar heights illustrate the scan on the left; the real values come from the live sensor</text>
     </g>
@@ -138,7 +138,7 @@ function DecideScene({ still }: { still: boolean }) {
   const pulses = useMemo(() => Array.from({ length: 18 }, (_, i) => edges[(i * 37) % edges.length]), [edges]);
   return (
     <g>
-      {edges.map((e, i) => <line key={i} {...e} stroke="#ffffff" strokeOpacity={0.045} />)}
+      {edges.map((e, i) => <line key={i} {...e} stroke="var(--color-ink)" strokeOpacity={0.045} />)}
       {!still && pulses.map((e, i) => (
         <motion.circle key={i} r={2.6} fill={CYAN} initial={{ cx: e.x1, cy: e.y1, opacity: 0 }}
           animate={{ cx: [e.x1, e.x2], cy: [e.y1, e.y2], opacity: [0, 1, 0] }}
@@ -150,12 +150,12 @@ function DecideScene({ still }: { still: boolean }) {
             const best = li === 3 && i === 0;
             return (
               <g key={i}>
-                <circle cx={L.x} cy={y} r={li === 3 ? 9 : 6} fill={best ? VIOLET : "#1b1e27"} stroke={best ? "#c4bcff" : "#ffffff"} strokeOpacity={best ? 1 : 0.25} />
+                <circle cx={L.x} cy={y} r={li === 3 ? 9 : 6} fill={best ? VIOLET : "var(--color-surface-2)"} stroke={best ? "var(--color-violet)" : "var(--color-ink)"} strokeOpacity={best ? 1 : 0.25} />
                 {li === 0 && i === 4 && <text x={L.x - 26} y={y + 4} fontSize={14} fill={INK3}>⋮</text>}
                 {li === 3 && (
                   <g>
-                    <motion.rect x={L.x + 16} y={y - 6} height={12} rx={2} fill={best ? VIOLET : "#3a3f4c"} initial={{ width: 0 }} animate={{ width: q[i] * 50 }} transition={{ duration: 0.8, delay: still ? 0 : 0.3 + i * 0.1 }} />
-                    <text x={L.x + 16} y={y - 10} fontSize={9.5} fill={best ? "#eceef4" : INK3} fontFamily="JetBrains Mono, monospace">{acts[i]}</text>
+                    <motion.rect x={L.x + 16} y={y - 6} height={12} rx={2} fill={best ? VIOLET : "var(--color-line-strong)"} initial={{ width: 0 }} animate={{ width: q[i] * 50 }} transition={{ duration: 0.8, delay: still ? 0 : 0.3 + i * 0.1 }} />
+                    <text x={L.x + 16} y={y - 10} fontSize={9.5} fill={best ? "var(--color-ink)" : INK3} fontFamily="JetBrains Mono, monospace">{acts[i]}</text>
                   </g>
                 )}
               </g>
@@ -164,7 +164,7 @@ function DecideScene({ still }: { still: boolean }) {
           <text x={L.x} y={378} fontSize={10.5} fill={INK3} textAnchor="middle" fontFamily="JetBrains Mono, monospace">{L.label}</text>
         </g>
       ))}
-      <text x={30} y={40} fontSize={13} fill="#eceef4" fontFamily="JetBrains Mono, monospace">a* = argmax Q(s, a)  →  forward</text>
+      <text x={30} y={40} fontSize={13} fill="var(--color-ink)" fontFamily="JetBrains Mono, monospace">a* = argmax Q(s, a)  →  forward</text>
       <text x={30} y={408} fontSize={10.5} fill={INK3}>Q-values shown are illustrative; layer sizes are the real network</text>
     </g>
   );
@@ -183,15 +183,15 @@ function ActScene({ still }: { still: boolean }) {
   const d = blocked ? arcHit : arcClear;
   return (
     <g>
-      <rect x={270} y={265} width={110} height={70} rx={6} fill="#1f2230" stroke="#ffffff" strokeOpacity={0.12} />
-      <rect x={330} y={70} width={90} height={60} rx={6} fill="#1f2230" stroke="#ffffff" strokeOpacity={0.12} />
+      <rect x={270} y={265} width={110} height={70} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={0.12} />
+      <rect x={330} y={70} width={90} height={60} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={0.12} />
       <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeOpacity={0.18} strokeWidth={34} strokeLinecap="round"
         initial={false} animate={{ d }} transition={{ duration: 0.5 }} />
       <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeWidth={2} strokeDasharray="6 5"
         initial={false} animate={{ d }} transition={{ duration: 0.5 }} />
       <Robot x={r.x} y={r.y} />
       <g transform="translate(40,40)">
-        <rect width={440} height={58} rx={10} fill="#ffffff" fillOpacity={0.03} stroke="#ffffff" strokeOpacity={0.08} />
+        <rect width={440} height={58} rx={10} fill="var(--color-ink)" fillOpacity={0.03} stroke="var(--color-ink)" strokeOpacity={0.08} />
         <text x={16} y={24} fontSize={12} fill={INK3} fontFamily="JetBrains Mono, monospace">policy → (v, ω) → SafetyLayer.filter()</text>
         <AnimatePresence mode="wait">
           <motion.text key={String(blocked)} x={16} y={44} fontSize={13} fontFamily="JetBrains Mono, monospace" fill={blocked ? BAD : GOOD}
@@ -212,18 +212,18 @@ function LearnScene({ still, curve }: { still: boolean; curve: { x: number; y: n
     : null;
   return (
     <g>
-      <text x={40} y={50} fontSize={14} fill="#eceef4" fontFamily="JetBrains Mono, monospace">Q(s,a) ← r + γ · Q′(s′, argmax Q(s′, ·))</text>
+      <text x={40} y={50} fontSize={14} fill="var(--color-ink)" fontFamily="JetBrains Mono, monospace">Q(s,a) ← r + γ · Q′(s′, argmax Q(s′, ·))</text>
       {/* replay buffer */}
       <g transform="translate(40,74)">
         <text y={0} fontSize={10.5} fill={INK3} fontFamily="JetBrains Mono, monospace">replay buffer</text>
         {Array.from({ length: 16 }).map((_, i) => (
-          <motion.rect key={i} x={i * 27} y={8} width={23} height={14} rx={3} fill={i === 15 ? VIOLET : "#2a2e3a"}
+          <motion.rect key={i} x={i * 27} y={8} width={23} height={14} rx={3} fill={i === 15 ? VIOLET : "var(--color-line)"}
             initial={still ? false : { opacity: 0.3 }} animate={{ opacity: [0.35, 1, 0.35] }} transition={{ duration: 1.6, delay: i * 0.08, repeat: still ? 0 : Infinity }} />
         ))}
       </g>
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
-          <line x1={X0} x2={X1} y1={Y0 - v * (Y0 - Y1)} y2={Y0 - v * (Y0 - Y1)} stroke="#ffffff" strokeOpacity={0.06} strokeDasharray="2 4" />
+          <line x1={X0} x2={X1} y1={Y0 - v * (Y0 - Y1)} y2={Y0 - v * (Y0 - Y1)} stroke="var(--color-ink)" strokeOpacity={0.06} strokeDasharray="2 4" />
           <text x={X0 - 8} y={Y0 - v * (Y0 - Y1) + 4} fontSize={10} fill={INK3} textAnchor="end" fontFamily="JetBrains Mono, monospace">{v * 100}%</text>
         </g>
       ))}
@@ -248,11 +248,11 @@ function StepCard({ step, index, onActive, active }: { step: Step; index: number
   return (
     <div ref={ref} className="flex min-h-[62vh] items-center py-8">
       <motion.div animate={{ opacity: active ? 1 : 0.35, x: active ? 0 : 8 }} transition={{ duration: 0.4 }} className="max-w-[460px]">
-        <div className="mono mb-3 text-[11px] tracking-[0.18em] text-[#b3a9ff]">{step.kicker.toUpperCase()}</div>
+        <div className="mono mb-3 text-[11px] tracking-[0.18em] text-violet">{step.kicker.toUpperCase()}</div>
         <h3 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">{step.title}</h3>
         <p className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{step.text}</p>
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {step.facts.map((f) => <span key={f} className="mono rounded-md border border-white/[0.07] bg-white/[0.03] px-2 py-1 text-[11px] text-ink-2">{f}</span>)}
+          {step.facts.map((f) => <span key={f} className="mono rounded-md border border-ink/7 bg-ink/3 px-2 py-1 text-[11px] text-ink-2">{f}</span>)}
         </div>
       </motion.div>
     </div>
@@ -280,14 +280,14 @@ export function HowItLearns({ experiments, reduceMotion }: { experiments: Experi
   return (
     <section aria-label="How NEXUS learns to navigate" className="relative">
       <div className="mx-auto max-w-2xl px-4 pb-4 pt-10 text-center">
-        <div className="mono mb-3 text-[11px] tracking-[0.22em] text-[#b3a9ff]">UNDER THE HOOD</div>
+        <div className="mono mb-3 text-[11px] tracking-[0.22em] text-violet">UNDER THE HOOD</div>
         <h2 className="text-[36px] font-semibold leading-tight tracking-[-0.03em] text-ink md:text-[44px]">How NEXUS learns to navigate</h2>
         <p className="mt-3 text-[14.5px] text-ink-2">Scroll through one decision - from laser beams to a learned action.</p>
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-6 lg:h-[calc(100vh-120px)] lg:self-start">
           <div className="hero-shell relative flex h-[440px] items-center overflow-hidden rounded-2xl lg:h-full">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:32px_32px]" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklab,var(--foreground)_4%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_4%,transparent)_1px,transparent_1px)] bg-[size:32px_32px]" />
             <AnimatePresence mode="wait">
               <motion.svg key={active} viewBox="0 0 520 420" className="relative mx-auto h-full max-h-[560px] w-full"
                 initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: 0.35 }}>
@@ -296,7 +296,7 @@ export function HowItLearns({ experiments, reduceMotion }: { experiments: Experi
             </AnimatePresence>
             <div className="absolute left-5 top-5 flex items-center gap-2">
               {STEPS.map((s, i) => (
-                <span key={s.id} className={clsx("h-1.5 rounded-full transition-all duration-500", i === active ? "w-8 bg-violet" : i < active ? "w-3 bg-violet/50" : "w-3 bg-white/15")} />
+                <span key={s.id} className={clsx("h-1.5 rounded-full transition-all duration-500", i === active ? "w-8 bg-violet" : i < active ? "w-3 bg-violet/50" : "w-3 bg-ink/15")} />
               ))}
               <span className="mono ml-2 text-[11px] text-ink-3">{STEPS[active].kicker}</span>
             </div>

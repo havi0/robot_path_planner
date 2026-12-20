@@ -170,6 +170,7 @@ class ModeReq(BaseModel):
 
 class ConnectReq(BaseModel):
     backend: str
+    port: Optional[str] = None
 
 
 class ArmReq(BaseModel):
@@ -405,6 +406,25 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
             raise HTTPException(400, "action must be add, remove or clear")
         return {"ok": True}
 
+    # ------------------------------------------------------------ presentation demo
+    class DemoReq(BaseModel):
+        kind: str = "auto"
+        seed: Optional[int] = Field(None, ge=0, lt=2 ** 31)
+        find_contrast: bool = True
+
+    @app.post("/api/demo/side_by_side")
+    def demo_side_by_side(req: DemoReq, request: Request):
+        from server.demo import side_by_side
+        try:
+            return side_by_side(cfg, svc(request, "models"), kind=req.kind, seed=req.seed, find_contrast=req.find_contrast)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.get("/api/demo/summary")
+    def demo_summary():
+        from server.demo import results_summary
+        return results_summary(ROOT)
+
     # ------------------------------------------------------------ training
     @app.get("/api/training/state")
     def training_state(request: Request):
@@ -518,7 +538,7 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
 
     @app.post("/api/hardware/connect")
     async def hw_connect(req: ConnectReq, request: Request):
-        await asyncio.to_thread(svc(request, "hardware").connect, req.backend)
+        await asyncio.to_thread(svc(request, "hardware").connect, req.backend, req.port)
         return svc(request, "hardware").snapshot()
 
     @app.post("/api/hardware/disconnect")

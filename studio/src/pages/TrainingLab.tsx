@@ -17,7 +17,7 @@ import { useLive } from "../lib/live";
 import { updatePrefs, usePrefs } from "../lib/prefs";
 import type { EpisodeMetric, Experiment, TrainingPreview, TrainingSummary } from "../lib/types";
 
-const S1 = "#9085e9", S2 = "#d95926", S3 = "#199e70";
+const S1 = "var(--color-violet)", S2 = "var(--color-serious)", S3 = "var(--color-good)";
 
 type Form = Required<Omit<TrainRequest, "alpha" | "curriculum" | "robot">> & { alpha: number };
 interface Cur { enabled: boolean; types: string[]; threshold: number; window: number; min_episodes: number }
@@ -106,10 +106,10 @@ export function TrainingLab() {
         <Panel title="Experiment configuration" eyebrow="Hyperparameters" dense className="self-start">
           <div className="space-y-3">
             {robot && (
-              <div className={clsx("rounded-lg border px-3 py-2.5", robotTrainable ? "border-line bg-surface-2" : "border-[#e3b34155] bg-[#e3b3410d]")}>
+              <div className={clsx("rounded-lg border px-3 py-2.5", robotTrainable ? "border-line bg-surface-2" : "border-warn/33 bg-warn/5")}>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12px] text-ink-3">Training robot</span>
-                  <Link to="/robots" className="text-[11.5px] text-[#c4bcff] hover:text-ink">Change</Link>
+                  <Link to="/robots" className="text-[11.5px] text-violet hover:text-ink">Change</Link>
                 </div>
                 <div className="mt-0.5 text-[13px] font-medium text-ink">{robot.name} <span className="font-normal text-ink-3">· {robot.kind}</span></div>
                 <div className="mt-1 text-[11.5px] leading-relaxed text-ink-3">
@@ -175,7 +175,7 @@ export function TrainingLab() {
                   <div className="flex flex-wrap gap-1.5">
                     {scTypes.map((t) => (
                       <button key={t} disabled={active} onClick={() => setCur({ ...cur, types: cur.types.includes(t) ? cur.types.filter((x) => x !== t) : [...cur.types, t] })}
-                        className={`rounded-md border px-2 py-0.5 text-[11px] ${cur.types.includes(t) ? "border-[#8b7cf655] bg-violet-soft text-[#c4bcff]" : "border-line text-ink-3"}`}>{t.replace(/_/g, " ")}</button>
+                        className={`rounded-md border px-2 py-0.5 text-[11px] ${cur.types.includes(t) ? "border-violet/33 bg-violet-soft text-violet" : "border-line text-ink-3"}`}>{t.replace(/_/g, " ")}</button>
                     ))}
                   </div>
                   <div className="grid grid-cols-3 gap-2">

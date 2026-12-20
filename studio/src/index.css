@@ -1,41 +1,275 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------
-   NEXUS design tokens. Near-black surfaces, cool-grey hairlines,
-   off-white ink; electric violet + muted cyan used sparingly.
-   Status colours are reserved for state and always ship with a label.
-   ------------------------------------------------------------------ */
-@theme {
+/* Tailwind's dark: variant follows the .dark class on <html> (set by lib/theme.ts), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==================================================================
+   1. DESIGN SYSTEM (21st.dev theme) - source of truth for every colour.
+      :root = light, .dark = dark. Values are kept exactly as supplied;
+      the font stacks only gain the bundled variable-font names first
+      (@fontsource registers "DM Sans Variable" / "Geist Mono Variable").
+   ================================================================== */
+:root {
+  --card: oklch(0.995 0 0);
+  --ring: oklch(0.708 0 0);
+  --input: oklch(0.97 0 0);
+  --muted: oklch(0.95 0 0);
+  --accent: oklch(0.95 0 0);
+  --border: oklch(0.95 0 0);
+  --radius: 1rem;
+  --chart-1: oklch(0.81 0.10 252);
+  --chart-2: oklch(0.62 0.19 260);
+  --chart-3: oklch(0.55 0.22 263);
+  --chart-4: oklch(0.49 0.22 264);
+  --chart-5: oklch(0.42 0.18 266);
+  --popover: oklch(1 0 0);
+  --primary: oklch(0.205 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --spacing: 0.25rem;
+  --font-mono: "Geist Mono Variable", Geist Mono, ui-monospace, monospace;
+  --font-sans: "DM Sans Variable", DM Sans, ui-sans-serif, sans-serif, system-ui;
+  --secondary: oklch(0.87 0 0);
+  --background: oklch(1 0 0);
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --foreground: oklch(0.145 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --shadow-blur: 3px;
+  --shadow-color: oklch(0 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --shadow-spread: 0px;
+  --letter-spacing: 0em;
+  --shadow-opacity: 0.1;
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 1px;
+  --sidebar-primary: oklch(0.205 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --destructive-foreground: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+.dark {
+  --card: oklch(0.165 0 0);
+  --ring: oklch(0.556 0 0);
+  --input: oklch(0.269 0 0);
+  --muted: oklch(0.269 0 0);
+  --accent: oklch(0.371 0 0);
+  --border: oklch(0.269 0 0);
+  --radius: 1rem;
+  --chart-1: oklch(0.81 0.10 252);
+  --chart-2: oklch(0.62 0.19 260);
+  --chart-3: oklch(0.55 0.22 263);
+  --chart-4: oklch(0.49 0.22 264);
+  --chart-5: oklch(0.42 0.18 266);
+  --popover: oklch(0.205 0 0);
+  --primary: oklch(0.922 0 0);
+  --sidebar: oklch(0.269 0 0);
+  --spacing: 0.25rem;
+  --font-mono: "Geist Mono Variable", Geist Mono, ui-monospace, monospace;
+  --font-sans: "DM Sans Variable", DM Sans, ui-sans-serif, sans-serif, system-ui;
+  --secondary: oklch(0.269 0 0);
+  --background: oklch(0.205 0 0);
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --shadow-blur: 3px;
+  --shadow-color: oklch(0 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+  --shadow-spread: 0px;
+  --letter-spacing: 0em;
+  --shadow-opacity: 0.1;
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-border: oklch(0.275 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 1px;
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --destructive-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+/* ==================================================================
+   2. NEXUS ROLES - derived from the design system above.
+      Status hues are not part of the supplied theme, so they get one
+      light and one dark step each (status always ships with a label).
+   ================================================================== */
+:root {
+  --brand: var(--chart-2);                       /* the one accent hue: selection, focus, active, highlights */
+  --good: oklch(0.56 0.15 150);
+  --warn: oklch(0.62 0.14 75);
+  --serious: oklch(0.6 0.16 45);
+  --info: oklch(0.58 0.11 215);
+  --series-2: oklch(0.6 0.17 45);                /* categorical chart series after --brand */
+  --series-3: oklch(0.58 0.12 165);
+  --series-4: oklch(0.65 0.14 80);
+  --surface-2: var(--muted);
+  --surface-3: color-mix(in oklch, var(--muted) 88%, var(--foreground));
+  --line-strong: color-mix(in oklch, var(--border) 82%, var(--foreground));
+  --ink-2: color-mix(in oklch, var(--foreground) 62%, var(--muted-foreground));
+  --canvas: color-mix(in oklch, var(--background) 96%, var(--foreground));   /* plot / map floors */
+  --shadow: var(--shadow-offset-x) var(--shadow-offset-y) var(--shadow-blur) var(--shadow-spread)
+    color-mix(in oklch, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
+  --shadow-lg: 0 8px 24px -12px color-mix(in oklch, var(--shadow-color) calc(var(--shadow-opacity) * 200%), transparent);
+}
+.dark {
+  --good: oklch(0.72 0.17 150);
+  --warn: oklch(0.8 0.14 80);
+  --serious: oklch(0.74 0.14 45);
+  --info: oklch(0.78 0.1 210);
+  --series-2: oklch(0.7 0.16 45);
+  --series-3: oklch(0.7 0.12 165);
+  --series-4: oklch(0.78 0.13 85);
+  --surface-2: color-mix(in oklch, var(--card) 55%, var(--muted));
+  --surface-3: var(--muted);
+  --line-strong: color-mix(in oklch, var(--border) 70%, var(--foreground));
+  --canvas: color-mix(in oklch, var(--card) 80%, black);
+  --shadow-lg: 0 10px 30px -14px color-mix(in oklch, var(--shadow-color) 60%, transparent);
+}
+
+/* "Classic" = the original NEXUS look (near-black + violet), kept selectable in Settings. */
+.dark.classic {
+  --background: #0a0b0d;
+  --card: #111317;
+  --popover: #161920;
+  --muted: #1c2028;
+  --accent: #22262e;
+  --border: #22262e;
+  --input: #161920;
+  --foreground: #eceef2;
+  --card-foreground: #eceef2;
+  --popover-foreground: #eceef2;
+  --muted-foreground: #7f8694;
+  --primary: #8b7cf6;
+  --primary-foreground: #ffffff;
+  --destructive: #f0524f;
+  --ring: #8b7cf6;
+  --sidebar: #0d0e12;
+  --sidebar-border: #1a1d24;
+  --sidebar-accent: #8b7cf61f;
+  --sidebar-primary: #8b7cf6;
+  --radius: 12px;
   --font-sans: "Inter Variable", "Inter", system-ui, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --brand: #8b7cf6;
+  --good: #3fb950;
+  --warn: #e3b341;
+  --serious: #ec835a;
+  --info: #5ec8d8;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --surface-2: #161920;
+  --surface-3: #1c2028;
+  --line-strong: #2f3440;
+  --ink-2: #b0b6c2;
+  --canvas: #0e1015;
+}
 
-  --color-bg: #0a0b0d;
-  --color-surface: #111317;
-  --color-surface-2: #161920;
-  --color-surface-3: #1c2028;
-  --color-line: #22262e;
-  --color-line-strong: #2f3440;
-  --color-ink: #eceef2;
-  --color-ink-2: #b0b6c2;
-  --color-ink-3: #7f8694;
+/* ==================================================================
+   3. TAILWIND - the supplied @theme inline mapping, plus the NEXUS role
+      names every existing component already uses (bg-surface, text-ink,
+      border-line, bg-violet ...), now pointing at the design system.
+   ================================================================== */
+@theme inline static {
+  --color-card: var(--card);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-radius: var(--radius);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-popover: var(--popover);
+  --color-primary: var(--primary);
+  --color-sidebar: var(--sidebar);
+  --color-spacing: var(--spacing);
+  --color-font-mono: var(--font-mono);
+  --color-font-sans: var(--font-sans);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-font-serif: var(--font-serif);
+  --color-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-shadow-blur: var(--shadow-blur);
+  --color-shadow-color: var(--shadow-color);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-shadow-spread: var(--shadow-spread);
+  --color-letter-spacing: var(--letter-spacing);
+  --color-shadow-opacity: var(--shadow-opacity);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-card-foreground: var(--card-foreground);
+  --color-shadow-offset-x: var(--shadow-offset-x);
+  --color-shadow-offset-y: var(--shadow-offset-y);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
 
-  --color-violet: #8b7cf6;
-  --color-violet-soft: #8b7cf622;
-  --color-cyan: #5ec8d8;
-  --color-cyan-soft: #5ec8d81f;
+  /* fonts, radius, shadow and tracking utilities (font-sans, font-mono, rounded-*, shadow-sm ...) */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --radius-panel: var(--radius);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow), var(--shadow-lg);
+  --tracking-normal: var(--letter-spacing);
 
-  --color-good: #3fb950;
-  --color-warn: #e3b341;
-  --color-bad: #f0524f;
-  --color-serious: #ec835a;
+  /* NEXUS role names -> design system */
+  --color-bg: var(--background);
+  --color-surface: var(--card);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--foreground);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--muted-foreground);
+  --color-violet: var(--brand);
+  --color-violet-soft: color-mix(in oklch, var(--brand) 14%, transparent);
+  --color-cyan: var(--info);
+  --color-cyan-soft: color-mix(in oklch, var(--info) 12%, transparent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--destructive);
+  --color-serious: var(--serious);
+  --color-s1: var(--brand);
+  --color-s2: var(--series-2);
+  --color-s3: var(--series-3);
+  --color-s4: var(--series-4);
+  --color-canvas: var(--canvas);
+}
 
-  /* validated chart series (dark surface): violet, orange, aqua, yellow */
-  --color-s1: #9085e9;
-  --color-s2: #d95926;
-  --color-s3: #199e70;
-  --color-s4: #c98500;
-
-  --radius-panel: 12px;
+@theme {
   --animate-pulse-dot: pulse-dot 2s ease-in-out infinite;
   --animate-grid: grid 15s linear infinite;
 
@@ -50,9 +284,11 @@
   }
 }
 
-:root {
-  color-scheme: dark;
-}
+/* ==================================================================
+   4. BASE
+   ================================================================== */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
 
 html, body, #root {
   height: 100%;
@@ -60,73 +296,69 @@ html, body, #root {
 
 body {
   margin: 0;
-  /* ambient light: faint violet from the top right, faint blue from the bottom left */
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  letter-spacing: var(--letter-spacing);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.classic body {
   background:
     radial-gradient(1100px 640px at 88% -10%, #8b7cf617, transparent 62%),
     radial-gradient(900px 620px at -12% 108%, #5aa2ff0f, transparent 60%),
-    var(--color-bg);
+    var(--background);
   background-attachment: fixed;
-  color: var(--color-ink);
-  font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
-  -webkit-font-smoothing: antialiased;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-line-strong) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 ::selection {
-  background: #8b7cf655;
+  background: color-mix(in oklch, var(--brand) 30%, transparent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-violet);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
 @layer components {
-  /* Elevated surface: frosted charcoal with a gradient hairline (brighter at the top edge),
-     an inner specular line and a soft two-layer ambient shadow. */
+  /* Elevated surface: card colour, 1px border, the theme's soft shadow. */
   .panel {
-    background:
-      linear-gradient(180deg, #16181ff2, #111318f2) padding-box,
-      linear-gradient(180deg, #ffffff17, #ffffff07 38%, #ffffff04) border-box;
-    border: 1px solid transparent;
-    border-radius: var(--radius-panel);
-    box-shadow: inset 0 1px 0 #ffffff09, 0 1px 2px #00000066, 0 18px 40px -26px #000000d9;
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
   }
-  /* Interactive tile: lifts on hover, presses on click. */
+  /* Interactive tile: card that lifts slightly on hover. */
   .tile {
-    background:
-      linear-gradient(180deg, #1b1e27, #15171e) padding-box,
-      linear-gradient(180deg, #ffffff1a, #ffffff06) border-box;
-    border: 1px solid transparent;
-    box-shadow: inset 0 1px 0 #ffffff0a, 0 1px 2px #00000059, 0 10px 24px -18px #000000cc;
-    transition: box-shadow 200ms, background 200ms, transform 380ms cubic-bezier(.2,.8,.2,1);
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: box-shadow 200ms, border-color 200ms, transform 300ms cubic-bezier(.2,.8,.2,1);
   }
   .tile:hover {
-    background:
-      linear-gradient(180deg, #1f2230, #171922) padding-box,
-      linear-gradient(180deg, #8b7cf666, #ffffff0a) border-box;
-    box-shadow: inset 0 1px 0 #ffffff12, 0 2px 4px #00000066, 0 22px 40px -22px #8b7cf640, 0 18px 36px -24px #000000e6;
+    border-color: color-mix(in oklch, var(--brand) 45%, var(--border));
+    box-shadow: var(--shadow), var(--shadow-lg);
   }
   .tile:active { transform: translateY(1px) scale(0.995) !important; }
   .hero-shell {
-    background:
-      radial-gradient(900px 520px at 72% 40%, #8b7cf61c, transparent 65%),
-      radial-gradient(700px 420px at 95% 100%, #5aa2ff14, transparent 60%),
-      linear-gradient(180deg, #0d0e13, #0a0b0f);
-    box-shadow: inset 0 1px 0 #ffffff0d, 0 0 0 1px #ffffff0d, 0 40px 80px -48px #000;
+    background: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
   }
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-ink-3);
+    color: var(--muted-foreground);
   }
   .mono {
     font-family: var(--font-mono);
@@ -134,9 +366,39 @@ body {
   }
   .hairline-grid {
     background-image:
-      linear-gradient(to right, #ffffff07 1px, transparent 1px),
-      linear-gradient(to bottom, #ffffff07 1px, transparent 1px);
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px);
     background-size: 32px 32px;
+  }
+
+  /* Classic look: the original frosted gradients. */
+  .classic .panel {
+    background:
+      linear-gradient(180deg, #16181ff2, #111318f2) padding-box,
+      linear-gradient(180deg, #ffffff17, #ffffff07 38%, #ffffff04) border-box;
+    border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 #ffffff09, 0 1px 2px #00000066, 0 18px 40px -26px #000000d9;
+  }
+  .classic .tile {
+    background:
+      linear-gradient(180deg, #1b1e27, #15171e) padding-box,
+      linear-gradient(180deg, #ffffff1a, #ffffff06) border-box;
+    border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 #ffffff0a, 0 1px 2px #00000059, 0 10px 24px -18px #000000cc;
+  }
+  .classic .tile:hover {
+    background:
+      linear-gradient(180deg, #1f2230, #171922) padding-box,
+      linear-gradient(180deg, #8b7cf666, #ffffff0a) border-box;
+    box-shadow: inset 0 1px 0 #ffffff12, 0 2px 4px #00000066, 0 22px 40px -22px #8b7cf640, 0 18px 36px -24px #000000e6;
+  }
+  .classic .hero-shell {
+    background:
+      radial-gradient(900px 520px at 72% 40%, #8b7cf61c, transparent 65%),
+      radial-gradient(700px 420px at 95% 100%, #5aa2ff14, transparent 60%),
+      linear-gradient(180deg, #0d0e13, #0a0b0f);
+    border: 0;
+    box-shadow: inset 0 1px 0 #ffffff0d, 0 0 0 1px #ffffff0d, 0 40px 80px -48px #000;
   }
 }
 

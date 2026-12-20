@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Cable, Lock, OctagonX, Plug, PlugZap, Power, ShieldAlert, ShieldCheck, Square, Unplug, Navigation } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Cable, Lock, Radar, OctagonX, Plug, PlugZap, Power, ShieldAlert, ShieldCheck, Square, Unplug, Navigation } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SimCanvas } from "../components/sim/SimCanvas";
 import { Button } from "../components/ui/button";
@@ -11,13 +11,16 @@ import { api } from "../lib/api";
 import { fmt, humanize, isTypingTarget, pct } from "../lib/format";
 import { useLive } from "../lib/live";
 import { nearTracks, type HardwareSnapshot } from "../lib/types";
+import { Link } from "react-router-dom";
+import { LidarSidePanel } from "../components/hardware/LidarSidePanel";
+import { describeCmd, LidarView } from "../components/hardware/LidarView";
 
 export function HardwareBridge() {
   const hw = useLive((s) => s.hardware);
   const mode = useLive((s) => s.operatingMode);
   const online = useLive((s) => s.connection === "online");
   const run = useAction();
-  const [kind, setKind] = useState<"ros2" | "loopback">("ros2");
+  const [kind, setKind] = useState<"ros2" | "loopback" | "usb_lidar">("usb_lidar");
   const [armOpen, setArmOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [profile, setProfile] = useState<Record<string, any> | null>(null);
@@ -25,12 +28,26 @@ export function HardwareBridge() {
 
   const connected = hw?.status === "connected";
   const hwMode = mode === "hardware";
-  const canMove = hwMode && connected && !!hw?.armed && !hw?.estop;
+  const sensorOnly = connected && !!hw?.sensor_only;
+  const canMove = hwMode && connected && !!hw?.armed && !hw?.estop && !sensorOnly;
+  const [frozen, setFrozen] = useState(false);
+
+  if (sensorOnly && hw) {
+    // USB LiDAR: no motors, so the robot controls give way to a full-size scan view
+    return (
+      <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="panel relative h-[calc(100vh-140px)] min-h-[480px] overflow-hidden">
+          <LidarView hw={hw} frozen={frozen} />
+        </section>
+        <LidarSidePanel hw={hw} frozen={frozen} setFrozen={setFrozen} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 p-4">
       {!hwMode && (
-        <div className="flex items-center gap-3 rounded-[10px] border border-[#e3b34133] bg-[#e3b3410d] px-4 py-2.5 text-[12.5px] text-[#f0d58a]">
+        <div className="flex items-center gap-3 rounded-[10px] border border-warn/20 bg-warn/5 px-4 py-2.5 text-[12.5px] text-warn">
           <Lock className="h-4 w-4 shrink-0" />
           <span className="flex-1">Simulation mode: hardware motion controls are locked. You can still inspect the bridge and connect a backend.</span>
           <Button size="sm" variant="secondary" onClick={() => setModeOpen(true)}>Switch to Hardware mode</Button>
@@ -40,21 +57,21 @@ export function HardwareBridge() {
       {/* -------- connection -------- */}
       <section className="panel flex flex-wrap items-center gap-x-8 gap-y-4 px-5 py-4">
         <div className="flex items-center gap-3">
-          <div className={clsx("flex h-11 w-11 items-center justify-center rounded-xl border", connected ? (hw?.simulated ? "border-[#5ec8d855] bg-cyan-soft text-cyan" : "border-[#3fb95055] bg-[#3fb95014] text-good") : "border-line-strong bg-surface-2 text-ink-3")}>
+          <div className={clsx("flex h-11 w-11 items-center justify-center rounded-xl border", connected ? (hw?.simulated ? "border-cyan/33 bg-cyan-soft text-cyan" : "border-good/33 bg-good/8 text-good") : "border-line-strong bg-surface-2 text-ink-3")}>
             {connected ? <PlugZap className="h-5 w-5" /> : <Unplug className="h-5 w-5" />}
           </div>
           <div>
             <div className="text-[15px] font-semibold">
-              {connected ? (hw?.simulated ? "Simulation loopback" : "Physical robot (ROS 2)") : hw?.status === "error" ? "Connection error" : "No robot connected"}
+              {connected ? (hw?.simulated ? "Simulation loopback" : sensorOnly ? `USB LiDAR · ${hw?.lidar?.port ?? ""}` : "Physical robot (ROS 2)") : hw?.status === "error" ? "Connection error" : "No robot connected"}
             </div>
             <div className="text-[12px] text-ink-3">
-              {connected ? (hw?.simulated ? "SIMULATED backend behind the hardware bridge - no physical robot is moving" : "Live link to the robot driver")
+              {connected ? (hw?.simulated ? "SIMULATED backend behind the hardware bridge - no physical robot is moving" : sensorOnly ? `Real scan, sensor only - no motors · ${hw?.lidar?.points_per_scan ?? 0} points per scan` : "Live link to the robot driver")
                 : hw?.last_error ?? "Hardware mode stays disconnected until a real backend is configured and connected."}
             </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={connected ? (hw?.simulated ? "info" : "good") : hw?.status === "error" ? "bad" : "muted"}>{connected ? (hw?.simulated ? "loopback · simulated" : "connected") : hw?.status ?? "—"}</Badge>
+          <Badge tone={connected ? (hw?.simulated ? "info" : "good") : hw?.status === "error" ? "bad" : "muted"}>{connected ? (hw?.simulated ? "loopback · simulated" : sensorOnly ? "sensor only" : "connected") : hw?.status ?? "—"}</Badge>
           <Badge tone={hw?.armed ? "warn" : "muted"} pulse={hw?.armed}>{hw?.armed ? "ARMED" : "disarmed"}</Badge>
           <Badge tone={hw?.estop ? "bad" : "good"}>{hw?.estop ? "E-STOP engaged" : "E-stop released"}</Badge>
           <Badge tone={hw?.ros2_available ? "good" : "muted"}>ROS 2 {hw?.ros2_available ? "available" : "not installed"}</Badge>
@@ -65,8 +82,9 @@ export function HardwareBridge() {
               <Segmented value={kind} onChange={setKind} options={[
                 { value: "ros2", label: <><Cable className="h-3.5 w-3.5" /> ROS 2 robot</>, title: hw?.ros2_available ? "" : "ROS 2 not installed" },
                 { value: "loopback", label: <>Simulation loopback</> },
+                { value: "usb_lidar", label: <><Radar className="h-3.5 w-3.5" /> USB LiDAR</>, title: "A LiDAR plugged into this laptop - sensor only, no motors" },
               ]} />
-              <Button variant="primary" disabled={!online} onClick={() => run(() => api.hardware.connect(kind), kind === "loopback" ? "Loopback connected (simulated)" : "Connected")} icon={<Plug className="h-3.5 w-3.5" />}>Connect</Button>
+              <Button variant="primary" disabled={!online} onClick={() => run(() => api.hardware.connect(kind), kind === "loopback" ? "Loopback connected (simulated)" : kind === "usb_lidar" ? "USB LiDAR connected" : "Connected")} icon={<Plug className="h-3.5 w-3.5" />}>Connect</Button>
             </>
           ) : (
             <Button variant="outline" onClick={() => run(() => api.hardware.disconnect(), "Disconnected")} icon={<Unplug className="h-3.5 w-3.5" />}>Disconnect</Button>
@@ -82,17 +100,17 @@ export function HardwareBridge() {
               onClick={() => run(() => api.hardware.estop(!hw?.estop))}
               disabled={!online}
               className={clsx("flex w-full flex-col items-center justify-center gap-1 rounded-xl border-2 py-5 font-semibold tracking-wide transition-colors disabled:opacity-40",
-                hw?.estop ? "border-line-strong bg-surface-3 text-ink-2 hover:bg-surface-2" : "border-[#ff6b68] bg-[#c62f2c] text-white shadow-[0_8px_30px_-10px_#f0524f] hover:bg-[#d93633] active:bg-[#b02826]")}
+                hw?.estop ? "border-line-strong bg-surface-3 text-ink-2 hover:bg-surface-2" : "border-bad bg-bad text-white shadow-md hover:bg-bad active:bg-bad")}
             >
               <OctagonX className="h-7 w-7" />
               {hw?.estop ? "RELEASE E-STOP" : "EMERGENCY STOP"}
               <span className="text-[10.5px] font-normal opacity-80">{hw?.estop ? "robot stays disarmed after release" : "stops motion and disarms immediately"}</span>
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Button variant={hw?.armed ? "secondary" : "primary"} disabled={!hwMode || !connected || hw?.armed || hw?.estop} onClick={() => setArmOpen(true)} icon={<ShieldAlert className="h-3.5 w-3.5" />}>Arm robot</Button>
+              <Button variant={hw?.armed ? "secondary" : "primary"} disabled={!hwMode || !connected || hw?.armed || hw?.estop || sensorOnly} onClick={() => setArmOpen(true)} icon={<ShieldAlert className="h-3.5 w-3.5" />}>Arm robot</Button>
               <Button variant="outline" disabled={!hw?.armed} onClick={() => run(() => api.hardware.disarm(), "Disarmed")} icon={<ShieldCheck className="h-3.5 w-3.5" />}>Disarm</Button>
             </div>
-            <div className="mt-3 rounded-lg border border-[#e3b34133] bg-[#e3b3410a] p-2.5 text-[11.5px] leading-relaxed text-[#e9cf86]">
+            <div className="mt-3 rounded-lg border border-warn/20 bg-warn/4 p-2.5 text-[11.5px] leading-relaxed text-warn">
               The software e-stop depends on this computer, the network and the robot driver. It does <b>not</b> replace a physical emergency stop that cuts motor power.
             </div>
           </Panel>
@@ -107,7 +125,7 @@ export function HardwareBridge() {
                 />
                 <div className="mt-2 text-[11px] leading-relaxed text-ink-3">{hw.shield_modes.find((m) => m.id === hw.shield_mode)?.detail}</div>
                 {hw.shield_mode !== "basic" && (
-                  <div className="mt-2 rounded-lg border border-[#e3b34133] bg-[#e3b3410a] p-2.5 text-[11.5px] leading-relaxed text-[#e9cf86]">
+                  <div className="mt-2 rounded-lg border border-warn/20 bg-warn/4 p-2.5 text-[11.5px] leading-relaxed text-warn">
                     Not yet tested on the real robot. {hw.shield_mode === "improved" ? "Checks every 0.125 s: the LiDAR should deliver a scan at least every ~0.15 s. " : ""}The escape can back up at up to {hw.shield_mode === "improved" ? "0.25" : "0.15"} m/s - keep the area behind the robot clear.
                   </div>
                 )}
@@ -147,8 +165,9 @@ export function HardwareBridge() {
             ) : connected ? (
               <ScanView hw={hw!} />
             ) : (
-              <EmptyState icon={<Unplug className="h-4 w-4" />} title="No telemetry">
-                Connect a backend to stream pose, range scan and command telemetry. Nothing is displayed until real data arrives.
+              <EmptyState icon={<Unplug className="h-4 w-4" />} title="No telemetry"
+                action={<Link to="/prototype"><Button size="sm" variant="secondary">Robot prototype progress</Button></Link>}>
+                To see the real LiDAR: plug in its USB board, pick <b>USB LiDAR</b> above and press <b>Connect</b>. For the robot itself, follow the build steps on the prototype page.
               </EmptyState>
             )}
           </section>
@@ -178,7 +197,7 @@ export function HardwareBridge() {
         {/* -------- control -------- */}
         <div className="space-y-4">
           <ManualControl hw={hw} enabled={canMove} />
-          <Deployment hw={hw} enabled={canMove} />
+          <Deployment hw={hw} enabled={canMove || sensorOnly} />
           <Panel title="Robot profile" eyebrow="config/robot_profile.yaml" dense>
             {profile ? (
               <>
@@ -203,22 +222,55 @@ export function HardwareBridge() {
   );
 }
 
+/** Arrow from the sensor: direction = where the command turns the robot (w), length = speed (v). */
+function CmdArrow({ c, maxV, color, dashed }: { c: { v: number; w: number }; maxV: number; color: string; dashed?: boolean }) {
+  const ang = Math.max(-1.2, Math.min(1.2, c.w * 0.8));          // CCW = left
+  const len = Math.abs(c.v) < 0.01 ? 0 : 30 + 70 * Math.min(1, Math.abs(c.v) / (maxV || 1));
+  if (len === 0) {
+    if (Math.abs(c.w) < 0.05) return <rect x={-7} y={-7} width={14} height={14} fill="none" stroke={color} strokeWidth={2.5} />;
+    const d = c.w > 0 ? -1 : 1;                                    // rotate-in-place: curved arrow
+    return <path d={`M ${-14 * d} -16 A 20 20 0 0 ${d > 0 ? 1 : 0} ${14 * d} -16`} fill="none" stroke={color} strokeWidth={3} markerEnd={`url(#ah-${color.slice(1)})`} />;
+  }
+  const sgn = c.v > 0 ? 1 : -1;
+  const x = -Math.sin(ang) * len * sgn, y = -Math.cos(ang) * len * sgn;
+  return <line x1={0} y1={0} x2={x} y2={y} stroke={color} strokeWidth={dashed ? 2 : 3.5} strokeDasharray={dashed ? "5 4" : undefined} markerEnd={`url(#ah-${color.slice(1)})`} />;
+}
+
 function ScanView({ hw }: { hw: HardwareSnapshot }) {
   const s = hw.telemetry?.sensor;
   if (!s) return <EmptyState title="Waiting for scan data" />;
   const R = 150, cx = 0, cy = 0;
+  const t = hw.telemetry;
+  const showCmd = hw.mode === "autonomous" && t?.executed && t?.requested;
+  const changed = showCmd && (Math.abs(t!.requested!.v - t!.executed!.v) > 0.01 || Math.abs(t!.requested!.w - t!.executed!.w) > 0.05);
+  const goal = hw.mode === "autonomous" && hw.goal && hw.sensor_only ? hw.goal : null;
+  const gs = R / s.max_range;
   return (
     <div className="flex h-full items-center justify-center">
       <svg viewBox="-170 -170 340 340" className="h-full max-h-[360px]">
-        {[1, 2, 3].map((k) => <circle key={k} cx={cx} cy={cy} r={(R * k) / 3} fill="none" stroke="#22262e" />)}
+        {[1, 2, 3].map((k) => <circle key={k} cx={cx} cy={cy} r={(R * k) / 3} fill="none" stroke="var(--color-surface-2)" />)}
         {s.angles.map((a, i) => {
           const r = s.ranges[i];
           const rr = ((r ?? s.max_range) / s.max_range) * R;
-          return <line key={i} x1={0} y1={0} x2={-Math.sin(a) * rr} y2={-Math.cos(a) * rr} stroke={r === null ? "#f0524f" : r < 0.5 ? "#ec835a" : "#8b7cf6"} strokeOpacity={0.7} />;
+          return <line key={i} x1={0} y1={0} x2={-Math.sin(a) * rr} y2={-Math.cos(a) * rr} stroke={r === null ? "var(--color-bad)" : r < 0.5 ? "var(--color-serious)" : "var(--color-violet)"} strokeOpacity={0.7} />;
         })}
-        <circle r={8} fill="#17142b" stroke="#8b7cf6" />
-        <text y={R + 14} textAnchor="middle" fill="#6c7380" fontSize="10" fontFamily="JetBrains Mono">range scan · forward = up · rings 1 m</text>
+        <defs>
+          {["var(--color-good)", "var(--color-ink-3)"].map((c) => (
+            <marker key={c} id={`ah-${c.slice(1)}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={c} /></marker>
+          ))}
+        </defs>
+        {goal && <g transform={`translate(${-goal[1] * gs},${-goal[0] * gs})`}><circle r={7} fill="none" stroke="var(--color-warn)" strokeWidth={2} /><text y={-11} textAnchor="middle" fill="var(--color-warn)" fontSize="10">goal</text></g>}
+        {changed && <CmdArrow c={t!.requested!} maxV={hw.limits.max_linear} color="var(--color-ink-3)" dashed />}
+        {showCmd && <CmdArrow c={t!.executed!} maxV={hw.limits.max_linear} color="var(--color-good)" />}
+        <circle r={8} fill="var(--color-surface-2)" stroke="var(--brand)" />
+        <text y={R + 14} textAnchor="middle" fill="var(--color-ink-3)" fontSize="10" fontFamily="JetBrains Mono">range scan · forward = up · rings 1 m</text>
       </svg>
+      {showCmd && (
+        <div className="absolute left-3 top-3 rounded-lg border border-line-strong bg-surface-2/90 px-3 py-2 text-[12px] leading-relaxed">
+          <div><span className="text-good">■</span> {hw.sensor_only ? "Would drive" : "Driving"}: <b>{describeCmd(t!.executed!)}</b></div>
+          {changed && <div className="text-ink-3"><span className="text-ink-2">┅</span> Policy wanted: {describeCmd(t!.requested!)} · changed by safety ({humanize(t!.safety.join(", "))})</div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -249,7 +301,7 @@ function ManualControl({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: 
   });
   const Pad = ({ dv, dw, icon, label }: { dv: number; dw: number; icon: React.ReactNode; label: string }) => (
     <button aria-label={label} disabled={!enabled} onPointerDown={() => drive(dv, dw)} onPointerUp={release} onPointerLeave={release}
-      className="flex h-12 items-center justify-center rounded-lg border border-line-strong bg-surface-2 text-ink-2 transition-colors hover:bg-surface-3 active:border-violet active:bg-violet-soft active:text-[#c4bcff] disabled:opacity-30">
+      className="flex h-12 items-center justify-center rounded-lg border border-line-strong bg-surface-2 text-ink-2 transition-colors hover:bg-surface-3 active:border-violet active:bg-violet-soft active:text-violet disabled:opacity-30">
       {icon}
     </button>
   );
@@ -263,7 +315,7 @@ function ManualControl({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: 
         <span /><Pad dv={-1} dw={0} label="Reverse" icon={<ArrowDown className="h-4 w-4" />} /><span />
       </div>
       <div className="mt-3"><Field label="Speed (fraction of limit)"><Slider value={speed} min={0.1} max={1} step={0.05} onChange={setSpeed} format={(v) => `${Math.round(v * 100)}%`} /></Field></div>
-      <div className="mt-1 text-[11px] text-ink-3">{enabled ? "Commands expire 0.5 s after release (dead-man). Reverse is blocked by the safety layer unless enabled in config." : "Requires Hardware mode, a connected backend and an armed robot."}</div>
+      <div className="mt-1 text-[11px] text-ink-3">{hw?.sensor_only && hw?.status === "connected" ? "USB LiDAR only - no motors to drive." : enabled ? "Commands expire 0.5 s after release (dead-man). Reverse is blocked by the safety layer unless enabled in config." : "Requires Hardware mode, a connected backend and an armed robot."}</div>
     </Panel>
   );
 }
@@ -274,20 +326,26 @@ function Deployment({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: boo
   const [gx, setGx] = useState<number | null>(null);
   const [gy, setGy] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const preview = !!hw?.sensor_only && hw?.status === "connected";
   useEffect(() => {
     if (hw?.world && gx === null) { setGx(+hw.world.goal[0].toFixed(2)); setGy(+hw.world.goal[1].toFixed(2)); }
   }, [hw?.world, gx]);
   const auto = hw?.mode === "autonomous";
+  // preview: show the running goal, else the 2 m-ahead default until the user types one
+  const ux = auto && preview && hw?.goal ? hw.goal[0] : gx ?? (preview ? 2 : null);
+  const uy = auto && preview && hw?.goal ? hw.goal[1] : gy ?? (preview ? 0 : null);
   return (
-    <Panel title="Autonomous deployment" eyebrow="DQN + recovery + safety layer" dense>
+    <Panel title={preview ? "Policy preview" : "Autonomous deployment"} eyebrow={preview ? "Real scan · no motors" : "DQN + recovery + safety layer"} dense>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Goal x (m)"><NumberInput value={gx} onChange={(v) => setGx(v)} disabled={!enabled || auto} /></Field>
-        <Field label="Goal y (m)"><NumberInput value={gy} onChange={(v) => setGy(v)} disabled={!enabled || auto} /></Field>
+        <Field label="Goal x (m)"><NumberInput value={ux} onChange={(v) => setGx(v)} disabled={!enabled || auto} /></Field>
+        <Field label="Goal y (m)"><NumberInput value={uy} onChange={(v) => setGy(v)} disabled={!enabled || auto} /></Field>
       </div>
       <div className="mt-3 flex gap-2">
-        <Button variant="primary" className="flex-1" disabled={!enabled || auto || gx === null || gy === null || !models?.dqn} onClick={() => setConfirm(true)} icon={<Navigation className="h-3.5 w-3.5" />}>Deploy policy</Button>
+        <Button variant="primary" className="flex-1" disabled={!enabled || auto || ux === null || uy === null || !models?.dqn}
+          onClick={() => preview ? run(() => api.hardware.deploy([ux!, uy!]), "Policy preview started") : setConfirm(true)} icon={<Navigation className="h-3.5 w-3.5" />}>{preview ? "Preview policy" : "Deploy policy"}</Button>
         <Button variant="outline" disabled={!auto} onClick={() => run(() => api.hardware.stop(), "Stopped")} icon={<Power className="h-3.5 w-3.5" />}>Stop</Button>
       </div>
+      {preview && <div className="mt-2 text-[11px] leading-relaxed text-ink-3">The goal is in metres from the LiDAR: x = ahead (its front mark), y = left. The robot never moves here, so the arrow shows the policy's FIRST choice from this spot. Move objects around to see it react.</div>}
       <div className="mt-2 flex items-center justify-between text-[11.5px]">
         <span className="text-ink-3">Policy: {models?.dqn?.label ?? "none loaded"}</span>
         {hw?.deploy_outcome && <Badge tone={hw.deploy_outcome === "success" ? "good" : "bad"}>{hw.deploy_outcome}</Badge>}
@@ -314,7 +372,7 @@ function ArmDialog({ open, onClose, hw }: { open: boolean; onClose: () => void; 
       <div className="space-y-2">
         {items.map((it, i) => (
           <label key={i} className="flex cursor-pointer items-start gap-2.5 text-[12.5px] text-ink-2">
-            <input type="checkbox" checked={checks[i]} onChange={(e) => { const v = e.target.checked; setChecks((prev) => prev.map((c, j) => (j === i ? v : c))); }} className="mt-0.5 accent-[#8b7cf6]" />
+            <input type="checkbox" checked={checks[i]} onChange={(e) => { const v = e.target.checked; setChecks((prev) => prev.map((c, j) => (j === i ? v : c))); }} className="mt-0.5 accent-violet" />
             {it}
           </label>
         ))}

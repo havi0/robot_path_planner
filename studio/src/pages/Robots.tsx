@@ -38,7 +38,7 @@ function Stage(props: { robot: RobotProfile; yaw?: number; interactive?: boolean
   const { reduceMotion } = usePrefs();
   const fallback = (
     <div className="flex h-full items-center justify-center">
-      <div className="h-24 w-24 rounded-full border border-white/10" style={{ background: `radial-gradient(circle at 35% 30%, ${props.robot.visual.color}, #1b1d26 70%)` }} />
+      <div className="h-24 w-24 rounded-full border border-ink/10" style={{ background: `radial-gradient(circle at 35% 30%, ${props.robot.visual.color}, #1b1d26 70%)` }} />
     </div>
   );
   if (!webglAvailable()) return fallback;
@@ -52,7 +52,7 @@ function Stage(props: { robot: RobotProfile; yaw?: number; interactive?: boolean
 
 function Spec({ k, v, learn }: { k: string; v: string; learn?: string }) {
   return (
-    <div className="rounded-lg bg-white/[0.03] px-3 py-2">
+    <div className="rounded-lg bg-ink/3 px-3 py-2">
       <div className="text-[11px] text-ink-3" data-learn={learn}>{k}</div>
       <div className="mt-0.5 text-[13px] font-medium text-ink">{v}</div>
     </div>
@@ -135,9 +135,9 @@ export default function RobotsPage() {
       <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
         className="flex flex-wrap items-end justify-between gap-4 px-1 pt-2">
         <div>
-          <div className="mono mb-2 text-[11px] tracking-[0.22em] text-[#b3a9ff]">EXPLORE ROBOTS</div>
+          <div className="mono mb-2 text-[11px] tracking-[0.22em] text-violet">EXPLORE ROBOTS</div>
           <h1 className="text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] text-ink md:text-[42px]">
-            Choose who <span className="bg-gradient-to-r from-[#e9e5ff] via-[#b9afff] to-[#7fb2ff] bg-clip-text text-transparent">navigates.</span>
+            Choose who <span className="bg-gradient-to-r from-violet via-violet to-cyan bg-clip-text text-transparent">navigates.</span>
           </h1>
           <p className="mt-2 max-w-[560px] text-[13.5px] leading-relaxed text-ink-2">
             Each robot changes the simulation for real - its kinematics, footprint and speed limits. Learned policies are checked
@@ -160,10 +160,10 @@ export default function RobotsPage() {
                 className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{shown.name}</motion.div>
               {isSelected && <div className="mt-3"><Badge tone="good">Selected for simulation</Badge></div>}
             </div>
-            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-white/[0.07] bg-[#0d0e13]/75 p-1 backdrop-blur-md">
-              <button className="rounded-lg p-2 text-ink-2 hover:bg-white/[0.06] hover:text-ink" aria-label="Rotate robot left" onClick={() => setYaw((y) => y + Math.PI / 4)}><RotateCcw className="h-4 w-4" /></button>
+            <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-ink/7 bg-bg/75 p-1 backdrop-blur-md">
+              <button className="rounded-lg p-2 text-ink-2 hover:bg-ink/6 hover:text-ink" aria-label="Rotate robot left" onClick={() => setYaw((y) => y + Math.PI / 4)}><RotateCcw className="h-4 w-4" /></button>
               <span className="hidden px-2 text-[11px] text-ink-3 sm:inline">Drag to orbit · pinch or scroll to zoom</span>
-              <button className="rounded-lg p-2 text-ink-2 hover:bg-white/[0.06] hover:text-ink" aria-label="Rotate robot right" onClick={() => setYaw((y) => y - Math.PI / 4)}><RotateCw className="h-4 w-4" /></button>
+              <button className="rounded-lg p-2 text-ink-2 hover:bg-ink/6 hover:text-ink" aria-label="Rotate robot right" onClick={() => setYaw((y) => y - Math.PI / 4)}><RotateCw className="h-4 w-4" /></button>
             </div>
             <div className="pointer-events-none absolute right-5 top-6 hidden text-right text-[11px] text-ink-3 md:block">
               Lavender ring = collision footprint ({shown.radius.toFixed(2)} m)
@@ -183,7 +183,7 @@ export default function RobotsPage() {
               <Spec k="Turn rate" v={`${shown.max_angular.toFixed(2)} rad/s`} />
               <Spec k="Sensor" v={`${shown.sensor.num_beams}-beam LiDAR, ${shown.sensor.max_range} m`} learn="lidar" />
             </div>
-            <div className="mt-2 rounded-lg bg-white/[0.03] px-3 py-2 text-[12px] text-ink-2">
+            <div className="mt-2 rounded-lg bg-ink/3 px-3 py-2 text-[12px] text-ink-2">
               <span className="text-ink-3">Actions ({shown.actions.length}): </span>{shown.actions.map((a) => a.replace("_", " ")).join(" · ")}
             </div>
 
@@ -226,7 +226,7 @@ export default function RobotsPage() {
             </div>
 
             {problem && (
-              <div className={clsx("mt-4 rounded-lg border px-3 py-2.5 text-[12px]", problem.kind === "other" ? "border-[#f0524f55] bg-[#f0524f0f] text-[#ffb3b1]" : "border-[#e3b34155] bg-[#e3b3410d] text-warn")} role="alert">
+              <div className={clsx("mt-4 rounded-lg border px-3 py-2.5 text-[12px]", problem.kind === "other" ? "border-bad/33 bg-bad/6 text-bad" : "border-warn/33 bg-warn/5 text-warn")} role="alert">
                 {problem.text}
                 {problem.kind === "fit" && (
                   <div className="mt-2"><Button size="sm" variant="secondary" loading={busy} onClick={() => select(true)}>Generate a fitting map & select</Button></div>
@@ -272,7 +272,7 @@ export default function RobotsPage() {
           </div>
           <p className="mt-4 px-1 text-[11.5px] text-ink-3">
             Models are procedural (built from geometric primitives in this app) and drawn inside each robot's collision footprint.{" "}
-            <Link to="/simulation" className="text-[#c4bcff] hover:text-ink">Open Live Simulation</Link>
+            <Link to="/simulation" className="text-violet hover:text-ink">Open Live Simulation</Link>
           </p>
         </section>
       )}
@@ -287,8 +287,8 @@ function RobotCard({ robot, focused, selected, onClick, onKeyDown, refCb }: {
   return (
     <button ref={refCb} role="option" aria-selected={focused} tabIndex={focused ? 0 : -1} onClick={onClick} onKeyDown={onKeyDown}
       onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}
-      className={clsx("tile group relative flex flex-col overflow-hidden rounded-2xl text-left", focused && "!shadow-[inset_0_0_0_1px_#8b7cf6,0_18px_40px_-24px_#8b7cf680]")}>
-      <div className="relative h-[170px] bg-[radial-gradient(260px_160px_at_50%_70%,#8b7cf61f,transparent_70%)]">
+      className={clsx("tile group relative flex flex-col overflow-hidden rounded-2xl text-left", focused && "!ring-2 ring-inset ring-violet shadow-md")}>
+      <div className="relative h-[170px] bg-violet/5">
         <Stage robot={robot} live={hover} zoom={robot.visual.model === "courier" ? 1.25 : 0.95} />
         {selected && <span className="absolute right-3 top-3"><Badge tone="good">Selected</Badge></span>}
       </div>
@@ -302,8 +302,8 @@ function RobotCard({ robot, focused, selected, onClick, onKeyDown, refCb }: {
           {robot.tagline}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 text-[10.5px] text-ink-2">{robot.action_set === "holonomic8" ? "Holonomic" : "Forward + turn"}</span>
-          <span className={clsx("rounded-md px-1.5 py-0.5 text-[10.5px]", robot.training ? "bg-[#3fb9501a] text-good" : "bg-white/[0.05] text-ink-3")}>{robot.training ? "Trainable" : "Planner only"}</span>
+          <span className="rounded-md bg-ink/5 px-1.5 py-0.5 text-[10.5px] text-ink-2">{robot.action_set === "holonomic8" ? "Holonomic" : "Forward + turn"}</span>
+          <span className={clsx("rounded-md px-1.5 py-0.5 text-[10.5px]", robot.training ? "bg-good/10 text-good" : "bg-ink/5 text-ink-3")}>{robot.training ? "Trainable" : "Planner only"}</span>
         </div>
       </div>
     </button>
@@ -315,8 +315,8 @@ function CustomEditor({ value: c, onChange, error }: { value: CustomRobot; onCha
   const setV = <K extends keyof CustomRobot["visual"]>(k: K, v: CustomRobot["visual"][K]) => onChange({ ...c, visual: { ...c.visual, [k]: v } });
   return (
     <div className="mt-4 grid gap-3 md:grid-cols-2">
-      <div className="rounded-xl border border-[#8b7cf633] bg-[#8b7cf60a] p-3">
-        <div className="mb-2 text-[12px] font-medium text-[#c4bcff]">Affects navigation</div>
+      <div className="rounded-xl border border-violet/20 bg-violet/4 p-3">
+        <div className="mb-2 text-[12px] font-medium text-violet">Affects navigation</div>
         <div className="space-y-2.5">
           <Field label="Drive">
             <Segmented value={c.drive} onChange={(v) => set("drive", v)} options={[{ value: "differential", label: "Differential" }, { value: "skid_steer", label: "Skid-steer" }]} />

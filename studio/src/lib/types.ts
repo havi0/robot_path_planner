@@ -236,8 +236,11 @@ export interface HardwareSnapshot {
   shield_modes?: ShieldModeInfo[];
   tracked_movers?: TrackedMoverState[];
   status: "disconnected" | "connected" | "error";
-  kind: "ros2" | "loopback" | null;
+  kind: "ros2" | "loopback" | "usb_lidar" | null;
   simulated: boolean;
+  /** usb_lidar: a real LiDAR on this laptop, no motors. Deploy = preview only. */
+  sensor_only?: boolean;
+  lidar?: { port: string; scans: number; points_per_scan: number; rate_hz: number } | null;
   ros2_available: boolean;
   last_error: string | null;
   armed: boolean;
@@ -252,6 +255,8 @@ export interface HardwareSnapshot {
     requested: { v: number; w: number } | null;
     executed: { v: number; w: number } | null;
     safety: string[];
+    /** usb_lidar only: every raw point, [deg CCW from front, mm] */
+    points?: [number, number][];
   } | null;
   world: WorldState | null;
   trail: Vec2[];

@@ -98,7 +98,7 @@ export function Designer() {
                     const on = picked.some((p) => p.policy === o.policy && p.model_id === o.model_id);
                     return (
                       <button key={`${o.policy}-${o.model_id}`} onClick={() => setPicked(on ? picked.filter((p) => !(p.policy === o.policy && p.model_id === o.model_id)) : [...picked, { policy: o.policy, model_id: o.model_id }])}
-                        className={clsx("block w-full truncate rounded-md border px-2 py-1.5 text-left text-[11.5px]", on ? "border-[#8b7cf655] bg-violet-soft text-[#c4bcff]" : "border-line text-ink-3 hover:text-ink-2")}>{o.label}</button>
+                        className={clsx("block w-full truncate rounded-md border px-2 py-1.5 text-left text-[11.5px]", on ? "border-violet/33 bg-violet-soft text-violet" : "border-line text-ink-3 hover:text-ink-2")}>{o.label}</button>
                     );
                   })}
                 </div>
@@ -178,16 +178,16 @@ function DesignResults({ id, jobsKey }: { id: string; jobsKey: string }) {
       <div className="mb-3 text-[12.5px] text-ink-2">{d.plan.question}</div>
       {!s ? <div className="text-[12px] text-ink-3">{d.status === "completed" ? "No summary." : `Running… ${d.results.length} of ${d.plan.runs} runs finished.`}</div> : (
         <>
-          <div className={clsx("mb-3 rounded-lg border p-3 text-[12.5px]", s.winner ? "border-[#3fb95055] bg-[#3fb95010] text-ink" : "border-line bg-surface-2 text-ink-2")}>{s.conclusion}</div>
+          <div className={clsx("mb-3 rounded-lg border p-3 text-[12.5px]", s.winner ? "border-good/33 bg-good/6 text-ink" : "border-line bg-surface-2 text-ink-2")}>{s.conclusion}</div>
           <div className="space-y-2.5">
             {s.cells.map((c) => (
               <div key={c.cell_id} className="text-[12px]">
                 <div className="flex items-center justify-between gap-2"><span className="truncate text-ink-2"><Tag className="mr-1.5">{c.cell_id}</Tag>{c.purpose}</span>
                   <span className="mono shrink-0 text-ink">{fmt(c.mean, 3)} <span className="text-ink-3">{c.ci_low !== null ? `[${fmt(c.ci_low, 3)}, ${fmt(c.ci_high, 3)}]` : "(single seed: no CI)"} n={c.n}</span></span></div>
                 <div className="relative mt-1 h-4 rounded bg-surface-3" role="img" aria-label={`${c.cell_id} mean ${fmt(c.mean, 3)}`}>
-                  {c.ci_low !== null && c.ci_high !== null && <div className="absolute top-[7px] h-[2px] bg-[#9085e9]/60" style={{ left: `${scale(c.ci_low)}%`, width: `${Math.max(0.5, scale(c.ci_high) - scale(c.ci_low))}%` }} />}
+                  {c.ci_low !== null && c.ci_high !== null && <div className="absolute top-[7px] h-[2px] bg-violet/60" style={{ left: `${scale(c.ci_low)}%`, width: `${Math.max(0.5, scale(c.ci_high) - scale(c.ci_low))}%` }} />}
                   {c.values.map((v, i) => <div key={i} className="absolute top-[5px] h-[6px] w-[2px] bg-ink-3" style={{ left: `${scale(v)}%` }} title={`seed value ${v}`} />)}
-                  {c.mean !== null && <div className="absolute top-[3px] h-[10px] w-[10px] -translate-x-1/2 rounded-full border-2 border-[#111317] bg-[#9085e9]" style={{ left: `${scale(c.mean)}%` }} />}
+                  {c.mean !== null && <div className="absolute top-[3px] h-[10px] w-[10px] -translate-x-1/2 rounded-full border-2 border-surface bg-violet" style={{ left: `${scale(c.mean)}%` }} />}
                 </div>
               </div>
             ))}

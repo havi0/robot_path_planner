@@ -21,7 +21,7 @@ export function Field({ label, hint, error, children, inline }: { label: string;
 }
 
 const inputCls =
-  "mono h-8 w-full rounded-lg border border-line-strong bg-surface-2 px-2.5 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-3 hover:border-[#3a404c] focus:border-violet focus:bg-surface-3 disabled:opacity-40";
+  "mono h-8 w-full rounded-lg border border-line-strong bg-surface-2 px-2.5 text-[12.5px] text-ink outline-none transition-colors placeholder:text-ink-3 hover:border-line-strong focus:border-violet focus:bg-surface-3 disabled:opacity-40";
 
 /** Numeric input that keeps the user's text while typing and reports parse/range errors. */
 export function NumberInput({ value, onChange, min, max, step, disabled, placeholder, allowEmpty, integer }: {
@@ -111,7 +111,7 @@ export function Switch({ checked, onChange, label, disabled, description }: { ch
         onClick={() => onChange(!checked)}
         className={clsx("relative h-[18px] w-8 shrink-0 rounded-full border transition-colors duration-150", checked ? "border-violet bg-violet" : "border-line-strong bg-surface-3")}
       >
-        <span className={clsx("absolute top-[2px] h-3 w-3 rounded-full bg-white shadow transition-transform duration-150", checked ? "translate-x-[15px]" : "translate-x-[2px]")} />
+        <span className={clsx("absolute left-[2px] top-[2px] h-3 w-3 rounded-full bg-white shadow transition-transform duration-150", checked ? "translate-x-[14px]" : "translate-x-0")} />
       </button>
     </div>
   );
@@ -136,7 +136,7 @@ export function Segmented<T extends string>({ value, onChange, options, size = "
           className={clsx(
             "inline-flex items-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35",
             size === "sm" ? "h-6 px-2 text-[11.5px]" : "h-7 px-2.5 text-[12px]",
-            value === o.value ? "bg-surface-3 text-ink shadow-[0_0_0_1px_#2f3440]" : "text-ink-3 hover:text-ink-2",
+            value === o.value ? "bg-surface text-ink shadow-sm ring-1 ring-line-strong" : "text-ink-3 hover:text-ink-2",
           )}
         >
           {o.label}
@@ -156,7 +156,7 @@ export function Slider({ value, min, max, step, onChange, format }: { value: num
         max={max}
         step={step}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1 flex-1 cursor-pointer accent-[#8b7cf6]"
+        className="h-1 flex-1 cursor-pointer accent-violet"
       />
       <span className="mono w-14 text-right text-[12px] text-ink-2">{format ? format(value) : value}</span>
     </div>

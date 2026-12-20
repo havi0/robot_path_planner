@@ -70,10 +70,10 @@ export function SettingsPage() {
             <Field label="Interface mode" hint="Beginner shows essentials first with guidance; Advanced shows every parameter expanded. Display only — training, simulation and saved data are not affected.">
               <Segmented value={prefs.uiMode} onChange={(v) => updatePrefs((p) => ({ ...p, uiMode: v }))} options={[{ value: "beginner", label: "Beginner" }, { value: "advanced", label: "Advanced" }]} />
             </Field>
-            <Field label="Theme"><Segmented value="dark" onChange={() => {}} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light", disabled: true, title: "Dark is the only theme" }]} /></Field>
+            <Field label="Theme" hint="Saved on this computer. Classic is the original NEXUS look."><Segmented value={prefs.theme} onChange={(v) => updatePrefs((p) => ({ ...p, theme: v }))} options={[{ value: "dark", label: "Dark" }, { value: "light", label: "Light" }, { value: "classic", label: "Classic" }]} /></Field>
             <Switch checked={prefs.reduceMotion} onChange={(v) => updatePrefs((p) => ({ ...p, reduceMotion: v }))} label="Reduce motion" description="Disables interface animations (simulation rendering is unaffected)" />
             <Switch checked={prefs.sidebarCollapsed} onChange={(v) => updatePrefs((p) => ({ ...p, sidebarCollapsed: v }))} label="Collapsed sidebar" />
-            <Link to="/welcome" className="inline-flex text-[12.5px] text-[#c4bcff] hover:text-ink">Show the welcome screen again</Link>
+            <Link to="/welcome" className="inline-flex text-[12.5px] text-violet hover:text-ink">Show the welcome screen again</Link>
           </div>
         </Panel>
 

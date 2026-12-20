@@ -5,7 +5,7 @@ import type { SimSnapshot } from "../../lib/types";
 import { usePrefs } from "../../lib/prefs";
 
 /** Tiny line + area sparkline. `values` are plotted as given (no smoothing). */
-export function Sparkline({ values, color = "#9085e9", height = 28, domain }: { values: number[]; color?: string; height?: number; domain?: [number, number] }) {
+export function Sparkline({ values, color = "var(--color-violet)", height = 28, domain }: { values: number[]; color?: string; height?: number; domain?: [number, number] }) {
   const id = useId().replace(/:/g, "");
   if (values.length < 2) return null;
   const lo = domain?.[0] ?? Math.min(...values), hi = domain?.[1] ?? Math.max(...values);
@@ -83,23 +83,23 @@ export function LidarRadar({ sim }: { sim: SimSnapshot | null }) {
         aria-label={nearest ? `LiDAR scan, nearest obstacle ${nearest.r.toFixed(2)} metres` : "LiDAR scan unavailable"}>
         <defs>
           <radialGradient id="radar-fill">
-            <stop offset="0%" stopColor="#8b7cf6" stopOpacity={0.35} />
-            <stop offset="100%" stopColor="#8b7cf6" stopOpacity={0.06} />
+            <stop offset="0%" stopColor="var(--color-violet)" stopOpacity={0.35} />
+            <stop offset="100%" stopColor="var(--color-violet)" stopOpacity={0.06} />
           </radialGradient>
           <linearGradient id="radar-sweep" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0%" stopColor="#5ec8d8" stopOpacity={0} />
-            <stop offset="100%" stopColor="#5ec8d8" stopOpacity={0.35} />
+            <stop offset="0%" stopColor="var(--color-cyan)" stopOpacity={0} />
+            <stop offset="100%" stopColor="var(--color-cyan)" stopOpacity={0.35} />
           </linearGradient>
         </defs>
         {[1, 2, 3].map((m) => (
           <g key={m}>
-            <circle cx={C} cy={C} r={(R * m) / 3} fill="none" stroke="#ffffff" strokeOpacity={0.07} strokeDasharray={m === 3 ? undefined : "2 4"} />
-            <text x={C + 4} y={C - (R * m) / 3 + 11} fontSize={9} fill="#7f8694" fontFamily="JetBrains Mono, monospace">{m} m</text>
+            <circle cx={C} cy={C} r={(R * m) / 3} fill="none" stroke="var(--color-ink)" strokeOpacity={0.07} strokeDasharray={m === 3 ? undefined : "2 4"} />
+            <text x={C + 4} y={C - (R * m) / 3 + 11} fontSize={9} fill="var(--color-ink-3)" fontFamily="JetBrains Mono, monospace">{m} m</text>
           </g>
         ))}
         {[0, 45, 90, 135].map((d) => (
           <line key={d} x1={C - Math.sin((d * Math.PI) / 180) * R} y1={C - Math.cos((d * Math.PI) / 180) * R}
-            x2={C + Math.sin((d * Math.PI) / 180) * R} y2={C + Math.cos((d * Math.PI) / 180) * R} stroke="#ffffff" strokeOpacity={0.05} />
+            x2={C + Math.sin((d * Math.PI) / 180) * R} y2={C + Math.cos((d * Math.PI) / 180) * R} stroke="var(--color-ink)" strokeOpacity={0.05} />
         ))}
         {/* rotating sweep (decorative, shows the scanner is live) */}
         <g className="origin-[140px_140px] animate-[spin_4s_linear_infinite]">
@@ -107,17 +107,17 @@ export function LidarRadar({ sim }: { sim: SimSnapshot | null }) {
         </g>
         {pts.length > 0 && (
           <>
-            <polygon points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} fill="url(#radar-fill)" stroke="#9085e9" strokeOpacity={0.7} strokeWidth={1.2} strokeLinejoin="round" />
+            <polygon points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")} fill="url(#radar-fill)" stroke="var(--color-violet)" strokeOpacity={0.7} strokeWidth={1.2} strokeLinejoin="round" />
             {pts.map((p, i) => (
               <g key={i}>
-                <line x1={C} y1={C} x2={p.x} y2={p.y} stroke={infl[i] > 0.15 ? "#ec835a" : "#8b7cf6"} strokeOpacity={infl[i] > 0.15 ? 0.3 + 0.6 * infl[i] : 0.18} strokeWidth={infl[i] > 0.15 ? 1.6 : 1} />
-                {p.hit && <circle cx={p.x} cy={p.y} r={2.4} fill={p.r !== null && p.r - radius < 0.25 ? "#f0524f" : "#c4bcff"} />}
+                <line x1={C} y1={C} x2={p.x} y2={p.y} stroke={infl[i] > 0.15 ? "var(--color-serious)" : "var(--color-violet)"} strokeOpacity={infl[i] > 0.15 ? 0.3 + 0.6 * infl[i] : 0.18} strokeWidth={infl[i] > 0.15 ? 1.6 : 1} />
+                {p.hit && <circle cx={p.x} cy={p.y} r={2.4} fill={p.r !== null && p.r - radius < 0.25 ? "var(--color-bad)" : "var(--color-violet)"} />}
               </g>
             ))}
           </>
         )}
-        <circle cx={C} cy={C} r={Math.max(3, (radius / 3) * R)} fill="#eceef4" stroke="#8b7cf6" strokeWidth={1.5} />
-        <path d={`M${C},${C - 12} l-4,6 h8 z`} fill="#5aa2ff" />
+        <circle cx={C} cy={C} r={Math.max(3, (radius / 3) * R)} fill="var(--color-ink)" stroke="var(--brand)" strokeWidth={1.5} />
+        <path d={`M${C},${C - 12} l-4,6 h8 z`} fill="var(--color-cyan)" />
       </svg>
       <div className="mt-2 grid grid-cols-3 gap-2 text-center">
         <Stat k="Nearest" v={nearest ? `${nearest.r.toFixed(2)} m` : "-"} />
@@ -130,7 +130,7 @@ export function LidarRadar({ sim }: { sim: SimSnapshot | null }) {
 
 function Stat({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
   return (
-    <div className="rounded-lg bg-white/[0.03] px-2 py-1.5">
+    <div className="rounded-lg bg-ink/3 px-2 py-1.5">
       <div className="text-[10.5px] text-ink-3">{k}</div>
       <div className={`mono text-[13px] ${warn ? "text-warn" : "text-ink"}`}>{v}</div>
     </div>
@@ -152,13 +152,13 @@ export function TelemetryTicker({ sim }: { sim: SimSnapshot | null }) {
     <div className="flex shrink-0 items-center gap-6 pr-6" aria-hidden={k === "b"}>
       {items.map(([a, b]) => (
         <span key={a} className="mono whitespace-nowrap text-[11px]">
-          <span className="text-ink-3">{a}</span> <span className="text-[#c4bcff]">{b}</span>
+          <span className="text-ink-3">{a}</span> <span className="text-violet">{b}</span>
         </span>
       ))}
     </div>
   );
   return (
-    <div className="relative overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.02] py-2 [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]"
+    <div className="relative overflow-hidden rounded-xl border border-ink/6 bg-ink/2 py-2 [mask-image:linear-gradient(90deg,transparent,black_6%,black_94%,transparent)]"
       aria-label="Live telemetry">
       <div className="flex w-max animate-[ticker_40s_linear_infinite]">{row("a")}{row("b")}</div>
     </div>

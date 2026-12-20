@@ -44,9 +44,9 @@ export function WorkflowSteps({ current, className }: { current?: StepId; classN
           <li key={s.id} className="flex items-center gap-2">
             <Link to={s.to} aria-current={current === s.id ? "step" : undefined}
               className={clsx("tile group flex min-w-[170px] items-center gap-3 rounded-xl px-3 py-2.5",
-                current === s.id && "!bg-[linear-gradient(180deg,#221d3a,#17142a)] shadow-[inset_0_0_0_1px_#8b7cf666]")}>
+                current === s.id && "!bg-violet/10 ring-1 ring-inset ring-violet/40")}>
               <span className={clsx("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold",
-                current === s.id ? "bg-violet text-white" : s.done ? "bg-[#3fb95026] text-good" : "bg-white/[0.06] text-ink-3")}>
+                current === s.id ? "bg-violet text-white" : s.done ? "bg-good/15 text-good" : "bg-ink/6 text-ink-3")}>
                 {s.done && current !== s.id ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
               <span className="min-w-0">
@@ -54,7 +54,7 @@ export function WorkflowSteps({ current, className }: { current?: StepId; classN
                 <span className={clsx("block max-w-[220px] truncate text-[11px]", s.tone ? TONE[s.tone] : "text-ink-3")}>{s.status}</span>
               </span>
             </Link>
-            {i < steps.length - 1 && <span aria-hidden className="h-px w-4 bg-gradient-to-r from-[#8b7cf666] to-transparent" />}
+            {i < steps.length - 1 && <span aria-hidden className="h-px w-4 bg-gradient-to-r from-violet/40 to-transparent" />}
           </li>
         ))}
       </ol>
@@ -68,8 +68,8 @@ export function RobotChip() {
   if (!robot) return null;
   return (
     <Link to="/robots" data-learn="robot-chip" title={`Simulated robot: ${robot.name} (${robot.kind}) - change on the Robots page`}
-      className="hidden items-center gap-2 whitespace-nowrap rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[12px] text-ink-2 hover:border-[#8b7cf666] hover:text-ink lg:inline-flex">
-      <span className="h-2 w-2 rounded-full shadow-[0_0_8px_currentColor]" style={{ background: robot.visual.color, color: "#8b7cf6" }} />
+      className="hidden items-center gap-2 whitespace-nowrap rounded-lg border border-ink/8 bg-ink/3 px-2.5 py-1 text-[12px] text-ink-2 hover:border-violet/40 hover:text-ink lg:inline-flex">
+      <span className="h-2 w-2 rounded-full shadow-[0_0_8px_currentColor]" style={{ background: robot.visual.color, color: "var(--color-violet)" }} />
       <span className="text-ink-3">Robot</span>
       <span className="font-medium text-ink">{robot.name}</span>
     </Link>

@@ -65,7 +65,7 @@ export function Reliability() {
               <CiRows rows={[{ name: "Goal reached", ci: r.outcomes.success }, { name: "Simulator collision", ci: r.outcomes.collision }, { name: "Timeout (failed)", ci: r.outcomes.timeout }]} />
               <div className="mt-4 eyebrow">Collision rate with vs. without the safety layer</div>
               <div className="mt-2">
-                <CiRows color="#d95926" label="collision" rows={[
+                <CiRows color="var(--color-serious)" label="collision" rows={[
                   { name: `Shield on (n=${r.by_shield.shield_on.episodes})`, ci: r.by_shield.shield_on.collision },
                   { name: `Shield off (n=${r.by_shield.shield_off.episodes})`, ci: r.by_shield.shield_off.collision }]} />
               </div>
@@ -84,7 +84,7 @@ export function Reliability() {
                     {r.collision_causes.map(([c, n]) => (
                       <div key={c} className="flex items-center gap-2 text-[12px]">
                         <span className="min-w-0 flex-1 truncate text-ink-2">{c}</span>
-                        <div className="h-1.5 w-28 rounded-full bg-surface-3"><div className="h-full rounded-full bg-[#d95926]" style={{ width: `${(n / r.collision_causes[0][1]) * 100}%` }} /></div>
+                        <div className="h-1.5 w-28 rounded-full bg-surface-3"><div className="h-full rounded-full bg-serious" style={{ width: `${(n / r.collision_causes[0][1]) * 100}%` }} /></div>
                         <span className="mono w-8 text-right text-ink">{n}</span>
                       </div>
                     ))}

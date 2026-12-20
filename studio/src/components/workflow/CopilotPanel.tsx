@@ -59,10 +59,10 @@ export function CopilotPanel() {
     <AnimatePresence>
       {open && (
         <motion.aside initial={{ x: 440 }} animate={{ x: 0 }} exit={{ x: 440 }} transition={{ duration: 0.18, ease: "easeOut" }}
-          className="fixed bottom-0 right-0 top-0 z-[110] flex w-[440px] max-w-[100vw] flex-col border-l border-line bg-[#0d0e12] shadow-2xl" aria-label="Research Copilot">
+          className="fixed bottom-0 right-0 top-0 z-[110] flex w-[440px] max-w-[100vw] flex-col border-l border-line bg-bg shadow-2xl" aria-label="Research Copilot">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#8b7cf650] bg-[#151225]"><Bot className="h-4 w-4 text-violet" /></div>
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-violet/31 bg-violet/10"><Bot className="h-4 w-4 text-violet" /></div>
               <div>
                 <div className="text-[13.5px] font-semibold">Research Copilot</div>
                 <div className="text-[10.5px] text-ink-3">Grounded in recorded data · {status?.enabled ? `AI narrative: ${status.model}` : "AI narrative off"}</div>
@@ -134,7 +134,7 @@ export function CopilotPanel() {
                       {answer.recommendations.map((r, i) => (
                         <li key={i} className="rounded-lg border border-line bg-surface-2 p-2.5 text-[12.5px] text-ink-2">
                           {r.text}
-                          {r.action && <button onClick={() => doAction(r.action)} className="mt-1.5 flex items-center gap-1 text-[11.5px] text-[#b3a9ff] hover:text-[#cfc8ff]">Open <ArrowRight className="h-3 w-3" /></button>}
+                          {r.action && <button onClick={() => doAction(r.action)} className="mt-1.5 flex items-center gap-1 text-[11.5px] text-violet hover:text-violet">Open <ArrowRight className="h-3 w-3" /></button>}
                         </li>
                       ))}
                     </ul>

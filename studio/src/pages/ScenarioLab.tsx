@@ -111,7 +111,7 @@ export function ScenarioLab() {
           <>
             <SimCanvas world={shownWorld} referencePath={analysis?.path ?? []} options={{ grid: true, reference: true }} showControls
               annotation={current ? `${current.type.toUpperCase()} · SEED ${current.seed} · ${current.split.toUpperCase()}` : "CURRENT SIMULATION MAP"} />
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-line bg-[#0b0c0f]/85 p-1.5 backdrop-blur">
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 flex-wrap items-center gap-2 rounded-lg border border-line bg-bg/85 p-1.5 backdrop-blur">
               {current && <>
                 <Button size="sm" variant="secondary" disabled={!!current.id} onClick={async () => { const r = await run(() => research.scenarios.generate(current.type, current.seed, current.size, true), "Scenario saved"); if (r) { setCurrent(r); reload(); } }}
                   icon={<Save className="h-3.5 w-3.5" />}>{current.id ? "Saved" : "Save"}</Button>
@@ -205,7 +205,7 @@ function SetBuilder({ types, sets, onChanged }: { types: string[]; sets: Scenari
             <div className="flex flex-wrap gap-1.5">
               {types.map((t) => (
                 <button key={t} onClick={() => setChosen((c) => (c.includes(t) ? c.filter((x) => x !== t) : [...c, t]))}
-                  className={`rounded-md border px-2 py-1 text-[11px] ${chosen.includes(t) ? "border-[#8b7cf655] bg-violet-soft text-[#c4bcff]" : "border-line text-ink-3"}`}>{t.replace(/_/g, " ")}</button>
+                  className={`rounded-md border px-2 py-1 text-[11px] ${chosen.includes(t) ? "border-violet/33 bg-violet-soft text-violet" : "border-line text-ink-3"}`}>{t.replace(/_/g, " ")}</button>
               ))}
             </div>
           </div>

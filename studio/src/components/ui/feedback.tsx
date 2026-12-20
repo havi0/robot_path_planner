@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export type Tone = "good" | "warn" | "bad" | "info" | "violet" | "muted";
 
 const toneText: Record<Tone, string> = {
-  good: "text-good", warn: "text-warn", bad: "text-bad", info: "text-cyan", violet: "text-[#b3a9ff]", muted: "text-ink-3",
+  good: "text-good", warn: "text-warn", bad: "text-bad", info: "text-cyan", violet: "text-violet", muted: "text-ink-3",
 };
 const toneDot: Record<Tone, string> = {
   good: "bg-good", warn: "bg-warn", bad: "bg-bad", info: "bg-cyan", violet: "bg-violet", muted: "bg-ink-3",
@@ -59,7 +59,7 @@ export function Tooltip({ content, children, side = "top" }: { content: ReactNod
       <span
         role="tooltip"
         className={clsx(
-          "pointer-events-none absolute z-50 w-max max-w-[260px] rounded-md border border-line-strong bg-[#1a1d24] px-2.5 py-1.5 text-[11.5px] leading-snug text-ink-2 opacity-0 shadow-xl transition-opacity duration-150 delay-200 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100",
+          "pointer-events-none absolute z-50 w-max max-w-[260px] rounded-md border border-line-strong bg-surface-2 px-2.5 py-1.5 text-[11.5px] leading-snug text-ink-2 opacity-0 shadow-xl transition-opacity duration-150 delay-200 group-hover/tt:opacity-100 group-focus-within/tt:opacity-100",
           side === "top" && "bottom-full left-1/2 mb-2 -translate-x-1/2",
           side === "bottom" && "top-full left-1/2 mt-2 -translate-x-1/2",
           side === "right" && "left-full top-1/2 ml-2 -translate-y-1/2",

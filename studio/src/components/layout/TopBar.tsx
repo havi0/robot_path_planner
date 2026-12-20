@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import { Bot, ChevronRight, Command, Cpu, FlaskConical, Monitor, Settings } from "lucide-react";
+import { Bot, ChevronRight, Command, Cpu, FlaskConical, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { updatePrefs, usePrefs } from "../../lib/prefs";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api";
@@ -23,19 +24,21 @@ export function TopBar() {
   const training = useLive((s) => s.training);
   const hw = useLive((s) => s.hardware);
   const [confirmHw, setConfirmHw] = useState(false);
+  const { theme } = usePrefs();
+  const isLight = theme === "light";
 
   const tStatus = training?.status ?? "idle";
   const tTone = tStatus === "running" ? "violet" : tStatus === "paused" ? "warn" : tStatus === "failed" ? "bad" : tStatus === "completed" ? "good" : "muted";
   const hwConnected = hw?.status === "connected" && hw.kind === "ros2";
 
   return (
-    <header className="relative z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-white/[0.06] bg-[#0b0c10]/70 px-5 shadow-[0_10px_30px_-24px_#000] backdrop-blur-xl">
+    <header className="relative z-10 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-line bg-bg/80 px-5 backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-2 text-[13px]">
         <span className="text-ink-3">NEXUS</span>
         <ChevronRight className="h-3.5 w-3.5 text-ink-3" />
         <span className="truncate font-medium text-ink">{page?.label ?? "Studio"}</span>
-        <button onClick={() => setUi({ paletteOpen: true })} className="ml-3 hidden items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-3 hover:text-ink-2 md:inline-flex" aria-label="Open command palette">
-          <Command className="h-3.5 w-3.5" /> <span className="hidden min-[1760px]:inline">Search & commands</span> <span className="mono rounded border border-line-strong px-1 text-[10px]">Ctrl K</span>
+        <button onClick={() => setUi({ paletteOpen: true })} className="ml-3 hidden items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-3 hover:text-ink-2 md:inline-flex shrink-0" aria-label="Open command palette">
+          <Command className="h-3.5 w-3.5" /> <span className="hidden min-[1760px]:inline">Search & commands</span> <span className="mono whitespace-nowrap rounded border border-line-strong px-1 text-[10px]">Ctrl K</span>
         </button>
       </div>
 
@@ -48,7 +51,7 @@ export function TopBar() {
         )}
         <RobotChip />
         <JobsTray />
-        <button onClick={() => setUi({ copilotOpen: true })} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#8b7cf640] bg-violet-soft px-2.5 text-[12px] text-[#c4bcff] hover:border-[#8b7cf680]" aria-label="Open research copilot" title="Research Copilot (Ctrl J)">
+        <button onClick={() => setUi({ copilotOpen: true })} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-violet/25 bg-violet-soft px-2.5 text-[12px] text-violet hover:border-violet/50" aria-label="Open research copilot" title="Research Copilot (Ctrl J)">
           <Bot className="h-3.5 w-3.5" /> Copilot
         </button>
         <Badge tone={tTone} pulse={tStatus === "running"} className="hidden whitespace-nowrap min-[1760px]:inline-flex">Training · {tStatus}</Badge>
@@ -67,7 +70,7 @@ export function TopBar() {
               onClick={() => (m === "hardware" && mode !== "hardware" ? setConfirmHw(true) : m !== mode && run(() => api.setMode(m)))}
               className={clsx(
                 "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors disabled:opacity-40",
-                mode === m ? (m === "hardware" ? "bg-[#2a1d12] text-warn shadow-[0_0_0_1px_#e3b34140]" : "bg-surface-3 text-ink shadow-[0_0_0_1px_#2f3440]") : "text-ink-3 hover:text-ink-2",
+                mode === m ? (m === "hardware" ? "bg-warn/12 text-warn ring-1 ring-warn/25" : "bg-surface text-ink shadow-sm ring-1 ring-line-strong") : "text-ink-3 hover:text-ink-2",
               )}
             >
               {m === "simulation" ? <Monitor className="h-3.5 w-3.5" /> : <Cpu className="h-3.5 w-3.5" />}
@@ -78,6 +81,9 @@ export function TopBar() {
         </div>
 
         <LearnButton />
+        <button onClick={() => updatePrefs((p) => ({ ...p, theme: isLight ? "dark" : "light" }))} className="rounded-lg p-2 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"} title={isLight ? "Dark theme" : "Light theme"}>
+          {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
         <button onClick={() => nav("/settings")} className="rounded-lg p-2 text-ink-3 hover:bg-surface-3 hover:text-ink" aria-label="Settings" title="Settings">
           <Settings className="h-4 w-4" />
         </button>

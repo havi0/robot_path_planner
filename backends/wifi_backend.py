@@ -23,6 +23,25 @@ from sensors.processing import resample_scan
 from sensors.types import Pose, SensorReading, beam_angles
 
 
+def reading_from_bins(ranges_mm, sens, target_angles, max_range, now):
+    """360 counter-clockwise range bins in mm (0 = no return), as the firmware sends them,
+    -> SensorReading in the training beam layout plus the dense scan for the safety layer."""
+    ranges_mm = np.asarray(ranges_mm)
+    n = len(ranges_mm)
+    ranges = ranges_mm / 1000.0
+    ranges[ranges_mm == 0] = np.inf                      # no return
+    ranges[(ranges > 0) & (ranges < sens.min_valid_range)] = np.nan
+    offset = math.radians(sens.scan_angle_offset_deg)
+    inc = 2 * math.pi / n
+    resampled = resample_scan(ranges, 0.0, inc, target_angles, max_range,
+                              min_valid_range=sens.min_valid_range, angle_offset=offset)
+    raw_ang = offset + inc * np.arange(n)
+    ok = np.isfinite(ranges) & (ranges > sens.min_valid_range)
+    return SensorReading(resampled, target_angles.copy(), max_range, now,
+                         safety_ranges=np.minimum(ranges[ok], max_range),
+                         safety_angles=(raw_ang[ok] + np.pi) % (2 * np.pi) - np.pi)
+
+
 class WifiBackend(RobotBackend):
     name = "wifi"
 
@@ -123,20 +142,7 @@ class WifiBackend(RobotBackend):
 
     def _on_telemetry(self, t):
         now = time.monotonic()
-        sens = self.profile.sensor
-        n = len(t.ranges_mm)
-        ranges = t.ranges_mm / 1000.0
-        ranges[t.ranges_mm == 0] = np.inf                      # no return
-        ranges[(ranges > 0) & (ranges < sens.min_valid_range)] = np.nan
-        offset = math.radians(sens.scan_angle_offset_deg)
-        inc = 2 * math.pi / n
-        resampled = resample_scan(ranges, 0.0, inc, self.target_angles, self.max_range,
-                                  min_valid_range=sens.min_valid_range, angle_offset=offset)
-        raw_ang = offset + inc * np.arange(n)
-        ok = np.isfinite(ranges) & (ranges > sens.min_valid_range)
-        reading = SensorReading(resampled, self.target_angles.copy(), self.max_range, now,
-                                safety_ranges=np.minimum(ranges[ok], self.max_range),
-                                safety_angles=(raw_ang[ok] + np.pi) % (2 * np.pi) - np.pi)
+        reading = reading_from_bins(t.ranges_mm, self.profile.sensor, self.target_angles, self.max_range, now)
         with self._lock:
             self._tel, self._tel_time = t, now
             self._scan = reading

@@ -15,11 +15,15 @@ export const BUILTIN_LAYOUTS: Record<string, WorkspaceLayout> = {
 /** Interface density only: hides nothing permanently, never touches training or simulation state. */
 export type UiMode = "beginner" | "advanced";
 
+/** Colour theme: the design-system light / dark themes, or the original NEXUS look. */
+export type ThemeName = "dark" | "light" | "classic";
+
 export interface Prefs {
   sim: { showGrid: boolean; showTrail: boolean; showSensors: boolean; showReference: boolean; speed: number; view: "3d" | "2d"; camera: "orbit" | "top" | "follow" };
   charts: { window: number; smoothing: number; showRaw: boolean };
   training: { episodes: number; lr: number; gamma: number; batch: number };
   reduceMotion: boolean;
+  theme: ThemeName;
   sidebarCollapsed: boolean;
   uiMode: UiMode;
   workspace: { active: string; layout: WorkspaceLayout; saved: Record<string, WorkspaceLayout> };
@@ -30,6 +34,7 @@ const DEFAULTS: Prefs = {
   charts: { window: 500, smoothing: 50, showRaw: true },
   training: { episodes: 1500, lr: 0.00025, gamma: 0.99, batch: 128 },
   reduceMotion: false,
+  theme: "dark",
   sidebarCollapsed: false,
   uiMode: "beginner",
   workspace: { active: "Default", layout: BUILTIN_LAYOUTS.Default, saved: {} },

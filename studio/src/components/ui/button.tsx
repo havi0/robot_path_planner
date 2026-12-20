@@ -7,11 +7,11 @@ type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[linear-gradient(180deg,#9b8eff,#7b6cf0)] text-white hover:brightness-110 active:brightness-95 shadow-[inset_0_1px_0_#ffffff40,0_0_0_1px_#8b7cf6,0_8px_22px_-8px_#8b7cf6b3]",
-  secondary: "bg-[linear-gradient(180deg,#22252f,#1a1d25)] text-ink border border-line-strong shadow-[inset_0_1px_0_#ffffff0d,0_4px_12px_-8px_#000] hover:border-[#424857] hover:brightness-110 active:brightness-95",
-  outline: "bg-transparent text-ink-2 border border-line-strong hover:text-ink hover:border-[#3d4350] hover:bg-surface-2",
+    "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:bg-primary/85",
+  secondary: "bg-secondary text-secondary-foreground border border-border shadow-sm hover:bg-accent hover:text-accent-foreground",
+  outline: "bg-transparent text-ink-2 border border-line-strong hover:text-ink hover:border-line-strong hover:bg-surface-2",
   ghost: "bg-transparent text-ink-2 hover:text-ink hover:bg-surface-3 active:bg-surface-2",
-  danger: "bg-bad/90 text-white hover:bg-bad active:bg-[#d23f3c] shadow-[0_6px_20px_-8px_#f0524faa]",
+  danger: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
 };
 
 const sizes: Record<Size, string> = {
@@ -38,7 +38,7 @@ export function Button({ variant = "secondary", size = "md", loading, icon, acti
         "inline-flex select-none items-center justify-center whitespace-nowrap font-medium transition-[background,color,border,transform,box-shadow] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-40",
         variants[variant],
         sizes[size],
-        active && "!bg-violet-soft !text-[#c4bcff] !border-[#8b7cf655]",
+        active && "!bg-violet-soft !text-violet !border-violet/33",
         className,
       )}
     >

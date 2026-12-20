@@ -19,7 +19,7 @@ export function Metric({ label, value, unit, sub, icon, loading, trend, accent, 
 }) {
   const trendGood = trend ? (trend.delta >= 0) === trend.goodWhenUp : false;
   return (
-    <div className={clsx("panel relative overflow-hidden px-4 py-3.5", accent && "border-[#8b7cf640]")}>
+    <div className={clsx("panel relative overflow-hidden px-4 py-3.5", accent && "border-violet/25")}>
       {accent && <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet/70 to-transparent" />}
       <div className="flex items-center justify-between">
         <span className="eyebrow">{label}</span>

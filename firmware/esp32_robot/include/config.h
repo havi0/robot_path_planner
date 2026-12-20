@@ -12,6 +12,7 @@
 #define LIDAR_BAUD 115200
 #define SCAN_BINS 360              // 1-degree bins sent to the laptop
 #define LIDAR_MAX_MM 8000
+#define LIDAR_MIN_MM 100   // X2 cannot measure closer; tiny values are noise
 
 // ---- Motor driver (TB6612FNG) ----
 #define LEFT_PWM 25

@@ -11,7 +11,7 @@ import { fmt, int, pct, smooth } from "../lib/format";
 import type { EpisodeMetric, Experiment } from "../lib/types";
 
 // Three validated colours (all-pairs safe on the dark surface) + dash patterns as second cue.
-const COLORS = ["#9085e9", "#d95926", "#199e70"];
+const COLORS = ["var(--color-violet)", "var(--color-serious)", "var(--color-good)"];
 const DASH = [undefined, "6 3", "2 3"];
 
 export function Analytics() {

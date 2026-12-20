@@ -14,7 +14,7 @@ export interface Series {
 
 type Row = Record<string, number | null>;
 
-const AXIS = { stroke: "#2c313b", tick: { fill: "#7f8694", fontSize: 10.5, fontFamily: "JetBrains Mono" } };
+const AXIS = { stroke: "var(--color-line)", tick: { fill: "var(--color-ink-3)", fontSize: 10.5, fontFamily: "JetBrains Mono" } };
 
 /** Evenly downsample long series for rendering (always keeps the last point). */
 export function downsample<T>(rows: T[], max = 1200): T[] {
@@ -79,7 +79,7 @@ export function LineChartCard({ title, data, series, xKey = "x", xLabel, yFormat
                   </linearGradient>
                 </defs>
               )}
-              <CartesianGrid stroke="#1b1f27" strokeDasharray="2 4" vertical={false} />
+              <CartesianGrid stroke="var(--color-line)" strokeDasharray="2 4" vertical={false} />
               <XAxis
                 dataKey={xKey}
                 {...AXIS}
@@ -87,15 +87,15 @@ export function LineChartCard({ title, data, series, xKey = "x", xLabel, yFormat
                 type="number"
                 domain={["dataMin", "dataMax"]}
                 tickFormatter={(v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : String(Math.round(v)))}
-                label={xLabel ? { value: xLabel, position: "insideBottom", offset: -8, fill: "#6c7380", fontSize: 10.5 } : undefined}
+                label={xLabel ? { value: xLabel, position: "insideBottom", offset: -8, fill: "var(--color-ink-3)", fontSize: 10.5 } : undefined}
               />
               <YAxis {...AXIS} tickLine={false} axisLine={false} width={48} tickFormatter={yFormat} domain={yDomain ?? ["auto", "auto"]} />
               <Tooltip
-                cursor={{ stroke: "#3a404c", strokeWidth: 1 }}
+                cursor={{ stroke: "var(--color-line-strong)", strokeWidth: 1 }}
                 isAnimationActive={false}
                 content={({ active, payload, label }) =>
                   active && payload?.length ? (
-                    <div className="rounded-lg border border-white/[0.08] bg-[#14161d]/90 px-3 py-2 shadow-[0_12px_30px_-12px_#000] backdrop-blur-md">
+                    <div className="rounded-lg border border-line bg-popover px-3 py-2 text-popover-foreground shadow-md">
                       <div className="mono mb-1 text-[10.5px] text-ink-3">
                         {xLabel ?? xKey} {typeof label === "number" ? Math.round(label).toLocaleString() : label}
                       </div>
@@ -116,7 +116,7 @@ export function LineChartCard({ title, data, series, xKey = "x", xLabel, yFormat
                 }
               />
               {fill && <Area dataKey={fill.key} stroke="none" fill={`url(#${gid})`} baseValue="dataMin" isAnimationActive={false} activeDot={false} tooltipType="none" connectNulls />}
-              {cursor !== undefined && cursor !== null && <ReferenceLine x={cursor} stroke="#5ec8d8" strokeDasharray="3 3" />}
+              {cursor !== undefined && cursor !== null && <ReferenceLine x={cursor} stroke="var(--color-cyan)" strokeDasharray="3 3" />}
               {series.map((s) => (
                 <Line
                   key={s.key}
@@ -127,7 +127,7 @@ export function LineChartCard({ title, data, series, xKey = "x", xLabel, yFormat
                   strokeWidth={s.width ?? 2}
                   strokeDasharray={s.dash}
                   dot={false}
-                  activeDot={s.opacity && s.opacity < 1 ? false : { r: 4, stroke: "#111317", strokeWidth: 2 }}
+                  activeDot={s.opacity && s.opacity < 1 ? false : { r: 4, stroke: "var(--color-surface)", strokeWidth: 2 }}
                   isAnimationActive={false}
                   connectNulls
                 />

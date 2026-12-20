@@ -13,7 +13,7 @@ export function toWorldState(w: WorldDict, goalRadius = 0.3, robotRadius = 0.15)
 }
 
 export const outcomeTone = (o: string | null | undefined): Tone => (o === "success" ? "good" : o === "collision" ? "bad" : o === "timeout" ? "warn" : "muted");
-export const OUTCOME_COLOR: Record<string, string> = { success: "#3fb950", collision: "#f0524f", timeout: "#e3b341" };
+export const OUTCOME_COLOR: Record<string, string> = { success: "var(--color-good)", collision: "var(--color-bad)", timeout: "var(--color-warn)" };
 
 export function OutcomeBadge({ outcome }: { outcome: string }) {
   return <Badge tone={outcomeTone(outcome)}>{outcome}</Badge>;
@@ -25,7 +25,7 @@ export function DifficultyBadge({ d }: { d: Difficulty }) {
 }
 
 /** Dot + 95% whisker per row on a 0-1 scale. Numbers are always printed (identity never by colour alone). */
-export function CiRows({ rows, color = "#9085e9", label = "rate" }: { rows: { name: ReactNode; ci: Ci; sub?: ReactNode }[]; color?: string; label?: string }) {
+export function CiRows({ rows, color = "var(--color-violet)", label = "rate" }: { rows: { name: ReactNode; ci: Ci; sub?: ReactNode }[]; color?: string; label?: string }) {
   return (
     <div className="space-y-2">
       <div className="flex text-[10px] text-ink-3"><span className="w-36 shrink-0" /><div className="mono flex flex-1 justify-between"><span>0%</span><span>50%</span><span>100%</span></div><span className="w-36 shrink-0" /></div>
@@ -38,7 +38,7 @@ export function CiRows({ rows, color = "#9085e9", label = "rate" }: { rows: { na
             {r.ci.n > 0 && (
               <>
                 <div className="absolute top-[9px] h-[2px] rounded" style={{ left: `${r.ci.ci_low * 100}%`, width: `${Math.max(0.5, (r.ci.ci_high - r.ci.ci_low) * 100)}%`, background: color, opacity: 0.55 }} />
-                <div className="absolute top-[5px] h-[10px] w-[10px] -translate-x-1/2 rounded-full border-2 border-[#111317]" style={{ left: `${(r.ci.rate ?? 0) * 100}%`, background: color }} />
+                <div className="absolute top-[5px] h-[10px] w-[10px] -translate-x-1/2 rounded-full border-2 border-surface" style={{ left: `${(r.ci.rate ?? 0) * 100}%`, background: color }} />
               </>
             )}
           </div>

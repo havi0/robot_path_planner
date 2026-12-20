@@ -35,7 +35,7 @@ export function JobsTray() {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setUi({ jobsOpen: !open })} aria-label="Background jobs" title="Background jobs"
-        className={clsx("relative inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px]", count ? "border-[#8b7cf655] text-[#c4bcff]" : "border-line-strong text-ink-3 hover:text-ink-2")}>
+        className={clsx("relative inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px]", count ? "border-violet/33 text-violet" : "border-line-strong text-ink-3 hover:text-ink-2")}>
         {count ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Layers className="h-3.5 w-3.5" />}
         Jobs{count ? ` · ${count}` : ""}
       </button>

@@ -14,11 +14,11 @@ import type { CompareResponse } from "../lib/types";
 
 // Learned = violet / orange family; classical planners = aqua. Dash pattern is the second cue.
 const STYLE: Record<string, { color: string; dash?: number[]; css?: string; label: string; learned: boolean }> = {
-  dqn_recovery: { color: "#9085e9", label: "DQN + recovery", learned: true },
-  dqn: { color: "#9085e9", dash: [7, 5], css: "6 4", label: "DQN", learned: true },
-  qlearning: { color: "#d95926", label: "Q-learning", learned: true },
-  astar: { color: "#199e70", label: "A*", learned: false },
-  dijkstra: { color: "#199e70", dash: [2, 5], css: "2 4", label: "Dijkstra", learned: false },
+  dqn_recovery: { color: "var(--color-violet)", label: "DQN + recovery", learned: true },
+  dqn: { color: "var(--color-violet)", dash: [7, 5], css: "6 4", label: "DQN", learned: true },
+  qlearning: { color: "var(--color-serious)", label: "Q-learning", learned: true },
+  astar: { color: "var(--color-good)", label: "A*", learned: false },
+  dijkstra: { color: "var(--color-good)", dash: [2, 5], css: "2 4", label: "Dijkstra", learned: false },
 };
 
 export function PathPlanner() {
@@ -94,8 +94,8 @@ export function PathPlanner() {
         </Panel>
         <Panel title="Reading the results" dense>
           <div className="space-y-2.5 text-[12px] leading-relaxed text-ink-3">
-            <p><Brain className="mr-1 inline h-3.5 w-3.5 text-[#9085e9]" /><b className="text-ink-2">Learned policies</b> only see 24 range readings and the goal direction. They have never seen this map.</p>
-            <p><MapIcon className="mr-1 inline h-3.5 w-3.5 text-[#199e70]" /><b className="text-ink-2">A* and Dijkstra</b> are given the complete obstacle map and the true pose before moving. They are an upper reference, not a like-for-like competitor.</p>
+            <p><Brain className="mr-1 inline h-3.5 w-3.5 text-violet" /><b className="text-ink-2">Learned policies</b> only see 24 range readings and the goal direction. They have never seen this map.</p>
+            <p><MapIcon className="mr-1 inline h-3.5 w-3.5 text-good" /><b className="text-ink-2">A* and Dijkstra</b> are given the complete obstacle map and the true pose before moving. They are an upper reference, not a like-for-like competitor.</p>
             <p>All paths are executed by the same simulated robot with the same four actions.</p>
           </div>
         </Panel>
@@ -107,7 +107,7 @@ export function PathPlanner() {
             <>
               <SimCanvas world={result.map} overlays={overlays} options={{ grid: true }} showControls
                 annotation={`${result.source === "current" ? "CURRENT MAP" : "UNSEEN MAP"} · SEED ${result.map_seed}`} />
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-[#0b0c0f]/85 p-1.5 backdrop-blur">
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 flex-wrap items-center gap-1.5 rounded-lg border border-line bg-bg/85 p-1.5 backdrop-blur">
                 {result.results.map((r) => (
                   <button key={r.key} onClick={() => setHidden((h) => (h.includes(r.key) ? h.filter((x) => x !== r.key) : [...h, r.key]))}
                     className={clsx("inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px]", hidden.includes(r.key) ? "text-ink-3 line-through opacity-50" : "text-ink-2 hover:bg-surface-3")}>

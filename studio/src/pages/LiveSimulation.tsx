@@ -42,7 +42,7 @@ function ToolBtn({ active, onClick, icon, label, kbd, disabled }: { active?: boo
         aria-pressed={active}
         className={clsx(
           "flex h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:opacity-35",
-          active ? "border-[#8b7cf655] bg-violet-soft text-[#c4bcff]" : "border-transparent text-ink-3 hover:bg-surface-3 hover:text-ink",
+          active ? "border-violet/33 bg-violet-soft text-violet" : "border-transparent text-ink-3 hover:bg-surface-3 hover:text-ink",
         )}
       >
         {icon}
@@ -122,7 +122,7 @@ export function LiveSimulation() {
             {SPEEDS.map((s) => (
               <button key={s.sps} role="radio" aria-checked={sim?.speed === s.sps} disabled={!online}
                 onClick={() => { updatePrefs((p) => ({ ...p, sim: { ...p.sim, speed: s.sps } })); run(() => api.sim.speed(s.sps)); }}
-                className={clsx("mono h-7 rounded-md px-2 text-[11px]", sim?.speed === s.sps ? "bg-surface-3 text-ink shadow-[0_0_0_1px_#2f3440]" : "text-ink-3 hover:text-ink-2")}>
+                className={clsx("mono h-7 rounded-md px-2 text-[11px]", sim?.speed === s.sps ? "bg-surface text-ink shadow-sm ring-1 ring-line-strong" : "text-ink-3 hover:text-ink-2")}>
                 {s.label}
               </button>
             ))}
@@ -131,7 +131,7 @@ export function LiveSimulation() {
           <div className="inline-flex rounded-lg border border-line-strong bg-surface-2 p-0.5" role="radiogroup" aria-label="Viewport">
             {(["3d", "2d"] as const).map((v) => (
               <button key={v} role="radio" aria-checked={view === v} onClick={() => setView(v)} title={v === "3d" ? "3D view (orbit with mouse)" : "2D editor (map editing tools)"}
-                className={clsx("inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11.5px] font-medium", view === v ? "bg-surface-3 text-ink shadow-[0_0_0_1px_#2f3440]" : "text-ink-3 hover:text-ink-2")}>
+                className={clsx("inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11.5px] font-medium", view === v ? "bg-surface text-ink shadow-sm ring-1 ring-line-strong" : "text-ink-3 hover:text-ink-2")}>
                 {v === "3d" ? <Box className="h-3.5 w-3.5" /> : <Grid3x3 className="h-3.5 w-3.5" />}{v.toUpperCase()}
               </button>
             ))}
@@ -171,7 +171,7 @@ export function LiveSimulation() {
           {sim?.policy_compat?.[sim.policy] && sim.policy_compat[sim.policy].status !== "planner" && (
             <Tooltip content={sim.policy_compat[sim.policy].detail} side="bottom">
               <span className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px]",
-                sim.policy_compat[sim.policy].status === "trained" ? "border-[#3fb95055] text-good" : "border-[#e3b34155] text-warn")} data-learn="policy-compat">
+                sim.policy_compat[sim.policy].status === "trained" ? "border-good/33 text-good" : "border-warn/33 text-warn")} data-learn="policy-compat">
                 {COMPAT_LABEL[sim.policy_compat[sim.policy].status].text}
               </span>
             </Tooltip>
@@ -180,7 +180,7 @@ export function LiveSimulation() {
             <button
               onClick={() => sim && run(() => api.sim.shield(!sim.shield))}
               disabled={!sim || !online}
-              className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px]", sim?.shield ? "border-[#3fb95055] bg-[#3fb95014] text-good" : "border-line-strong text-ink-3 hover:text-ink-2")}
+              className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px]", sim?.shield ? "border-good/33 bg-good/8 text-good" : "border-line-strong text-ink-3 hover:text-ink-2")}
             >
               <Shield className="h-3.5 w-3.5" /> Safety shield {sim?.shield ? "on" : "off"}
             </button>
@@ -203,7 +203,7 @@ export function LiveSimulation() {
                 onClick={() => run(() => api.sim.routeGuide(!sim.route_guide!.enabled), `Route planning ${sim.route_guide!.enabled ? "off" : "on"}`)}
                 disabled={running || !online}
                 data-learn="route-guide"
-                className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px] disabled:opacity-60", sim.route_guide.enabled ? "border-[#8b7cf655] bg-[#8b7cf614] text-[#b3a8ff]" : "border-line-strong text-ink-3 hover:text-ink-2")}
+                className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px] disabled:opacity-60", sim.route_guide.enabled ? "border-violet/33 bg-violet/8 text-violet" : "border-line-strong text-ink-3 hover:text-ink-2")}
               >
                 <Route className="h-3.5 w-3.5" /> Route planning {sim.route_guide.enabled ? "on" : "off"}
               </button>
@@ -294,15 +294,15 @@ function CameraBar() {
   ];
   return (
     <div className="absolute right-3 top-3 flex flex-col items-end gap-1.5">
-      <div className="flex gap-0.5 rounded-xl border border-white/[0.07] bg-[#0d0e13]/75 p-1 backdrop-blur-md" role="radiogroup" aria-label="Camera">
+      <div className="flex gap-0.5 rounded-xl border border-ink/7 bg-bg/75 p-1 backdrop-blur-md" role="radiogroup" aria-label="Camera">
         {items.map((i) => (
           <button key={i.v} role="radio" aria-checked={cam === i.v} onClick={() => set(i.v)} title={i.label}
-            className={clsx("inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px]", cam === i.v ? "bg-white/[0.08] text-ink" : "text-ink-3 hover:text-ink-2")}>
+            className={clsx("inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11.5px]", cam === i.v ? "bg-ink/8 text-ink" : "text-ink-3 hover:text-ink-2")}>
             {i.icon}<span className="hidden xl:inline">{i.label}</span>
           </button>
         ))}
       </div>
-      <span className="pointer-events-none rounded-md bg-[#0d0e13]/60 px-2 py-0.5 text-[10.5px] text-ink-3">Drag to orbit · scroll to zoom · right-drag to pan</span>
+      <span className="pointer-events-none rounded-md bg-bg/60 px-2 py-0.5 text-[10.5px] text-ink-3">Drag to orbit · scroll to zoom · right-drag to pan</span>
     </div>
   );
 }
@@ -310,10 +310,10 @@ function CameraBar() {
 function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean }) {
   const tone = sim.status === "running" ? "violet" : sim.status === "paused" ? "warn" : sim.status === "finished" ? "muted" : "muted";
   const banner = sim.outcome && {
-    success: { text: "Goal reached", cls: "border-[#3fb95066] text-good", sub: `${sim.telemetry.steps} actions · ${fmt(sim.analysis.traveled)} m` },
-    collision: { text: "Collision detected by the simulator", cls: "border-[#f0524f66] text-bad",
+    success: { text: "Goal reached", cls: "border-good/40 text-good", sub: `${sim.telemetry.steps} actions · ${fmt(sim.analysis.traveled)} m` },
+    collision: { text: "Collision detected by the simulator", cls: "border-bad/40 text-bad",
       sub: `${sim.collision_cause?.cause ?? "contact"} · after ${sim.telemetry.steps} actions${sim.shield ? "" : " · safety shield was OFF"}` },
-    timeout: { text: "Episode timed out", cls: "border-[#e3b34166] text-warn", sub: `${sim.telemetry.max_steps} action limit` },
+    timeout: { text: "Episode timed out", cls: "border-warn/40 text-warn", sub: `${sim.telemetry.max_steps} action limit` },
   }[sim.outcome];
   return (
     <>
@@ -329,7 +329,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
           : sim.telemetry.safety.length > 0 && <Badge tone="warn">{humanize(sim.telemetry.safety[0])}</Badge>}
       </div>
       {beginner && !sim.outcome && (sim.status === "idle" || sim.status === "paused") && (
-        <div className="pointer-events-none absolute bottom-12 left-1/2 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-[#111317]/90 px-3 py-1.5 text-center text-[12px] text-ink-2 backdrop-blur">
+        <div className="pointer-events-none absolute bottom-12 left-1/2 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-lg bg-surface/90 px-3 py-1.5 text-center text-[12px] text-ink-2 backdrop-blur">
           {sim.status === "idle"
             ? "Press Start (Space) to let the policy drive to the green goal · use the toolbar to move the goal or add obstacles"
             : "Paused · press Resume to continue, or Step to advance one action at a time"}
@@ -343,7 +343,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className={clsx("pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-xl border bg-[#111317]/95 px-5 py-2.5 text-center shadow-2xl backdrop-blur", banner.cls)}
+            className={clsx("pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-xl border bg-surface/95 px-5 py-2.5 text-center shadow-2xl backdrop-blur", banner.cls)}
           >
             <div className="text-[14px] font-semibold">{banner.text}</div>
             <div className="mono text-[11px] text-ink-3">{banner.sub}</div>
@@ -359,15 +359,15 @@ function Legend({ sim, showRef }: { sim: SimSnapshot; showRef: boolean }) {
     <span className="inline-flex items-center gap-1.5">{el}{label}</span>
   );
   return (
-    <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex max-w-[calc(100%-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg border border-line bg-[#0b0c0f]/85 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur">
-      {item(<span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-violet bg-[#17142b]" />, "Robot")}
+    <div className="pointer-events-none absolute bottom-2.5 left-1/2 flex max-w-[calc(100%-24px)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-lg border border-line bg-bg/85 px-3 py-1.5 text-[11px] text-ink-2 backdrop-blur">
+      {item(<span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-violet bg-violet/12" />, "Robot")}
       {item(<span className="h-[2px] w-4 bg-violet/60" />, "Trajectory")}
       {sim.planned_path.length > 0 && item(<span className="h-0 w-4 border-t-2 border-dashed border-cyan" />, "Planned path")}
       {showRef && item(<span className="h-0 w-4 border-t border-dotted border-cyan" />, "A* reference")}
-      {item(<span className="h-2 w-2 rotate-45 border-[1.5px] border-[#8a909c]" />, "Start")}
+      {item(<span className="h-2 w-2 rotate-45 border-[1.5px] border-ink-3" />, "Start")}
       {item(<span className="h-2.5 w-2.5 rounded-full border border-dashed border-good" />, "Goal")}
-      {item(<span className="h-2.5 w-2.5 rounded-sm border border-[#383f4b] bg-[#1d2129]" />, "Obstacle")}
-      {sim.world.movers.length > 0 && item(<span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-serious bg-[#262a33]" />, "Moving obstacle")}
+      {item(<span className="h-2.5 w-2.5 rounded-sm border border-line-strong bg-surface-2" />, "Obstacle")}
+      {sim.world.movers.length > 0 && item(<span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-serious bg-surface-3" />, "Moving obstacle")}
       {(sim.world.timed?.length ?? 0) > 0 && item(<span className="h-2.5 w-2.5 rounded-sm border border-dashed border-warn" />, "Temporary blockage")}
       {sim.collisions.length > 0 && item(<span className="text-[11px] font-bold leading-none text-bad">×</span>, "Collision")}
     </div>
@@ -420,7 +420,7 @@ function LayoutBar() {
         <div className="grid grid-cols-2 gap-2">
           {TELEMETRY_FIELDS.map((f) => (
             <label key={f} className="flex items-center gap-2 text-[12.5px] text-ink-2">
-              <input type="checkbox" className="accent-[#8b7cf6]" checked={draft.telemetry.includes(f)}
+              <input type="checkbox" className="accent-violet" checked={draft.telemetry.includes(f)}
                 onChange={(e) => setDraft({ ...draft, telemetry: e.target.checked ? [...draft.telemetry, f] : draft.telemetry.filter((x) => x !== f) })} />
               {FIELD_NAMES[f]}
             </label>

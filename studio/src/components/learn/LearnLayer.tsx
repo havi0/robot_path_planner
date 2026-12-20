@@ -119,7 +119,7 @@ function Tip({ match, onTouch }: { match: Match; onTouch?: boolean }) {
       ref={ref}
       id="nexus-learn-tip"
       role="tooltip"
-      className="pointer-events-none fixed z-[300] w-[320px] max-w-[calc(100vw-16px)] rounded-lg border border-line-strong bg-[#1a1d24] px-3.5 py-3 shadow-2xl transition-opacity duration-100"
+      className="pointer-events-none fixed z-[300] w-[320px] max-w-[calc(100vw-16px)] rounded-lg border border-line-strong bg-surface-2 px-3.5 py-3 shadow-2xl transition-opacity duration-100"
       style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, opacity: pos ? 1 : 0 }}
     >
       <div className="mb-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
@@ -262,7 +262,7 @@ export function LearnLayer() {
             <div
               key={i}
               className={clsx("absolute rounded-[5px] border border-dashed transition-colors",
-                marks[i]?.el === flash || marks[i]?.el === tip?.el ? "border-violet bg-violet-soft" : "border-[#8b7cf680]")}
+                marks[i]?.el === flash || marks[i]?.el === tip?.el ? "border-violet bg-violet-soft" : "border-violet/50")}
               style={{ left: r.left - clip.left - 3, top: r.top - clip.top - 2, width: r.width + 6, height: r.height + 4 }}
             />
           ))}
@@ -300,7 +300,7 @@ export function LearnLayer() {
                     onMouseLeave={() => show(null)}
                     onBlur={() => show(null)}
                     onClick={() => { m.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); setFlash(m.el); }}
-                    className="rounded-md border border-line-strong bg-surface-2 px-2 py-0.5 text-[11.5px] text-ink-2 hover:border-[#8b7cf680] hover:text-ink"
+                    className="rounded-md border border-line-strong bg-surface-2 px-2 py-0.5 text-[11.5px] text-ink-2 hover:border-violet/50 hover:text-ink"
                   >
                     {m.entry.title}
                   </button>
@@ -312,7 +312,7 @@ export function LearnLayer() {
             </p>
           </div>
           <label className="flex cursor-pointer items-center gap-2 border-t border-line px-3.5 py-2.5 text-[11.5px] text-ink-2">
-            <input type="checkbox" checked={hover} onChange={(e) => setLearn({ hover: e.target.checked })} className="accent-[#8b7cf6]" />
+            <input type="checkbox" checked={hover} onChange={(e) => setLearn({ hover: e.target.checked })} className="accent-violet" />
             Show explanations on hover when learn mode is off
           </label>
         </aside>,
@@ -334,7 +334,7 @@ export function LearnButton() {
       aria-label="Learn this dashboard"
       title="Learn this dashboard"
       data-learn-ignore
-      className={clsx("rounded-lg p-2 hover:bg-surface-3 hover:text-ink", mode ? "bg-violet-soft text-[#c4bcff]" : "text-ink-3")}
+      className={clsx("rounded-lg p-2 hover:bg-surface-3 hover:text-ink", mode ? "bg-violet-soft text-violet" : "text-ink-3")}
     >
       <GraduationCap className="h-4 w-4" />
     </button>

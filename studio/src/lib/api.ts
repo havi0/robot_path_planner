@@ -111,7 +111,7 @@ export const api = {
   hardware: {
     state: () => get<HardwareSnapshot>("/api/hardware/state"),
     profile: () => get<Record<string, unknown>>("/api/hardware/profile"),
-    connect: (backend: "ros2" | "loopback") => post<HardwareSnapshot>("/api/hardware/connect", { backend }),
+    connect: (backend: "ros2" | "loopback" | "usb_lidar") => post<HardwareSnapshot>("/api/hardware/connect", { backend }),
     disconnect: () => post<HardwareSnapshot>("/api/hardware/disconnect"),
     arm: (confirmation: string) => post<HardwareSnapshot>("/api/hardware/arm", { confirmation }),
     disarm: () => post<HardwareSnapshot>("/api/hardware/disarm"),

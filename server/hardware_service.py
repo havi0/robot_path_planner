@@ -5,6 +5,9 @@ Backends:
   loopback  - SimulationBackend behind the SAME bridge, for testing the bridge
               without hardware. Always labelled as simulated; never reported
               as a physical connection.
+  usb_lidar - a real YDLIDAR plugged into this laptop, no robot (sensor only). Nothing can move,
+              so "deploy" is a PREVIEW: the policy + safety layer run on the real scan and
+              the page shows what they would command. No arming needed; manual drive refused.
 
 Safety rules enforced here (server side, not just in the UI):
   * no motion unless the app is in HARDWARE mode, a backend is connected and
@@ -24,6 +27,7 @@ import numpy as np
 
 from backends.hardware_backend import HardwareBackend, ros2_available
 from backends.simulation_backend import SimulationBackend
+from backends.usb_lidar_backend import UsbLidarBackend
 from navigation.actions import STOP, DiscreteActionSpace, VelocityCommand
 from navigation.core import NavigationCore
 from navigation.policies import DQNPolicy, RecoveryWrapper
@@ -33,6 +37,7 @@ from sensors.observation import observation_builder_from_config
 from sensors.types import beam_angles
 
 ARM_PHRASE = "ARM"
+PREVIEW_GOAL = (2.0, 0.0)     # usb_lidar preview: a goal 2 m straight ahead of the sensor's front
 MANUAL_TIMEOUT = 0.5
 
 
@@ -99,10 +104,16 @@ class HardwareBridge:
         self._thread.join(timeout=2)
 
     # ------------------------------------------------------------ connection
-    def connect(self, kind):
+    def connect(self, kind, port=None):
         with self.lock:
             if self.status == "connected":
                 raise HardwareError("Already connected - disconnect first")
+            if self.backend is not None:            # left over from a lost link (e.g. LiDAR unplugged): release it
+                try:
+                    self.backend.disconnect()
+                except Exception:
+                    pass
+                self.backend, self.drive = None, None
             if kind == "ros2":
                 if not ros2_available():
                     self.status, self.last_error = "disconnected", "ROS 2 (rclpy) is not installed on this machine"
@@ -126,14 +137,23 @@ class HardwareBridge:
             elif kind == "loopback":
                 backend = SimulationBackend(self.cfg)
                 backend.new_episode(map_seed=self.cfg.evaluation.heldout_seed_offset + 4242)
+            elif kind == "usb_lidar":
+                backend = UsbLidarBackend(self.profile, self.cfg.sensor, port=port)
+                try:
+                    backend.connect()
+                except Exception as e:
+                    self.status, self.last_error = "error", str(e)
+                    self.events.emit("error", "hardware", f"USB LiDAR: {e}")
+                    raise HardwareError(str(e))
             else:
-                raise HardwareError("backend must be 'ros2' or 'loopback'")
+                raise HardwareError("backend must be 'ros2', 'loopback' or 'usb_lidar'")
             self.backend, self.kind, self.status, self.last_error = backend, kind, "connected", None
-            self.drive = _PacedOutside(backend, self.cfg.robot.control_dt) if kind == "ros2" else backend   # sim wait() integrates physics
+            self.drive = backend if kind == "loopback" else _PacedOutside(backend, self.cfg.robot.control_dt)   # sim wait() integrates physics
             self.armed, self.mode, self.trail = False, "idle", []
             self.safety = SafetyLayer(self.cfg.safety, self.cfg.robot.radius)
-        label = "ROS 2 robot" if kind == "ros2" else "simulation loopback (no hardware)"
-        self.events.emit("success" if kind == "ros2" else "info", "hardware", f"Connected: {label}")
+        label = {"ros2": "ROS 2 robot", "loopback": "simulation loopback (no hardware)",
+                 "usb_lidar": f"USB LiDAR on {getattr(backend, 'port', '?')} (sensor only, no motors)"}[kind]
+        self.events.emit("info" if kind == "loopback" else "success", "hardware", f"Connected: {label}")
 
     def disconnect(self):
         with self.lock:
@@ -156,6 +176,8 @@ class HardwareBridge:
 
     def arm(self, confirmation):
         with self.lock:
+            if self.kind == "usb_lidar":
+                raise HardwareError("USB LiDAR only - there are no motors to arm. Use Preview policy instead.")
             self._require_motion_allowed()
             if confirmation != ARM_PHRASE:
                 raise HardwareError(f"Type {ARM_PHRASE} to confirm that the area is clear and an operator "
@@ -185,6 +207,8 @@ class HardwareBridge:
 
     def manual(self, v, w):
         with self.lock:
+            if self.kind == "usb_lidar":
+                raise HardwareError("USB LiDAR only - there are no motors to drive")
             self._require_motion_allowed()
             if not self.armed:
                 raise HardwareError("Arm the robot first")
@@ -199,9 +223,14 @@ class HardwareBridge:
 
     def deploy(self, goal=None):
         with self.lock:
-            self._require_motion_allowed()
-            if not self.armed:
-                raise HardwareError("Arm the robot first")
+            if self.kind == "usb_lidar":            # preview: nothing can move, so no mode / arm gate
+                if self.status != "connected":
+                    raise HardwareError("USB LiDAR not connected")
+                goal = goal or PREVIEW_GOAL
+            else:
+                self._require_motion_allowed()
+                if not self.armed:
+                    raise HardwareError("Arm the robot first")
             entry = self.models.get("dqn")
             if not entry:
                 raise HardwareError("No DQN model loaded")
@@ -211,15 +240,22 @@ class HardwareBridge:
                     raise HardwareError("A goal (x, y) in the odometry frame is required")
                 goal = self.backend.world.goal
             acts = DiscreteActionSpace.from_config(train_cfg)
-            self.policy = RecoveryWrapper(DQNPolicy(agent), acts,
-                                          beam_angles(train_cfg.sensor.num_beams, train_cfg.sensor.fov_deg),
-                                          train_cfg.sensor.max_range, escape="open_space")
+            if self.kind == "usb_lidar":
+                # preview: the sensor never moves, so the stuck detector would always fire; show the policy's own choice
+                self.policy = DQNPolicy(agent)
+            else:
+                self.policy = RecoveryWrapper(DQNPolicy(agent), acts,
+                                              beam_angles(train_cfg.sensor.num_beams, train_cfg.sensor.fov_deg),
+                                              train_cfg.sensor.max_range, escape="open_space")
             self.policy.reset()
             self.core = NavigationCore(self.drive, observation_builder_from_config(train_cfg), acts,
                                        train_cfg.robot.control_dt, train_cfg.world.goal_radius, self.safety)
             self.core.begin(tuple(goal))
             self.goal, self.mode, self.deploy_outcome, self.trail = tuple(goal), "autonomous", None, []
-        self.events.emit("warning", "hardware", f"Autonomous navigation started to goal ({goal[0]:.2f}, {goal[1]:.2f})")
+        if self.kind == "usb_lidar":
+            self.events.emit("info", "hardware", f"Policy preview on the real scan, goal ({goal[0]:.2f}, {goal[1]:.2f}) - no motors")
+        else:
+            self.events.emit("warning", "hardware", f"Autonomous navigation started to goal ({goal[0]:.2f}, {goal[1]:.2f})")
 
     def set_shield_mode(self, mode):
         with self.lock:
@@ -268,10 +304,11 @@ class HardwareBridge:
         if not b.is_connected():
             if self.armed or self.mode != "idle":
                 self.events.emit("error", "hardware", "Communication lost - robot stopped and disarmed")
-            self.armed, self.mode, self.status, self.last_error = False, "idle", "error", "communication lost"
+            self.armed, self.mode, self.status = False, "idle", "error"
+            self.last_error = getattr(self.backend, "error", None) or "communication lost"
             self._safe_stop()
             return
-        if self.mode == "autonomous" and self.armed and self.core is not None:
+        if self.mode == "autonomous" and (self.armed or self.kind == "usb_lidar") and self.core is not None:   # usb_lidar: preview, no motors
             obs = self.core._observe(self.core.last_reading, self.core.last_pose)
             action = self.policy.act(obs, self.core.last_pose, self.goal) if obs is not None \
                 else self.core.actions.index_of("stop")
@@ -320,6 +357,9 @@ class HardwareBridge:
                     "executed": None if d is None else {"v": d.command.v, "w": d.command.w},
                     "safety": [] if d is None else d.reasons,
                 }
+                if self.kind == "usb_lidar":            # every raw point, for the LiDAR view: [deg CCW from front, mm]
+                    raw, scan_no = b.read_points()
+                    tel["points"] = [[round((180.0 - cw) % 360.0 - 180.0, 1), int(round(m * 1000))] for cw, m in raw]
                 if self.kind == "loopback":
                     w = b.world
                     world = {"width": w.width, "height": w.height, "rects": w.rects.round(3).tolist(),
@@ -328,6 +368,10 @@ class HardwareBridge:
                              "robot_radius": self.cfg.robot.radius}
             return {
                 "status": self.status, "kind": self.kind, "simulated": self.kind == "loopback",
+                "sensor_only": self.kind == "usb_lidar",
+                "lidar": {"port": b.port, "scans": scan_no, "points_per_scan": b.points_per_scan,
+                          "rate_hz": round(b.rate_hz, 1)}
+                if self.kind == "usb_lidar" and b is not None else None,
                 "ros2_available": ros2_available(), "last_error": self.last_error, "armed": self.armed,
                 "estop": self.safety.estop.engaged, "mode": self.mode, "goal": self.goal,
                 "deploy_outcome": self.deploy_outcome, "telemetry": tel, "world": world,

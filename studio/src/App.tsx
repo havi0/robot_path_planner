@@ -12,17 +12,21 @@ import { CopilotPanel } from "./components/workflow/CopilotPanel";
 import { isTypingTarget } from "./lib/format";
 import { useLive } from "./lib/live";
 import { isOnboarded } from "./lib/onboarding";
+import { applyTheme } from "./lib/theme";
 import { updatePrefs, usePrefs } from "./lib/prefs";
 import { setUi, useUi } from "./lib/ui-store";
 import { Analytics } from "./pages/Analytics";
+import { Demo } from "./pages/Demo";
 import { Designer } from "./pages/Designer";
 import { Episodes } from "./pages/Episodes";
 import { Experiments } from "./pages/Experiments";
 import { HardwareBridge } from "./pages/HardwareBridge";
+import { KeyResults } from "./pages/KeyResults";
 import { LiveSimulation } from "./pages/LiveSimulation";
 import { ModelRegistry } from "./pages/ModelRegistry";
 import { Overview } from "./pages/Overview";
 import { PathPlanner } from "./pages/PathPlanner";
+import { Prototype } from "./pages/Prototype";
 import { Reliability } from "./pages/Reliability";
 import { RiskExplorer } from "./pages/RiskExplorer";
 import { ScenarioLab } from "./pages/ScenarioLab";
@@ -105,7 +109,7 @@ function Shell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
         {connection === "offline" && (
-          <div className="border-b border-[#f0524f33] bg-[#f0524f10] px-5 py-1.5 text-[12px] text-[#ffb3b1]">
+          <div className="border-b border-bad/20 bg-bad/6 px-5 py-1.5 text-[12px] text-bad">
             Backend offline — reconnecting automatically. Start it with <span className="mono">python main.py studio</span>. Values shown are the last received state.
           </div>
         )}
@@ -126,10 +130,11 @@ function Shell() {
 }
 
 export function App() {
-  const { reduceMotion } = usePrefs();
+  const { reduceMotion, theme } = usePrefs();
   useEffect(() => {
     document.documentElement.classList.toggle("reduce-motion", reduceMotion);
   }, [reduceMotion]);
+  useEffect(() => { applyTheme(theme); }, [theme]);
   return (
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <ToastProvider>
@@ -149,8 +154,11 @@ export function App() {
               <Route path="risk" element={<RiskExplorer />} />
               <Route path="scenarios" element={<ScenarioLab />} />
               <Route path="planner" element={<PathPlanner />} />
+              <Route path="demo" element={<Demo />} />
+              <Route path="results" element={<KeyResults />} />
               <Route path="robots" element={<Suspense fallback={<div className="p-6 text-[13px] text-ink-3">Loading robots...</div>}><RobotsPage /></Suspense>} />
               <Route path="hardware" element={<HardwareBridge />} />
+              <Route path="prototype" element={<Prototype />} />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

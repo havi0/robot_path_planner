@@ -89,7 +89,7 @@ export function Overview() {
             <KeyValue label="Simulation engine" value={sim ? sim.status : "—"} tone={sim ? undefined : "muted"} />
             <KeyValue label="Navigation policy (DQN)" value={models?.dqn ? models.dqn.label : "not loaded"} tone={models?.dqn ? undefined : "warn"} />
             <KeyValue label="Training" value={training?.status ?? "—"} />
-            <KeyValue label="Hardware bridge" value={hardware ? (hardware.status === "connected" ? (hardware.simulated ? "loopback (simulated)" : "robot connected") : "disconnected") : "—"}
+            <KeyValue label="Hardware bridge" value={hardware ? (hardware.status === "connected" ? (hardware.simulated ? "loopback (simulated)" : hardware.sensor_only ? "USB LiDAR (sensor only)" : "robot connected") : "disconnected") : "—"}
               tone={hardware?.status === "connected" && !hardware.simulated ? "good" : "muted"} />
             <KeyValue label="ROS 2" value={hardware?.ros2_available ? "available" : "not installed"} tone={hardware?.ros2_available ? "good" : "muted"} />
             <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => nav("/hardware")} icon={<Cpu className="h-3.5 w-3.5" />}>Hardware Bridge</Button>
@@ -116,11 +116,11 @@ export function Overview() {
         onCtaClick={launch}
         secondaryActions={
           <>
-            <button onClick={() => nav("/robots")} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-6 py-[15px] text-[14px] text-gray-200 transition-colors hover:border-white/20 hover:bg-white/[0.06]">
+            <button onClick={() => nav("/robots")} className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-ink/3 px-6 py-[15px] text-[14px] text-ink-2 transition-colors hover:border-ink/20 hover:bg-ink/6">
               <Shapes className="h-4 w-4" /> Explore Robots
             </button>
-            <button onClick={() => nav("/training")} className="group inline-flex items-center gap-1.5 px-3 py-3 text-[14px] text-gray-400 hover:text-white">
-              Open Training Lab <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <button onClick={() => nav("/demo")} className="group inline-flex items-center gap-1.5 px-3 py-3 text-[14px] text-ink-3 hover:text-ink">
+              Side-by-side demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           </>
         }
@@ -129,13 +129,13 @@ export function Overview() {
             <span>DOUBLE DQN</span><span>Q-LEARNING</span><span>A* / DIJKSTRA</span><span>24-BEAM LIDAR</span><span>SAFETY SHIELD</span><span>ROS 2 BRIDGE</span>
           </div>
         }
-        gridOptions={{ angle: 65, opacity: 0.55, cellSize: 50, lineColor: "#3b3852" }}
+        gridOptions={{ angle: 65, opacity: 0.55, cellSize: 50, lineColor: "var(--border)" }}
         preview={
           <motion.div initial={{ opacity: 0, y: 40 }} animate={leaving ? { opacity: 1, y: 0, scale: 1.04 } : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: leaving ? 0.42 : 0.9, delay: leaving ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-            className="overflow-hidden rounded-xl border border-white/10 bg-[#0c0d11] shadow-[0_40px_120px_-40px_rgba(139,124,246,0.45)]">
-            <div className="flex items-center gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
-              <span className="flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /></span>
+            className="overflow-hidden rounded-xl border border-ink/10 bg-bg shadow-[0_40px_120px_-40px_rgba(139,124,246,0.45)]">
+            <div className="flex items-center gap-3 border-b border-ink/6 bg-ink/2 px-4 py-2.5">
+              <span className="flex gap-1.5" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-ink/15" /><span className="h-2.5 w-2.5 rounded-full bg-ink/15" /><span className="h-2.5 w-2.5 rounded-full bg-ink/15" /></span>
               <span className="text-[12px] text-ink-3">Live simulation</span>
               <span className="ml-auto inline-flex items-center gap-2 text-[11.5px]">
                 {navOnline ? <><StatusDot tone="good" pulse /><span className="text-good">Policy loaded</span></>
@@ -152,7 +152,7 @@ export function Overview() {
                 <div className="flex h-full items-center"><EmptyState icon={<Bot className="h-4 w-4" />} title="Simulation not connected">The live robot appears here once the backend is online.</EmptyState></div>
               )}
               {sim && (
-                <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-[#0d0e13]/75 px-3 py-2 backdrop-blur-md">
+                <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-ink/7 bg-bg/75 px-3 py-2 backdrop-blur-md">
                   <Badge tone={sim.status === "running" ? "violet" : "muted"} pulse={sim.status === "running"}>Live · {sim.status}</Badge>
                   <span className="text-[11.5px] text-ink-2">{sim.robot_profile ? <><span className="text-ink">{sim.robot_profile.name}</span> · </> : null}{sim.policies[sim.policy]} · episode <span className="mono">{sim.episode}</span></span>
                 </div>
@@ -197,10 +197,10 @@ export function Overview() {
               empty="Appears after training episodes finish" spark={<Sparkline values={sparks.reward} />} />
             <Metric label="Goal success" value={training?.success_rate != null ? <AnimatedNumber value={training.success_rate} format={pct} /> : null} trend={trend}
               sub={!trend && training?.window ? `last ${training.window} episodes` : !training?.window ? "train to populate" : undefined} icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-              empty="Share of episodes reaching the goal" spark={<Sparkline values={sparks.success} domain={[0, 1]} color="#3fb950" />} />
+              empty="Share of episodes reaching the goal" spark={<Sparkline values={sparks.success} domain={[0, 1]} color="var(--color-good)" />} />
             <Metric label="Collision rate" value={training?.collision_rate != null ? <AnimatedNumber value={training.collision_rate} format={pct} /> : null}
               sub={training?.window ? `last ${training.window} episodes` : "train to populate"} icon={<XCircle className="h-3.5 w-3.5" />}
-              empty="Share of episodes ending in a crash" spark={<Sparkline values={sparks.collision} domain={[0, 1]} color="#d95926" />} />
+              empty="Share of episodes ending in a crash" spark={<Sparkline values={sparks.collision} domain={[0, 1]} color="var(--color-serious)" />} />
             <Metric label="Avg path length" value={lastTest?.res.mean_path_length_success != null ? <AnimatedNumber value={lastTest.res.mean_path_length_success} format={(v) => fmt(v)} /> : null} unit="m"
               sub={lastTest ? `last evaluation · ${lastTest.exp.name}` : "evaluate a policy"} icon={<Route className="h-3.5 w-3.5" />}
               empty="Press Evaluate in the Training Lab" />
@@ -235,9 +235,9 @@ export function Overview() {
                 const L = levelIcon[e.level];
                 return (
                   <motion.li key={e.seq} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="flex items-start gap-3 px-4 py-2.5">
-                    <span className={clsx("mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/[0.04]", L.cls)}><L.icon className="h-3.5 w-3.5" /></span>
+                    <span className={clsx("mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-ink/4", L.cls)}><L.icon className="h-3.5 w-3.5" /></span>
                     <div className="min-w-0 flex-1 text-[12.5px] leading-5 text-ink-2">{e.message}</div>
-                    <span className="mono shrink-0 rounded-md bg-white/[0.04] px-1.5 py-px text-[10px] uppercase text-ink-3">{e.category}</span>
+                    <span className="mono shrink-0 rounded-md bg-ink/4 px-1.5 py-px text-[10px] uppercase text-ink-3">{e.category}</span>
                     <span className="mono w-16 shrink-0 text-right text-[10.5px] leading-5 text-ink-3">{clock(e.time)}</span>
                   </motion.li>
                 );
@@ -317,14 +317,14 @@ function LaunchTile({ label, desc, disabled, onClick }: { label: string; desc: s
   return (
     <button disabled={disabled} onClick={onClick} {...(disabled ? {} : tilt)}
       className="tile group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left disabled:opacity-40">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[linear-gradient(145deg,#8b7cf633,#5aa2ff1a)] text-[#c4bcff] shadow-[inset_0_1px_0_#ffffff14]">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet/12 text-violet ">
         <FlaskConical className="h-4 w-4" />
       </span>
       <div className="flex-1">
         <div className="text-[13px] font-medium text-ink">{label}</div>
         <div className="mono text-[10.5px] text-ink-3">{desc}</div>
       </div>
-      <ArrowRight className="h-4 w-4 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-[#c4bcff]" />
+      <ArrowRight className="h-4 w-4 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-violet" />
     </button>
   );
 }
@@ -334,7 +334,7 @@ function ToolTile({ to, title, text, icon: Icon }: { to: string; title: string; 
   return (
     <Link to={to} {...tilt} className="tile group flex flex-col rounded-2xl p-4">
       <div className="flex items-center justify-between">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[linear-gradient(145deg,#8b7cf633,#5aa2ff1a)] text-[#c4bcff] shadow-[inset_0_1px_0_#ffffff14]"><Icon className="h-4 w-4" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet/12 text-violet "><Icon className="h-4 w-4" /></span>
         <ArrowUpRight className="h-4 w-4 text-ink-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
       </div>
       <div className="mt-4 text-[14px] font-semibold text-ink">{title}</div>

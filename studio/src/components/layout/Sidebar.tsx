@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { Activity, BarChart3, Bot, Boxes, ChevronsLeft, ChevronsRight, Cpu, FlaskConical, Flame, LayoutDashboard, ListVideo, Map, Route, Settings, Shapes, ShieldCheck, TestTubes } from "lucide-react";
+import { Activity, Award, BarChart3, Bot, Boxes, ChevronsLeft, ChevronsRight, Cpu, FlaskConical, Flame, LayoutDashboard, ListVideo, Map, Route, Settings, Shapes, ShieldCheck, Sparkles, TestTubes, Wrench } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useLive } from "../../lib/live";
 import { updatePrefs, usePrefs } from "../../lib/prefs";
@@ -19,18 +19,21 @@ export const NAV = [
   { to: "/risk", label: "Risk Explorer", icon: Flame, group: "Analysis" },
   { to: "/scenarios", label: "Scenario Lab", icon: Map, group: "Analysis" },
   { to: "/planner", label: "Path Planner", icon: Route, group: "Analysis" },
+  { to: "/demo", label: "Side-by-side Demo", icon: Sparkles, group: "Present" },     // index >= 9: Alt+1-9 shortcuts unchanged
+  { to: "/results", label: "Key Results", icon: Award, group: "Present" },
   { to: "/robots", label: "Explore Robots", icon: Shapes, group: "System" },   // after index 8: Alt+1-9 shortcuts unchanged
   { to: "/hardware", label: "Hardware Bridge", icon: Cpu, group: "System" },
+  { to: "/prototype", label: "Robot Prototype", icon: Wrench, group: "System" },
   { to: "/settings", label: "Settings", icon: Settings, group: "System" },
 ];
 
 export function Logo({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#8b7cf660] bg-[linear-gradient(145deg,#211a3d,#121019)] shadow-[inset_0_1px_0_#ffffff1a,0_6px_18px_-6px_#8b7cf680]">
+      <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-violet/38 bg-violet/12">
         <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden>
-          <path d="M9 23V9l14 14V9" stroke="#8b7cf6" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="23" cy="9" r="2.2" fill="#5ec8d8" />
+          <path d="M9 23V9l14 14V9" stroke="var(--brand)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="23" cy="9" r="2.2" fill="var(--info)" />
         </svg>
       </div>
       {!collapsed && (
@@ -52,7 +55,7 @@ export function Sidebar() {
     <motion.aside
       animate={{ width: collapsed ? 64 : 232 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
-      className="relative z-20 flex h-full shrink-0 flex-col border-r border-white/[0.06] bg-[linear-gradient(180deg,#0e0f14f0,#0b0c10f5)] shadow-[1px_0_0_#ffffff05,12px_0_40px_-30px_#000]"
+      className="relative z-20 flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
       <div className={clsx("flex h-14 items-center border-b border-line", collapsed ? "justify-center" : "px-4")}>
         <Logo collapsed={collapsed} />
@@ -73,16 +76,16 @@ export function Sidebar() {
               clsx(
                 "group relative flex h-9 items-center gap-3 rounded-lg text-[13.5px] transition-colors",
                 collapsed ? "justify-center" : "px-2.5",
-                isActive ? "font-medium text-ink" : "text-ink-2 hover:bg-white/[0.035] hover:text-ink",
+                isActive ? "font-medium text-ink" : "text-ink-2 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
               )
             }
           >
             {({ isActive }) => (
               <>
                 {isActive && <motion.span layoutId="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                  className="absolute inset-0 rounded-lg bg-[linear-gradient(90deg,#8b7cf629,#8b7cf60a)] shadow-[inset_0_0_0_1px_#8b7cf633,inset_0_1px_0_#ffffff0d]" />}
-                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-5 w-[2px] rounded-full bg-violet shadow-[0_0_10px_#8b7cf6]" />}
-                <Icon className={clsx("relative h-[17px] w-[17px] shrink-0", isActive ? "text-[#b3a9ff]" : "")} strokeWidth={1.75} />
+                  className="absolute inset-0 rounded-lg bg-sidebar-accent ring-1 ring-inset ring-sidebar-border" />}
+                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-5 w-[2px] rounded-full bg-violet" />}
+                <Icon className={clsx("relative h-[17px] w-[17px] shrink-0", isActive ? "text-violet" : "")} strokeWidth={1.75} />
                 {!collapsed && <span className="relative truncate">{label}</span>}
                 {!collapsed && to === "/training" && (training === "running" || training === "paused") && (
                   <span className="ml-auto"><StatusDot tone={training === "running" ? "violet" : "warn"} pulse={training === "running"} /></span>
