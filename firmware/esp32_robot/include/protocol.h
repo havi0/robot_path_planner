@@ -12,6 +12,8 @@ enum : uint16_t {
   FLAG_WATCHDOG = 1 << 1,     // no command within cmd_timeout -> motors stopped
   FLAG_LIDAR_FAULT = 1 << 2,  // no complete LiDAR revolution recently
   FLAG_LOW_BATTERY = 1 << 3,
+  FLAG_BUMP_LEFT = 1 << 4,    // front bumper pressed on the left (latched until the next telemetry)
+  FLAG_BUMP_RIGHT = 1 << 5,   // front bumper pressed on the right (single switch: LEFT only)
 };
 
 #pragma pack(push, 1)

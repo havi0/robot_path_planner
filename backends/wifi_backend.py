@@ -23,6 +23,9 @@ from sensors.processing import resample_scan
 from sensors.types import Pose, SensorReading, beam_angles
 
 
+BUMP_SIDE_ANGLE = math.radians(35)   # where a left-only / right-only press is assumed to touch (robot frame)
+
+
 def reading_from_bins(ranges_mm, sens, target_angles, max_range, now):
     """360 counter-clockwise range bins in mm (0 = no return), as the firmware sends them,
     -> SensorReading in the training beam layout plus the dense scan for the safety layer."""
@@ -71,6 +74,7 @@ class WifiBackend(RobotBackend):
         self.fw_version = None
         self.errors = []
         self.last_sent = STOP
+        self._bump, self._bump_prev, self.bump_count = None, 0, 0     # bumper switch (FLAG_BUMP_*)
 
     # ---------- lifecycle ----------
     def connect(self, timeout=3.0):
@@ -143,7 +147,15 @@ class WifiBackend(RobotBackend):
     def _on_telemetry(self, t):
         now = time.monotonic()
         reading = reading_from_bins(t.ranges_mm, self.profile.sensor, self.target_angles, self.max_range, now)
+        bump = t.bump
         with self._lock:
+            if bump and not self._bump_prev:      # a new press (the firmware latches short ones)
+                a = {P.FLAG_BUMP_LEFT: BUMP_SIDE_ANGLE, P.FLAG_BUMP_RIGHT: -BUMP_SIDE_ANGLE}.get(bump, 0.0)
+                r = float(self.profile.geometry.radius)
+                self._bump = {"x": t.x + r * math.cos(t.theta + a), "y": t.y + r * math.sin(t.theta + a),
+                              "angle": a, "kind": "bumper", "time": now}
+                self.bump_count += 1
+            self._bump_prev = bump
             self._tel, self._tel_time = t, now
             self._scan = reading
             self._pose = Pose(t.x, t.y, t.theta, now)
@@ -192,6 +204,12 @@ class WifiBackend(RobotBackend):
         self._last_cmd, self._last_cmd_time = out, time.monotonic()
         self._transmit(out)
 
+    def take_bump(self):
+        """Bumper press since the last call (contact point estimated on the touched side of the front)."""
+        with self._lock:
+            b, self._bump = self._bump, None
+        return b
+
     def stop(self):
         self._last_cmd, self._last_cmd_time = STOP, time.monotonic()
         for _ in range(3):                                        # repeat in case a datagram is lost
@@ -215,6 +233,8 @@ class WifiBackend(RobotBackend):
         return {"connected": self.is_connected(), "fw_version": self.fw_version, "dropped": self.dropped,
                 "estop": bool(t and t.estop), "watchdog": bool(t and t.watchdog), "lidar_fault": bool(t and t.lidar_fault),
                 "battery_v": (t.battery_mv / 1000.0) if t else None,
+                "bumper": {"left": bool(t and t.flags & P.FLAG_BUMP_LEFT), "right": bool(t and t.flags & P.FLAG_BUMP_RIGHT),
+                           "presses": self.bump_count},
                 "latency_ms": self.latency_summary()}
 
     def latency_summary(self):

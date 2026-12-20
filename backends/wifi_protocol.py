@@ -33,6 +33,9 @@ FLAG_ESTOP = 1 << 0          # physical e-stop pressed (motor power cut)
 FLAG_WATCHDOG = 1 << 1       # firmware watchdog stopped the motors (no command in time)
 FLAG_LIDAR_FAULT = 1 << 2    # no complete LiDAR revolution recently
 FLAG_LOW_BATTERY = 1 << 3
+FLAG_BUMP_LEFT = 1 << 4      # front bumper pressed on the left (latched until the next telemetry)
+FLAG_BUMP_RIGHT = 1 << 5     # front bumper pressed on the right (single switch: LEFT only)
+FLAG_BUMP = FLAG_BUMP_LEFT | FLAG_BUMP_RIGHT
 
 _HDR = struct.Struct("<HBBI")
 _HELLO = struct.Struct("<QffffH")
@@ -74,6 +77,10 @@ class Telemetry:
     @property
     def lidar_fault(self):
         return bool(self.flags & FLAG_LIDAR_FAULT)
+
+    @property
+    def bump(self):
+        return self.flags & FLAG_BUMP
 
 
 def _header(kind, seq):

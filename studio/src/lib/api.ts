@@ -1,5 +1,5 @@
 import { getApiBase } from "./base";
-import type { CompareResponse, CustomRobot, EpisodeMetric, Experiment, HardwareSnapshot, ModelInfo, RobotState, SimConfig, SimSnapshot, TrainingSummary } from "./types";
+import type { CompareResponse, CustomRobot, EpisodeMetric, Experiment, HardwareKind, HardwareSnapshot, ModelInfo, RobotState, SimConfig, SimSnapshot, TrainingSummary } from "./types";
 
 export class ApiError extends Error {
   status: number;
@@ -112,13 +112,13 @@ export const api = {
   hardware: {
     state: () => get<HardwareSnapshot>("/api/hardware/state"),
     profile: () => get<Record<string, unknown>>("/api/hardware/profile"),
-    connect: (backend: "ros2" | "loopback" | "usb_lidar") => post<HardwareSnapshot>("/api/hardware/connect", { backend }),
+    connect: (backend: HardwareKind, robot_ip?: string) => post<HardwareSnapshot>("/api/hardware/connect", { backend, robot_ip }),
     disconnect: () => post<HardwareSnapshot>("/api/hardware/disconnect"),
     arm: (confirmation: string) => post<HardwareSnapshot>("/api/hardware/arm", { confirmation }),
     disarm: () => post<HardwareSnapshot>("/api/hardware/disarm"),
     estop: (engaged: boolean) => post<HardwareSnapshot>("/api/hardware/estop", { engaged }),
     manual: (v: number, w: number) => post("/api/hardware/manual", { v, w }),
-    deploy: (goal?: [number, number]) => post<HardwareSnapshot>("/api/hardware/deploy", { goal }),
+    deploy: (goal?: [number, number], opts?: { route?: boolean; bumper?: boolean }) => post<HardwareSnapshot>("/api/hardware/deploy", { goal, ...opts }),
     stop: () => post<HardwareSnapshot>("/api/hardware/stop"),
     shieldMode: (mode: string) => post<HardwareSnapshot>("/api/hardware/shield_mode", { mode }),
   },

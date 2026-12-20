@@ -6,9 +6,11 @@
 //   * firmware watchdog: no valid COMMAND within cmd_timeout -> wheels stop (FLAG_WATCHDOG)
 //   * speed limits from HELLO are applied AFTER the laptop's calibration scaling
 //   * e-stop sense: the physical e-stop cuts motor power by itself; this only reports it
+//   * bumper reflex: while the front bumper is pressed (and BUMPER_HOLD_MS after), forward motion is
+//     refused right here, without waiting for the laptop; the press is reported (FLAG_BUMP_*)
 //
 // Protocol: docs/WIFI_PROTOCOL.md (include/protocol.h). Wiring and tuning: docs/BUILD_GUIDE.md.
-// NOTE: written against the YDLIDAR X2 and TB6612FNG datasheets; it has not yet run on the real
+// NOTE: written against the YDLIDAR X2 and TB6612FNG / DRV8833 datasheets; it has not yet run on the real
 // robot. Follow the bench-test steps in the build guide before putting the robot on the floor.
 
 #include <Arduino.h>
@@ -46,6 +48,9 @@ static uint64_t scanDoneUs = 0;
 static uint32_t lastRevMs = 0;
 static uint32_t telemetrySeq = 0;
 
+static uint16_t bumpNow = 0, bumpLatched = 0;   // FLAG_BUMP_* bits: debounced state / pressed since last telemetry
+static uint32_t bumpReleasedMs = 0;
+
 static inline uint64_t nowUs() { return (uint64_t)esp_timer_get_time(); }
 
 // ------------------------------------------------------------------ encoders (x2 quadrature on channel A)
@@ -79,10 +84,23 @@ static void pwmWrite(int pin, int channel, int duty) {
 static void setMotor(int pwmPin, int ch, int in1, int in2, bool reversed, float duty) {
   duty = constrain(duty, -1.0f, 1.0f);
   if (reversed) duty = -duty;
+  int mag = (int)(fabsf(duty) * PWM_MAX);
+#if MOTOR_DRIVER == DRIVER_TB6612
   if (duty > 0) { digitalWrite(in1, HIGH); digitalWrite(in2, LOW); }
   else if (duty < 0) { digitalWrite(in1, LOW); digitalWrite(in2, HIGH); }
   else { digitalWrite(in1, LOW); digitalWrite(in2, LOW); }      // coast
-  pwmWrite(pwmPin, ch, (int)(fabsf(duty) * PWM_MAX));
+  pwmWrite(pwmPin, ch, mag);
+#elif MOTOR_DRIVER == DRIVER_PWM_DIR
+  (void)in2;
+  digitalWrite(in1, duty >= 0 ? HIGH : LOW);
+  pwmWrite(pwmPin, ch, duty == 0 ? 0 : mag);
+#elif MOTOR_DRIVER == DRIVER_IN_IN
+  (void)pwmPin;                                                  // IN1/IN2 are the PWM channels ch*2, ch*2+1
+  pwmWrite(in1, 2 + ch * 2, duty > 0 ? mag : 0);
+  pwmWrite(in2, 3 + ch * 2, duty < 0 ? mag : 0);                 // both 0 = coast
+#else
+#error "MOTOR_DRIVER must be DRIVER_TB6612, DRIVER_PWM_DIR or DRIVER_IN_IN"
+#endif
 }
 
 static void stopMotors() {
@@ -94,6 +112,11 @@ static void stopMotors() {
 static float wheelDuty(float target, float measured, float &integ, float dt) {
   if (fabsf(target) < 0.05f) { integ = 0; return 0; }
   float ff = (KFF > 0 ? KFF : 1.0f / MAX_WHEEL_RADPS) * target;
+#if !HAS_ENCODERS
+  (void)measured; (void)dt; integ = 0;                           // open loop: no speed feedback
+  if (fabsf(ff) < MIN_DUTY) ff = (ff >= 0 ? 1 : -1) * MIN_DUTY;
+  return constrain(ff, -1.0f, 1.0f);
+#endif
   float e = target - measured;
   integ = constrain(integ + KI * e * dt, -0.4f, 0.4f);           // anti-windup
   float d = ff + KP * e + integ;
@@ -102,6 +125,29 @@ static float wheelDuty(float target, float measured, float &integ, float dt) {
 }
 
 // ------------------------------------------------------------------ safety inputs
+static void readBumper() {
+  static uint16_t raw = 0, stable = 0; static uint32_t changedMs = 0;
+  uint16_t r = 0;
+#if BUMPER_LEFT_PIN >= 0
+  if (digitalRead(BUMPER_LEFT_PIN) == LOW) r |= FLAG_BUMP_LEFT;
+#endif
+#if BUMPER_RIGHT_PIN >= 0
+  if (digitalRead(BUMPER_RIGHT_PIN) == LOW) r |= FLAG_BUMP_RIGHT;
+#endif
+  uint32_t now = millis();
+  if (r != raw) { raw = r; changedMs = now; }
+  if (now - changedMs >= BUMPER_DEBOUNCE_MS && stable != raw) {
+    if (stable && !raw) bumpReleasedMs = now;
+    stable = raw;
+  }
+  bumpNow = stable;
+  bumpLatched |= stable;
+}
+
+static bool forwardBlocked() {
+  return bumpNow || (bumpReleasedMs && millis() - bumpReleasedMs < BUMPER_HOLD_MS);
+}
+
 static bool estopPressed() {
 #if ESTOP_SENSE_PIN >= 0
   return analogReadMilliVolts(ESTOP_SENSE_PIN) < ESTOP_SENSE_THRESHOLD_MV;
@@ -222,13 +268,28 @@ static void sendTelemetry(uint16_t flags) {
 // ------------------------------------------------------------------ setup / loop
 void setup() {
   Serial.begin(115200);
-  pinMode(LEFT_IN1, OUTPUT); pinMode(LEFT_IN2, OUTPUT); pinMode(RIGHT_IN1, OUTPUT); pinMode(RIGHT_IN2, OUTPUT);
-  if (MOTOR_STBY >= 0) { pinMode(MOTOR_STBY, OUTPUT); digitalWrite(MOTOR_STBY, HIGH); }
+#if MOTOR_DRIVER == DRIVER_IN_IN
+  pwmSetup(LEFT_IN1, 2); pwmSetup(LEFT_IN2, 3); pwmSetup(RIGHT_IN1, 4); pwmSetup(RIGHT_IN2, 5);
+#else
+  pinMode(LEFT_IN1, OUTPUT); pinMode(RIGHT_IN1, OUTPUT);
+  #if MOTOR_DRIVER == DRIVER_TB6612
+  pinMode(LEFT_IN2, OUTPUT); pinMode(RIGHT_IN2, OUTPUT);
+  #endif
   pwmSetup(LEFT_PWM, 0); pwmSetup(RIGHT_PWM, 1);
+#endif
+  if (MOTOR_STBY >= 0) { pinMode(MOTOR_STBY, OUTPUT); digitalWrite(MOTOR_STBY, HIGH); }
   stopMotors();
+#if HAS_ENCODERS
   pinMode(LEFT_ENC_A, INPUT); pinMode(LEFT_ENC_B, INPUT); pinMode(RIGHT_ENC_A, INPUT); pinMode(RIGHT_ENC_B, INPUT);
   attachInterrupt(digitalPinToInterrupt(LEFT_ENC_A), isrLeft, CHANGE);
   attachInterrupt(digitalPinToInterrupt(RIGHT_ENC_A), isrRight, CHANGE);
+#endif
+#if BUMPER_LEFT_PIN >= 0
+  pinMode(BUMPER_LEFT_PIN, INPUT_PULLUP);
+#endif
+#if BUMPER_RIGHT_PIN >= 0
+  pinMode(BUMPER_RIGHT_PIN, INPUT_PULLUP);
+#endif
   Serial2.begin(LIDAR_BAUD, SERIAL_8N1, LIDAR_RX_PIN, LIDAR_TX_PIN);
   memset(scanBuild, 0, sizeof(scanBuild)); memset(scanDone, 0, sizeof(scanDone));
   WiFi.mode(WIFI_AP);
@@ -242,6 +303,7 @@ void loop() {
   static uint32_t lastControl = 0, lastTelemetry = 0, lastPrint = 0;
   readLidar();
   handleUdp();
+  readBumper();
   uint32_t now = millis();
 
   if (now - lastControl >= 1000 / CONTROL_HZ) {
@@ -249,9 +311,14 @@ void loop() {
     lastControl = now;
     int32_t l, r;
     portENTER_CRITICAL(&encMux); l = encLeft; r = encRight; portEXIT_CRITICAL(&encMux);
+#if HAS_ENCODERS
     float k = 2.0f * PI / ENCODER_COUNTS_PER_REV / dt;
     wL = 0.6f * wL + 0.4f * (l - prevLeft) * k;                   // light low-pass
     wR = 0.6f * wR + 0.4f * (r - prevRight) * k;
+#else
+    // no encoders: assume the wheels do what they were told last period (dead reckoning; drifts)
+    (void)l; (void)r;
+#endif
     prevLeft = l; prevRight = r;
 
     // odometry from measured wheel speeds (exact arc)
@@ -267,11 +334,20 @@ void loop() {
 
     bool estop = estopPressed();
     if (!helloSeen || now - lastCmdMs > cmdTimeoutMs) { if (helloSeen && (cmdV != 0 || cmdW != 0)) watchdogTripped = true; cmdV = cmdW = 0; }
-    if (estop || (cmdV == 0 && cmdW == 0)) {
+    float v = cmdV;
+    if (v > 0 && forwardBlocked()) v = 0;                          // bumper reflex: never push into what we touched
+    if (estop || (v == 0 && cmdW == 0)) {
       stopMotors();
+#if !HAS_ENCODERS
+      wL = wR = 0;
+#endif
     } else {
-      float tL = (cmdV - cmdW * wheelBase / 2.0f) / wheelRadius;   // wheel targets (rad/s)
-      float tR = (cmdV + cmdW * wheelBase / 2.0f) / wheelRadius;
+      float tL = (v - cmdW * wheelBase / 2.0f) / wheelRadius;      // wheel targets (rad/s)
+      float tR = (v + cmdW * wheelBase / 2.0f) / wheelRadius;
+#if !HAS_ENCODERS
+      float lim = MAX_WHEEL_RADPS;                                 // open loop: assume the target is reached
+      wL = constrain(tL, -lim, lim); wR = constrain(tR, -lim, lim);
+#endif
       setMotor(LEFT_PWM, 0, LEFT_IN1, LEFT_IN2, LEFT_REVERSED, wheelDuty(tL, wL, iL, dt));
       setMotor(RIGHT_PWM, 1, RIGHT_IN1, RIGHT_IN2, RIGHT_REVERSED, wheelDuty(tR, wR, iR, dt));
     }
@@ -285,6 +361,7 @@ void loop() {
     if (now - lastRevMs > 1000) flags |= FLAG_LIDAR_FAULT;
     uint16_t mv = batteryMv();
     if (mv > 0 && mv < LOW_BATTERY_MV) flags |= FLAG_LOW_BATTERY;
+    flags |= bumpLatched; bumpLatched = 0;                         // a short press is never missed
     sendTelemetry(flags);
   }
 
@@ -294,7 +371,8 @@ void loop() {
     portENTER_CRITICAL(&encMux); l = encLeft; r = encRight; portEXIT_CRITICAL(&encMux);
     int front = scanDone[0];
     Serial.printf("ticks L=%ld R=%ld | wheel rad/s L=%.2f R=%.2f | odom %.2f %.2f %.0fdeg | front %dmm | "
-                  "client %s | estop %d | batt %umV\n", (long)l, (long)r, wL, wR, odoX, odoY, odoTh * 57.3f, front,
-                  clientPort ? "yes" : "no", estopPressed(), batteryMv());
+                  "client %s | estop %d | bumper %s%s | batt %umV\n", (long)l, (long)r, wL, wR, odoX, odoY, odoTh * 57.3f, front,
+                  clientPort ? "yes" : "no", estopPressed(), (bumpNow & FLAG_BUMP_LEFT) ? "L" : "-",
+                  (bumpNow & FLAG_BUMP_RIGHT) ? "R" : "-", batteryMv());
   }
 }

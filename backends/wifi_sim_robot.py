@@ -24,9 +24,15 @@ from navigation.actions import STOP, VelocityCommand
 
 class VirtualWifiRobot:
     def __init__(self, cfg, world=None, map_seed=1, host="127.0.0.1", port=4210, bins=360, lidar_range=8.0,
-                 telemetry_hz=10.0, physics_hz=50.0):
+                 telemetry_hz=10.0, physics_hz=50.0, bumper=True, bumper_hold=0.3):
         self.cfg = cfg
+        if bumper:                           # like a firmware built with BUMPER_*_PIN wired
+            import copy
+            cfg = copy.deepcopy(cfg)
+            cfg.bumper["enabled"] = True
         self.sim = SimulationBackend(cfg)
+        self.bumper_hold = bumper_hold
+        self.bump_flags, self.bump_latched, self.bump_until = 0, 0, -1e9
         self.sim.new_episode(map_seed=map_seed, world=world)
         self.addr = (host, port)
         self.bins, self.lidar_range = bins, lidar_range
@@ -88,6 +94,8 @@ class VirtualWifiRobot:
                 v = float(np.clip(p["v"], -self.limits[0], self.limits[0]))     # firmware clamps too
                 w = float(np.clip(p["w"], -self.limits[1], self.limits[1]))
                 with self._lock:
+                    if v > 0 and time.monotonic() < self.bump_until:
+                        v = 0.0                      # firmware bumper reflex: no forward while pressed
                     if not self.estop:
                         self.sim.send_command(VelocityCommand(v, w))
                     self.last_cmd_rx = time.monotonic()
@@ -107,6 +115,14 @@ class VirtualWifiRobot:
                     self.sim.send_command(STOP)
                 if not self.sim.collided:
                     self.sim.wait(self.phys_dt)
+                b = self.sim.take_bump()
+                if b is not None:                    # switch pressed: which side touched
+                    a = b["angle"]
+                    self.bump_flags = P.FLAG_BUMP if abs(a) < 0.35 else (P.FLAG_BUMP_LEFT if a > 0 else P.FLAG_BUMP_RIGHT)
+                    self.bump_latched |= self.bump_flags
+                    self.bump_until = time.monotonic() + self.bumper_hold
+                elif time.monotonic() >= self.bump_until:
+                    self.bump_flags = 0
             if time.monotonic() >= next_tel and self.client:
                 next_tel += self.tel_dt
                 self._send_telemetry()
@@ -120,6 +136,9 @@ class VirtualWifiRobot:
         c = self.sim._cmd
         seq, based_on, applied = self.last_cmd
         flags = (P.FLAG_WATCHDOG if self.watchdog_tripped else 0) | (P.FLAG_ESTOP if self.estop else 0)
+        with self._lock:
+            flags |= self.bump_flags | self.bump_latched
+            self.bump_latched = 0
         now = self.us()
         t = P.Telemetry(self.seq, now, now, s.x, s.y, s.theta, c.v, c.w, flags, 11800, seq, based_on, applied, mm)
         try:

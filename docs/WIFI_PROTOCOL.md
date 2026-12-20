@@ -44,7 +44,7 @@ frozen program still trips the firmware watchdog.
 | scan_time_us | u64 | robot clock when the last full LiDAR revolution completed |
 | x, y, theta | f32 ×3 | wheel odometry (m, m, rad), starts at 0 |
 | v, w | f32 ×2 | measured velocity |
-| flags | u16 | bit 0 e-stop pressed, bit 1 watchdog stopped the motors, bit 2 LiDAR fault, bit 3 low battery |
+| flags | u16 | bit 0 e-stop pressed, bit 1 watchdog stopped the motors, bit 2 LiDAR fault, bit 3 low battery, bit 4 bumper pressed left, bit 5 bumper pressed right (both = head-on; a press is latched until the next telemetry, and the firmware refuses forward motion while pressed) |
 | battery_mv | u16 | battery voltage (0 = not wired) |
 | last_cmd_seq | u32 | last COMMAND applied |
 | last_cmd_based_on | u32 | its `based_on` |

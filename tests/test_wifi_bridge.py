@@ -200,3 +200,33 @@ def test_sector_min_sees_a_corner_between_beams_in_simulation_only():
     assert np.all(b <= a + 1e-12) and (a - b).max() > 1.0                     # sector-min catches it
     hw = SensorReading(a.copy(), r.angles, 3.0, 0.0, safety_ranges=np.ones(24 * 7), safety_angles=np.zeros(24 * 7))
     assert np.allclose(smin.beam_ranges(hw), a)                                # hardware readings pass through
+
+
+# ---------------------------------------------------------------- bumper switch
+def test_bump_flags_round_trip():
+    t = P.Telemetry(1, 0, 0, 0, 0, 0, 0, 0, P.FLAG_BUMP_LEFT, 0, 0, 0, 0, np.zeros(360))
+    d = P.decode(P.encode_telemetry(t))[2]
+    assert d.bump == P.FLAG_BUMP_LEFT and not d.estop
+
+
+def test_bumper_press_reaches_the_laptop_and_firmware_blocks_forward(pair):
+    cfg, bot, be = pair                                   # obstacle face at x = 4.0, robot at x = 1.0 facing it
+    assert wait_until(lambda: be.read_sensors() is not None)
+    t0 = time.monotonic()
+    bump = None
+    while time.monotonic() - t0 < 60 and bump is None:    # creep at 0.08 m/s into the obstacle
+        be.send_command(VelocityCommand(0.08 if bot.pose[0] > 3.3 else 0.3, 0.0))
+        time.sleep(0.05)
+        bump = be.take_bump()
+    assert bump is not None and not bot.sim.collided
+    assert abs(bump["angle"]) < 1e-6 and bump["x"] == pytest.approx(4.0, abs=0.05)   # both switches: head-on
+    x = bot.pose[0]
+    for _ in range(10):                                   # forward is refused by the robot itself while pressed
+        be.send_command(VelocityCommand(0.08, 0.0))
+        time.sleep(0.02)
+    assert bot.pose[0] <= x + 1e-6 and not bot.sim.collided
+    for _ in range(20):                                   # reversing away still works
+        be.send_command(VelocityCommand(-0.08, 0.0))
+        time.sleep(0.05)
+    assert bot.pose[0] < x - 0.03
+    assert be.status()["bumper"]["presses"] >= 1

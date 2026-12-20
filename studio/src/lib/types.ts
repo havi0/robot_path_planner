@@ -232,12 +232,19 @@ export interface TrackedMoverState { x: number; y: number; vx: number; vy: numbe
 export const NEAR_TRACK_M = 2.0;
 export const nearTracks = (t?: TrackedMoverState[]) => (t ?? []).filter((m) => (m.dist ?? 0) <= NEAR_TRACK_M);
 
+export type HardwareKind = "ros2" | "wifi" | "virtual_wifi" | "loopback" | "usb_lidar";
+
 export interface HardwareSnapshot {
   shield_mode?: string;
   shield_modes?: ShieldModeInfo[];
   tracked_movers?: TrackedMoverState[];
   status: "disconnected" | "connected" | "error";
-  kind: "ros2" | "loopback" | "usb_lidar" | null;
+  kind: HardwareKind | null;
+  wifi?: { connected: boolean; fw_version: number | null; dropped: number; estop: boolean; watchdog: boolean; lidar_fault: boolean;
+           battery_v: number | null; bumper: { left: boolean; right: boolean; presses: number };
+           latency_ms: { n: number; mean: number | null; max: number | null } } | null;
+  route_guide?: RouteGuideState;
+  bumper?: { enabled: boolean; bumps: Vec2[]; reacting: boolean };
   simulated: boolean;
   /** usb_lidar: a real LiDAR on this laptop, no motors. Deploy = preview only. */
   sensor_only?: boolean;

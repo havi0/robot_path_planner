@@ -236,3 +236,35 @@ def test_sim_route_guide_toggle(client):
     assert s["route_guide"] == {"enabled": False, "engaged": False, "path": [], "waypoint": None}
     assert client.post("/api/sim/route_guide", json={"enabled": True}).status_code == 200
     assert client.get("/api/sim/state").json()["route_guide"]["enabled"] is True
+
+
+def test_hardware_virtual_wifi_robot_drives_with_route_and_bumper(client):
+    """The virtual ESP32 robot (same Wi-Fi protocol as the real firmware) can be connected, armed and
+    driven by the policy with the route guide and the bumper reaction on."""
+    import time
+    st = client.post("/api/hardware/connect", json={"backend": "virtual_wifi"}).json()
+    try:
+        assert st["status"] == "connected" and st["simulated"] is True and st["wifi"] is not None
+        time.sleep(0.5)                                                 # the bridge loop has ticked
+        st = client.get("/api/hardware/state").json()
+        assert st["status"] == "connected" and st["wifi"]["connected"]   # not "communication lost" on connect
+        client.post("/api/mode", json={"mode": "hardware"})
+        assert client.post("/api/hardware/arm", json={"confirmation": "ARM"}).json()["armed"] is True
+        st = client.post("/api/hardware/deploy", json={"route": True, "bumper": True}).json()
+        assert st["mode"] == "autonomous" and st["bumper"]["enabled"] and st["route_guide"]["enabled"]
+        start = st["telemetry"]["pose"]
+        time.sleep(2.0)
+        st = client.get("/api/hardware/state").json()
+        p = st["telemetry"]["pose"]
+        assert st["deploy_outcome"] != "collision"
+        assert abs(p["x"] - start["x"]) + abs(p["y"] - start["y"]) + abs(p["theta"] - start["theta"]) > 0.02   # it moved
+    finally:
+        client.post("/api/hardware/stop")
+        client.post("/api/mode", json={"mode": "simulation"})
+        client.post("/api/hardware/disconnect")
+
+
+def test_hardware_bumper_refused_without_a_bumper(client):
+    client.post("/api/hardware/connect", json={"backend": "ros2"})       # not available here -> stays disconnected
+    r = client.post("/api/hardware/deploy", json={"bumper": True})
+    assert r.status_code == 400

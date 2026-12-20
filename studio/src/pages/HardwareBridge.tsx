@@ -1,16 +1,17 @@
 import clsx from "clsx";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Cable, Lock, Radar, OctagonX, Plug, PlugZap, Power, ShieldAlert, ShieldCheck, Square, Unplug, Navigation } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Cable, Lock, Radar, OctagonX, Plug, PlugZap, Power, ShieldAlert, ShieldCheck, Square, Unplug, Navigation, Wifi } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SimCanvas } from "../components/sim/SimCanvas";
 import { Button } from "../components/ui/button";
-import { Field, NumberInput, Segmented, Select, Slider, TextInput } from "../components/ui/controls";
+import { Field, NumberInput, Segmented, Select, Slider, Switch, TextInput } from "../components/ui/controls";
 import { Badge, EmptyState, Tag } from "../components/ui/feedback";
 import { ConfirmDialog, Dialog, useAction } from "../components/ui/overlay";
 import { KeyValue, Panel } from "../components/ui/panel";
 import { api } from "../lib/api";
+import { tok } from "../lib/theme";
 import { fmt, humanize, isTypingTarget, pct } from "../lib/format";
 import { useLive } from "../lib/live";
-import { nearTracks, type HardwareSnapshot } from "../lib/types";
+import { nearTracks, type HardwareKind, type HardwareSnapshot } from "../lib/types";
 import { Link } from "react-router-dom";
 import { LidarSidePanel } from "../components/hardware/LidarSidePanel";
 import { describeCmd, LidarView } from "../components/hardware/LidarView";
@@ -20,7 +21,8 @@ export function HardwareBridge() {
   const mode = useLive((s) => s.operatingMode);
   const online = useLive((s) => s.connection === "online");
   const run = useAction();
-  const [kind, setKind] = useState<"ros2" | "loopback" | "usb_lidar">("usb_lidar");
+  const [kind, setKind] = useState<HardwareKind>("usb_lidar");
+  const [robotIp, setRobotIp] = useState("192.168.4.1");
   const [armOpen, setArmOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [profile, setProfile] = useState<Record<string, any> | null>(null);
@@ -62,16 +64,16 @@ export function HardwareBridge() {
           </div>
           <div>
             <div className="text-[15px] font-semibold">
-              {connected ? (hw?.simulated ? "Simulation loopback" : sensorOnly ? `USB LiDAR · ${hw?.lidar?.port ?? ""}` : "Physical robot (ROS 2)") : hw?.status === "error" ? "Connection error" : "No robot connected"}
+              {connected ? (hw?.kind === "virtual_wifi" ? "Virtual Wi-Fi robot" : hw?.simulated ? "Simulation loopback" : sensorOnly ? `USB LiDAR · ${hw?.lidar?.port ?? ""}` : hw?.kind === "wifi" ? "Wi-Fi robot (ESP32)" : "Physical robot (ROS 2)") : hw?.status === "error" ? "Connection error" : "No robot connected"}
             </div>
             <div className="text-[12px] text-ink-3">
-              {connected ? (hw?.simulated ? "SIMULATED backend behind the hardware bridge - no physical robot is moving" : sensorOnly ? `Real scan, sensor only - no motors · ${hw?.lidar?.points_per_scan ?? 0} points per scan` : "Live link to the robot driver")
+              {connected ? (hw?.kind === "virtual_wifi" ? "SIMULATED robot speaking the real ESP32 Wi-Fi protocol - rehearse here before the parts arrive" : hw?.simulated ? "SIMULATED backend behind the hardware bridge - no physical robot is moving" : sensorOnly ? `Real scan, sensor only - no motors · ${hw?.lidar?.points_per_scan ?? 0} points per scan` : "Live link to the robot driver")
                 : hw?.last_error ?? "Hardware mode stays disconnected until a real backend is configured and connected."}
             </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={connected ? (hw?.simulated ? "info" : "good") : hw?.status === "error" ? "bad" : "muted"}>{connected ? (hw?.simulated ? "loopback · simulated" : sensorOnly ? "sensor only" : "connected") : hw?.status ?? "—"}</Badge>
+          <Badge tone={connected ? (hw?.simulated ? "info" : "good") : hw?.status === "error" ? "bad" : "muted"}>{connected ? (hw?.simulated ? (hw?.kind === "virtual_wifi" ? "virtual · simulated" : "loopback · simulated") : sensorOnly ? "sensor only" : "connected") : hw?.status ?? "—"}</Badge>
           <Badge tone={hw?.armed ? "warn" : "muted"} pulse={hw?.armed}>{hw?.armed ? "ARMED" : "disarmed"}</Badge>
           <Badge tone={hw?.estop ? "bad" : "good"}>{hw?.estop ? "E-STOP engaged" : "E-stop released"}</Badge>
           <Badge tone={hw?.ros2_available ? "good" : "muted"}>ROS 2 {hw?.ros2_available ? "available" : "not installed"}</Badge>
@@ -81,10 +83,13 @@ export function HardwareBridge() {
             <>
               <Segmented value={kind} onChange={setKind} options={[
                 { value: "ros2", label: <><Cable className="h-3.5 w-3.5" /> ROS 2 robot</>, title: hw?.ros2_available ? "" : "ROS 2 not installed" },
+                { value: "wifi", label: <><Wifi className="h-3.5 w-3.5" /> Wi-Fi robot</>, title: "The ESP32 robot: join its Wi-Fi network (default 'pathbot') first" },
+                { value: "virtual_wifi", label: <>Virtual Wi-Fi robot</>, title: "A simulated ESP32 robot that speaks the same Wi-Fi protocol - practise without hardware" },
                 { value: "loopback", label: <>Simulation loopback</> },
                 { value: "usb_lidar", label: <><Radar className="h-3.5 w-3.5" /> USB LiDAR</>, title: "A LiDAR plugged into this laptop - sensor only, no motors" },
               ]} />
-              <Button variant="primary" disabled={!online} onClick={() => run(() => api.hardware.connect(kind), kind === "loopback" ? "Loopback connected (simulated)" : kind === "usb_lidar" ? "USB LiDAR connected" : "Connected")} icon={<Plug className="h-3.5 w-3.5" />}>Connect</Button>
+              {kind === "wifi" && <TextInput value={robotIp} onChange={(e) => setRobotIp(e.target.value)} className="w-[130px]" aria-label="Robot IP address" />}
+              <Button variant="primary" disabled={!online} onClick={() => run(() => api.hardware.connect(kind, kind === "wifi" ? robotIp : undefined), kind === "loopback" ? "Loopback connected (simulated)" : kind === "virtual_wifi" ? "Virtual Wi-Fi robot connected (simulated)" : kind === "usb_lidar" ? "USB LiDAR connected" : "Connected")} icon={<Plug className="h-3.5 w-3.5" />}>Connect</Button>
             </>
           ) : (
             <Button variant="outline" onClick={() => run(() => api.hardware.disconnect(), "Disconnected")} icon={<Unplug className="h-3.5 w-3.5" />}>Disconnect</Button>
@@ -159,7 +164,9 @@ export function HardwareBridge() {
                 <SimCanvas world={hw.world} robot={hw.telemetry?.pose ?? null} trail={hw.trail}
                   trackedMovers={hw.tracked_movers ?? []} escaping={(hw.telemetry?.safety ?? []).includes("evasive")}
                   sensor={hw.telemetry?.sensor ? { ranges: hw.telemetry.sensor.ranges, angles: hw.telemetry.sensor.angles, max_range: hw.telemetry.sensor.max_range } : null}
-                  options={{ grid: true, trail: true, sensors: true }} active={hw.mode !== "idle"} showControls annotation="LOOPBACK · SIMULATED BACKEND" />
+                  options={{ grid: true, trail: true, sensors: true }} active={hw.mode !== "idle"} showControls annotation={hw.kind === "virtual_wifi" ? "VIRTUAL WI-FI ROBOT · SIMULATED" : "LOOPBACK · SIMULATED BACKEND"}
+                  markers={(hw.bumper?.bumps ?? []).map(([x, y]) => ({ x, y, color: tok("warn"), label: "BUMP" }))}
+                  routePath={hw.route_guide?.path} routeWaypoint={hw.route_guide?.waypoint} />
                 <div className="pointer-events-none absolute left-3 top-8"><Badge tone="info">Simulated - not a physical robot</Badge></div>
               </>
             ) : connected ? (
@@ -326,7 +333,10 @@ function Deployment({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: boo
   const [gx, setGx] = useState<number | null>(null);
   const [gy, setGy] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [route, setRoute] = useState(true);
+  const [bumper, setBumper] = useState(false);
   const preview = !!hw?.sensor_only && hw?.status === "connected";
+  const bumperOk = ["wifi", "virtual_wifi", "loopback"].includes(hw?.kind ?? "");
   useEffect(() => {
     if (hw?.world && gx === null) { setGx(+hw.world.goal[0].toFixed(2)); setGy(+hw.world.goal[1].toFixed(2)); }
   }, [hw?.world, gx]);
@@ -340,6 +350,14 @@ function Deployment({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: boo
         <Field label="Goal x (m)"><NumberInput value={ux} onChange={(v) => setGx(v)} disabled={!enabled || auto} /></Field>
         <Field label="Goal y (m)"><NumberInput value={uy} onChange={(v) => setGy(v)} disabled={!enabled || auto} /></Field>
       </div>
+      {!preview && (
+        <div className="mt-3 space-y-2">
+          <Switch checked={auto ? !!hw?.route_guide?.enabled : route} onChange={setRoute} disabled={auto} label="Route planning" description="Map what the LiDAR sees and go the long way round gaps too narrow for the robot" />
+          <Switch checked={auto ? !!hw?.bumper?.enabled : bumper && bumperOk} onChange={setBumper} disabled={auto || !bumperOk} label="Bumper reaction"
+            description={bumperOk ? "Only if the robot HAS a front bumper switch: creep into tight spots, back off and turn after a touch" : "Needs the Wi-Fi robot (with a bumper switch) or simulation"} />
+          {hw?.bumper?.enabled && auto && <div className="text-[11.5px] text-ink-3">Bumps this run: <span className="mono text-ink">{hw.bumper.bumps.length}</span>{hw.bumper.reacting && <span className="ml-2 text-warn">backing off…</span>}</div>}
+        </div>
+      )}
       <div className="mt-3 flex gap-2">
         <Button variant="primary" className="flex-1" disabled={!enabled || auto || ux === null || uy === null || !models?.dqn}
           onClick={() => preview ? run(() => api.hardware.deploy([ux!, uy!]), "Policy preview started") : setConfirm(true)} icon={<Navigation className="h-3.5 w-3.5" />}>{preview ? "Preview policy" : "Deploy policy"}</Button>
@@ -351,8 +369,8 @@ function Deployment({ hw, enabled }: { hw: HardwareSnapshot | null; enabled: boo
         {hw?.deploy_outcome && <Badge tone={hw.deploy_outcome === "success" ? "good" : "bad"}>{hw.deploy_outcome}</Badge>}
       </div>
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Start autonomous navigation?" confirmLabel="Start" danger={!hw?.simulated}
-        onConfirm={() => run(() => api.hardware.deploy([gx!, gy!]), "Autonomous navigation started")}>
-        {hw?.simulated ? "The policy will drive the SIMULATED loopback robot." : <>The learned policy will move the <b className="text-ink">physical robot</b> toward ({gx}, {gy}). Keep a hand on the physical e-stop. Any manual command overrides it.</>}
+        onConfirm={() => run(() => api.hardware.deploy([gx!, gy!], { route, bumper: bumper && bumperOk }), "Autonomous navigation started")}>
+        {hw?.simulated ? `The policy will drive the SIMULATED ${hw?.kind === "virtual_wifi" ? "virtual Wi-Fi" : "loopback"} robot.` : <>The learned policy will move the <b className="text-ink">physical robot</b> toward ({gx}, {gy}). Keep a hand on the physical e-stop. Any manual command overrides it.</>}
       </ConfirmDialog>
     </Panel>
   );

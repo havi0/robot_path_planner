@@ -237,6 +237,10 @@ def cmd_deploy(args, cfg):
         raise SystemExit("A goal is required on a real robot: --goal X Y (odometry frame) or --arena FILE --goal-index N")
     if args.predictive:
         cfg.safety.predictive = cfg.safety.evasive = True
+    if args.bumper:      # creep into tight spots; only safe with a physical bumper switch (BUILD_GUIDE)
+        cfg.safety["bumper_creep_speed"] = cfg.bumper.creep_speed
+        if args.backend == "sim":
+            backend.bumper = True
     safety = SafetyLayer(cfg.safety, train_cfg.robot.radius)       # safety is never optional here
     ctrl = NavigationController(backend, policy, observation_builder_from_config(train_cfg),
                                 DiscreteActionSpace.from_config(train_cfg), train_cfg.robot.control_dt,
@@ -244,6 +248,9 @@ def cmd_deploy(args, cfg):
     if args.route:
         from navigation.route_guide import RouteGuide
         ctrl.core.route = RouteGuide(train_cfg.robot.radius)
+    if args.bumper:
+        from navigation.bumper import BumpReaction
+        ctrl.core.bumper = BumpReaction(cfg.bumper, train_cfg.robot.control_dt)
     print(f"Deploying on '{backend.name}' to goal {goal}. Ctrl+C = emergency stop.")
     try:
         res = ctrl.run(goal, args.max_steps,
@@ -252,7 +259,7 @@ def cmd_deploy(args, cfg):
                                                f"{','.join(r.safety.reasons) if r.safety else ''}      ", end="")
                        if r.pose else None)
         print(f"\nResult: {res.outcome} after {res.steps} steps, path {res.path_length:.2f} m, "
-              f"safety interventions {res.safety_interventions} {res.safety_reasons}")
+              f"safety interventions {res.safety_interventions} {res.safety_reasons}, bumps {res.bumps}")
         if args.log or args.backend != "sim":
             _log_trial(args, train_cfg, backend, res, goal, arena)
     except KeyboardInterrupt:
@@ -434,6 +441,9 @@ def main():
                             help="shield also tracks moving obstacles and may evade (results/dynamic_benchmark.md)")
             sp.add_argument("--route", action="store_true",
                             help="go the long way round gaps too narrow for the robot (results/route_guide.md)")
+            sp.add_argument("--bumper", action="store_true",
+                            help="robot has a front bumper switch: creep into tight spots, back off + turn after a "
+                                 "touch (results/bumper.json). Do NOT use on a robot without the switch")
         sp.set_defaults(func=fn)
 
     args = p.parse_args()

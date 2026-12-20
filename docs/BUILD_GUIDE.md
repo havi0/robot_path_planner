@@ -4,8 +4,9 @@ A two-wheel robot with a 360° LiDAR and an ESP32. The ESP32 streams the scan an
 laptop over Wi-Fi; the laptop runs the trained policy and the safety shield and sends the velocity back.
 Design: `docs/superpowers/specs/2026-12-01-hardware-prototype-design.md`. Protocol: `docs/WIFI_PROTOCOL.md`.
 
-**Rehearse first, without hardware:** `python main.py virtual-robot` in one terminal, then
-`python main.py monitor --backend wifi --robot-ip 127.0.0.1 --drive` in another. Every command below works
+**Rehearse first, without hardware:** in the app, Hardware Bridge → **Virtual Wi-Fi robot** → Connect, switch to Hardware
+mode, arm, and deploy (with Route planning and Bumper reaction). Or on the command line: `python main.py virtual-robot`
+in one terminal, then `python main.py monitor --backend wifi --robot-ip 127.0.0.1 --drive` in another. Every command below works
 against the virtual robot exactly as against the real one.
 
 ## 1. Parts (≈ ₹8,000–12,000; prices checked 2026-12, change often)
@@ -21,6 +22,7 @@ against the virtual robot exactly as against the real one.
 | 5 V supply | LM2596 or Mini-560 buck converter | **Set to 5.0 V before connecting anything** |
 | Body | Round acrylic/plywood plates **≤ 30 cm across**, spacers, motor brackets | The software assumes the robot fits a 30 cm circle |
 | Safety | Latching mushroom e-stop (normally-closed contacts), 3 A fuse, on/off switch | |
+| Bumper (optional) | 1–2 micro limit switches (with lever) behind a front bumper plate | Lets the robot creep into tight spots and react to touches (`--bumper`) |
 | Misc | Wires, 470 µF capacitor, 10 kΩ resistors, 100 kΩ + 22 kΩ resistors | |
 
 ## 2. Wiring (matches `firmware/esp32_robot/include/config.h`)
@@ -44,12 +46,23 @@ All grounds common.
 | Motor-side voltage via 100 k / 22 k divider | GPIO 33 | E-stop sense (optional; `ESTOP_SENSE_PIN -1` if not wired) |
 | Battery via 100 k / 22 k divider | GPIO 32 | Battery voltage (optional) |
 
+| Bumper switch left / right | GPIO 18 / GPIO 19 | Normally-open switch between the pin and **GND** (internal pull-up). One switch: GPIO 18 only, set `BUMPER_RIGHT_PIN -1` |
+
+**Other motor drivers.** Set `MOTOR_DRIVER` in `config.h` from the labels on your driver board:
+`DRIVER_TB6612` (PWM + IN1 + IN2 per motor), `DRIVER_PWM_DIR` (PWM + DIR, also written E/M or EN/PH, common on
+DFRobot and L298P boards: DIR goes to the `*_IN1` pin) or `DRIVER_IN_IN` (DRV8833 / MX1508 / L9110 with four IN pins:
+wire them to `*_IN1` / `*_IN2`). All three are compile-tested.
+
+**Motors without encoders** (yellow BO motors, plain N20): set `HAS_ENCODERS 0`. The wheels then run open-loop and the
+robot estimates where it is from the commands it sent, which drifts, so measure `MAX_WHEEL_RADPS` (count wheel turns in
+10 s at full speed) and run `calibrate`. Encoder motors are strongly recommended for good results.
+
 Mount the LiDAR **in the centre, on top, with nothing taller around it**, its 0° mark facing the robot's front.
 
 ## 3. Firmware
 
 1. `pip install platformio`
-2. Edit `firmware/esp32_robot/include/config.h`: Wi-Fi password, `ENCODER_COUNTS_PER_REV`
+2. Edit `firmware/esp32_robot/include/config.h`: Wi-Fi password, `MOTOR_DRIVER`, `HAS_ENCODERS`, `ENCODER_COUNTS_PER_REV`
    (= 2 × 11 × gear ratio; then measure: turn a wheel 10 times by hand, read `ticks` on the serial monitor, divide by 10).
 3. Robot on USB: `cd firmware/esp32_robot` → `pio run -t upload` → `pio device monitor`.
    You should see `pathbot fw 1: Wi-Fi 'pathbot' at 192.168.4.1` and a status line every second.
@@ -65,8 +78,10 @@ Mount the LiDAR **in the centre, on top, with nothing taller around it**, its 0�
    `sensor.scan_angle_offset_deg` in `config/robot_profile.yaml` (e.g. 90 if the box shows up on the left).
 6. **Watchdog:** while driving, close the monitor: wheels stop within 0.5 s. Then switch the laptop's Wi-Fi off while
    driving: wheels stop within 0.5 s (firmware watchdog).
-7. **E-stop:** press it while driving: wheels stop immediately; the monitor shows the e-stop flag.
-8. **Speed loop:** with `max_linear_speed 0.10`, the wheels should turn smoothly; if they oscillate, lower `KP`/`KI`.
+7. **Bumper (if fitted):** press a switch by hand: the serial line shows `bumper L-` / `-R`, forward commands are refused
+   while it is pressed (reverse still works) and the monitor counts the press.
+8. **E-stop:** press it while driving: wheels stop immediately; the monitor shows the e-stop flag.
+9. **Speed loop:** with `max_linear_speed 0.10`, the wheels should turn smoothly; if they oscillate, lower `KP`/`KI`.
 
 ## 5. Calibration (on the floor, clear area)
 
@@ -97,4 +112,6 @@ actually in force and keeps any earlier calibration, so it is safe to run in sta
 
 * Wheel odometry drifts; success is judged on the measured end position, not odometry.
 * The 2D LiDAR misses glass and objects above/below its plane; use cardboard, not glass, in the arena.
+* With `--bumper` the shield lets the robot creep (6 cm/s) closer than its normal margin and relies on the switch to
+  stop it. Never use `--bumper` (or the app's Bumper reaction) on a robot without the switch.
 * The firmware has not yet run on the real parts; expect to tune `KP`, `KI`, `MIN_DUTY` and the encoder constant.

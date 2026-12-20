@@ -14,7 +14,17 @@
 #define LIDAR_MAX_MM 8000
 #define LIDAR_MIN_MM 100   // X2 cannot measure closer; tiny values are noise
 
-// ---- Motor driver (TB6612FNG) ----
+// ---- Motor driver ----
+// Pick the type that matches the pin labels on YOUR driver board:
+//   DRIVER_TB6612   PWM + IN1 + IN2 per motor (TB6612FNG boards: PWMA/AIN1/AIN2, PWMB/BIN1/BIN2)
+//   DRIVER_PWM_DIR  PWM + one direction pin per motor (labels like PWM1/DIR1, E1/M1, EN/PH - many DFRobot
+//                   and L298P shields). Wire DIR to the *_IN1 pin; *_IN2 is unused.
+//   DRIVER_IN_IN    two inputs per motor, both PWM, no separate PWM pin (DRV8833, MX1508, L9110:
+//                   IN1/IN2/IN3/IN4). Wire IN1/IN2 to *_IN1/*_IN2; *_PWM is unused.
+#define DRIVER_TB6612 1
+#define DRIVER_PWM_DIR 2
+#define DRIVER_IN_IN 3
+#define MOTOR_DRIVER DRIVER_TB6612
 #define LEFT_PWM 25
 #define LEFT_IN1 26
 #define LEFT_IN2 27
@@ -27,7 +37,11 @@
 #define LEFT_REVERSED false        // flip if a wheel turns the wrong way on the bench test
 #define RIGHT_REVERSED true        // motors are mirrored on a differential base
 
-// ---- Encoders (Hall quadrature on the JGA25-370) ----
+// ---- Encoders (Hall quadrature, e.g. JGA25-370 with encoder) ----
+// Motors WITHOUT encoders (yellow BO motors, plain N20): set HAS_ENCODERS 0. The wheels then run
+// open-loop (duty = speed / MAX_WHEEL_RADPS) and odometry is dead reckoning from the commanded
+// speed: it drifts, so measure MAX_WHEEL_RADPS well and run `calibrate`. Encoders are much better.
+#define HAS_ENCODERS 1
 #define LEFT_ENC_A 34              // GPIO34-39 are input-only with NO pull-ups: add 10k to 3.3 V if needed
 #define LEFT_ENC_B 35
 #define RIGHT_ENC_A 36
@@ -45,6 +59,16 @@
 #define KI 0.4f
 #define MIN_DUTY 0.12f             // smallest duty that actually turns the wheel (overcomes friction)
 
+// ---- Bumper switch (optional, robot-vacuum style) ----
+// Micro/limit switches on the front bumper, normally-open, wired between the pin and GND (internal
+// pull-ups are used). One switch: wire it to BUMPER_LEFT_PIN and set BUMPER_RIGHT_PIN -1.
+// When pressed the firmware itself refuses forward motion at once (reverse and turning still work) and
+// reports the press to the laptop, which backs off, turns away and plans another way.
+#define BUMPER_LEFT_PIN 18         // -1 = no bumper
+#define BUMPER_RIGHT_PIN 19        // -1 = single switch / no bumper
+#define BUMPER_DEBOUNCE_MS 15
+#define BUMPER_HOLD_MS 300         // forward stays blocked this long after the switch is released
+
 // ---- Safety ----
 #define DEFAULT_CMD_TIMEOUT_MS 500 // overwritten by HELLO from the laptop
 #define ESTOP_SENSE_PIN 33         // reads motor-side voltage through a divider: LOW = e-stop pressed; -1 = not wired
@@ -56,4 +80,4 @@
 #define LOW_BATTERY_MV 10500       // 3.5 V per cell
 
 #define TELEMETRY_HZ 10
-#define FW_VERSION 1
+#define FW_VERSION 2

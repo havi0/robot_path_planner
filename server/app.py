@@ -171,6 +171,7 @@ class ModeReq(BaseModel):
 class ConnectReq(BaseModel):
     backend: str
     port: Optional[str] = None
+    robot_ip: Optional[str] = None
 
 
 class ArmReq(BaseModel):
@@ -188,6 +189,8 @@ class ManualReq(BaseModel):
 
 class DeployReq(BaseModel):
     goal: Optional[List[float]] = None
+    route: Optional[bool] = None
+    bumper: Optional[bool] = None
 
 
 # ---------------------------------------------------------------- app factory
@@ -543,7 +546,7 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
 
     @app.post("/api/hardware/connect")
     async def hw_connect(req: ConnectReq, request: Request):
-        await asyncio.to_thread(svc(request, "hardware").connect, req.backend, req.port)
+        await asyncio.to_thread(svc(request, "hardware").connect, req.backend, req.port, req.robot_ip)
         return svc(request, "hardware").snapshot()
 
     @app.post("/api/hardware/disconnect")
@@ -575,7 +578,7 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
     def hw_deploy(req: DeployReq, request: Request):
         if req.goal is not None and len(req.goal) != 2:
             raise HTTPException(400, "goal must be [x, y]")
-        svc(request, "hardware").deploy(req.goal)
+        svc(request, "hardware").deploy(req.goal, req.route, req.bumper)
         return svc(request, "hardware").snapshot()
 
     @app.post("/api/hardware/shield_mode")
