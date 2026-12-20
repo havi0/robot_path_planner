@@ -106,12 +106,24 @@ def plan_with_fallback(cfg, planner, world, goal):
     return res
 
 
+def enable_bumper(cfg):
+    """Copy of cfg with the bumper switch on (simulator contact sensing + shield creep)."""
+    import copy
+    c = copy.deepcopy(cfg)
+    c.bumper["enabled"] = True
+    c.safety["bumper_creep_speed"] = c.bumper.creep_speed
+    return c
+
+
 def run_episode(cfg, method, map_seed, use_safety=False, density=None, sensor_noise=None,
                 dropout=None, motion_noise=None, num_movers=None, on_step=None, backend=None,
-                world=None, obs_cfg=None, route=False):
+                world=None, obs_cfg=None, route=False, bumper=False):
     """world: run on this exact map instead of generating one from map_seed.
     obs_cfg: config whose observation normalisation the policy was trained with.
-    route: use the route guide (navigation.route_guide) to go the long way round narrow gaps."""
+    route: use the route guide (navigation.route_guide) to go the long way round narrow gaps.
+    bumper: robot-vacuum bumper switch (navigation.bumper): creep in, back off and turn after a touch."""
+    if bumper:
+        cfg = enable_bumper(cfg)
     backend = backend or SimulationBackend(cfg)
     goal = backend.new_episode(map_seed=map_seed, density=density, sensor_noise=sensor_noise,
                                dropout=dropout, motion_noise=motion_noise, num_movers=num_movers, world=world)
@@ -140,6 +152,9 @@ def run_episode(cfg, method, map_seed, use_safety=False, density=None, sensor_no
     if route:
         from navigation.route_guide import RouteGuide
         controller.core.route = RouteGuide(cfg.robot.radius)
+    if bumper:
+        from navigation.bumper import BumpReaction
+        controller.core.bumper = BumpReaction(cfg.bumper, cfg.robot.control_dt)
     rr = controller.run(goal, cfg.training.max_episode_steps, on_step=on_step, policy_context=context)
     return EpisodeMetrics(outcome=rr.outcome, steps=rr.steps, path_length=rr.path_length,
                           inference_ms=rr.mean_inference_ms,

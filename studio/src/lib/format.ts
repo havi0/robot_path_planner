@@ -45,7 +45,7 @@ export function smooth(values: number[], w: number): number[] {
   return out;
 }
 
-export const humanize = (s: string) => s.replace(/_/g, " ");
+export const humanize = (s: string) => (s === "creep" ? "creeping in (bumper on)" : s.replace(/_/g, " "));
 
 /** True when a keyboard event originates from a text field (shortcuts must not fire). */
 export function isTypingTarget(e: Event): boolean {

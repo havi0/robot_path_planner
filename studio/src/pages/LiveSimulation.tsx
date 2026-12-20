@@ -1,8 +1,9 @@
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowDown, ArrowUp, Box, Crosshair, Eraser, Flag, Grid3x3, Hand, LayoutPanelLeft, MapPin, Orbit, Pause, Play, Radar, RotateCcw, Route, Save, ScanLine, Shield, Shuffle, SkipForward, Spline, Square, Trash2,
+  ArrowDown, ArrowUp, Box, CircleDot, Crosshair, Eraser, Flag, Grid3x3, Hand, LayoutPanelLeft, MapPin, Orbit, Pause, Play, Radar, RotateCcw, Route, Save, ScanLine, Shield, Shuffle, SkipForward, Spline, Square, Trash2,
 } from "lucide-react";
+import { tok } from "../lib/theme";
 import { useEffect, useState, type ReactNode } from "react";
 import { SimCanvas, type Tool } from "../components/sim/SimCanvas";
 import { Scene3DView } from "../components/three/Scene3DView";
@@ -209,6 +210,17 @@ export function LiveSimulation() {
               </button>
             </Tooltip>
           )}
+          {sim?.bumper && (
+            <Tooltip content="Bumper switch, like a robot vacuum: instead of stopping at the safety margin, the robot creeps in slowly. When the front bumper touches something it backs off, turns away and marks the spot so route planning goes another way. A fast hit is still a crash. Changing it restarts the episode." side="bottom">
+              <button
+                onClick={() => run(() => api.sim.bumper(!sim.bumper!.enabled), `Bumper ${sim.bumper!.enabled ? "off" : "on"}`)}
+                disabled={running || !online || !sim.shield}
+                className={clsx("inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 text-[12px] disabled:opacity-60", sim.bumper.enabled ? "border-warn/40 bg-warn/10 text-warn" : "border-line-strong text-ink-3 hover:text-ink-2")}
+              >
+                <CircleDot className="h-3.5 w-3.5" /> Bumper {sim.bumper.enabled ? `on${sim.bumper.bumps.length ? ` · ${sim.bumper.bumps.length} bump${sim.bumper.bumps.length > 1 ? "s" : ""}` : ""}` : "off"}
+              </button>
+            </Tooltip>
+          )}
           {sim && ["dqn", "dqn_recovery"].includes(sim.policy) && rel?.validation && (
             <Link to="/reliability" className="inline-flex items-center gap-1.5" title={rel.validation[sim.policy]?.reasons.join("; ")}>
               <ValidationBadge v={rel.validation[sim.policy]} />
@@ -247,6 +259,7 @@ export function LiveSimulation() {
                 plannedPath={sim.planned_path}
                 referencePath={sim.reference_path}
                 collisions={sim.collisions}
+                markers={(sim.bumper?.bumps ?? []).map(([x, y]) => ({ x, y, color: tok("warn"), label: "BUMP" }))}
                 outcome={sim.outcome}
                 options={{ grid: prefs.sim.showGrid, trail: prefs.sim.showTrail, sensors: prefs.sim.showSensors, reference: prefs.sim.showReference }}
                 tool={tool}
@@ -325,6 +338,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
           <Badge tone="warn">Tracking {nearTracks(sim.tracked_movers).length} mover{nearTracks(sim.tracked_movers).length > 1 ? "s" : ""} nearby</Badge>
         )}
         {sim.route_guide?.engaged && <Badge tone="info">Taking the long way round</Badge>}
+        {sim.bumper?.reacting && <Badge tone="warn">Bumped: backing off and turning away</Badge>}
         {escaping(sim) ? <Badge tone="warn">Escaping</Badge>
           : sim.telemetry.safety.length > 0 && <Badge tone="warn">{humanize(sim.telemetry.safety[0])}</Badge>}
       </div>

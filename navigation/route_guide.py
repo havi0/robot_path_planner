@@ -82,6 +82,22 @@ class RouteGuide:
         s[occ] += 2
         self.score = np.clip(s, 0, 4).astype(np.int8)
 
+    def mark_obstacle(self, x, y, radius=0.05):
+        """Mark a spot the robot touched (bumper) as an obstacle, e.g. something the LiDAR missed.
+        Marked cells start at full evidence, so it takes several clear scans to forget them."""
+        if self.score is None:
+            return
+        k = int(math.ceil(radius / self.res))
+        row, col = self._cells(np.array([[x, y]], float))
+        r0, c0 = int(row[0]), int(col[0])
+        n = self.score.shape[0]
+        for dr in range(-k, k + 1):
+            for dc in range(-k, k + 1):
+                rr, cc = r0 + dr, c0 + dc
+                if 0 <= rr < n and 0 <= cc < n and math.hypot(dr, dc) * self.res <= radius:
+                    self.score[rr, cc] = 4
+        self.engaged, self.path = False, []          # replan from the new map on the next step
+
     def _window(self, pose, goal):
         n = self.score.shape[0]
         xs, ys = (pose.x, goal[0]), (pose.y, goal[1])

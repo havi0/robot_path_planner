@@ -29,6 +29,14 @@ class SimulationBackend(RobotBackend):
         self.collision_info = None
         self._cmd = STOP
         self.episode_params = {}
+        # Bumper switch (robot-vacuum style): a slow forward touch on a wall or static obstacle presses
+        # the front bumper and stops the robot against it instead of ending the episode as a crash.
+        # Faster than bumper_max_speed, outside the front half, or a moving obstacle = collision.
+        bcfg = cfg.get("bumper") or {}
+        self.bumper = bool(bcfg.get("enabled", False))
+        self.bumper_max_speed = float(bcfg.get("max_speed", 0.1))
+        self.bumper_arc = math.radians(float(bcfg.get("arc_deg", 180)))
+        self.bump_info = None
 
     # ---------- episode management (simulation only) ----------
     def new_episode(self, map_seed=None, world=None, density=None, randomize=False,
@@ -91,6 +99,7 @@ class SimulationBackend(RobotBackend):
         self.sim_time = 0.0
         self.collided = False
         self.collision_info = None
+        self.bump_info = None
         self._cmd = STOP
         self._prev_cmd = STOP
         self._applied = (0.0, 0.0, 0.0)       # (v, w, vy) the wheels are actually producing
@@ -174,14 +183,16 @@ class SimulationBackend(RobotBackend):
                 new = self.model.integrate(self.state, v, w, h)
             self.world.step_movers(h)
             if self.world.collides(new.x, new.y, r):
+                if self.bumper and self._try_bump(self.state, new, r, v):
+                    continue          # stopped against the obstacle; the rest of the period stands still
                 self._record_collision(self.state, new, r)
             else:
                 self.state = new
         self.sim_time += dt
 
-    def _record_collision(self, before, after, r):
-        """Find the time of impact inside the sub-step by bisection and stop the robot at the
-        last collision-free pose on its own path (never inside an obstacle, never teleported)."""
+    def _contact(self, before, after, r):
+        """Time of impact inside the sub-step (bisection) and the touched geometry.
+        Returns (last free pose, centre at first contact, kind, contact x, contact y, moved)."""
         lo, hi = 0.0, 1.0
 
         def pose(f):
@@ -196,9 +207,8 @@ class SimulationBackend(RobotBackend):
                     hi = mid
                 else:
                     lo = mid
-        contact = pose(hi)
+        c = pose(hi)                                    # robot centre at first contact
         w = self.world
-        c = contact                                     # robot centre at first contact
         # actual contact point = nearest point of the touched geometry to the robot centre
         cands = []
         if c.x - r < 0 or c.y - r < 0 or c.x + r > w.width or c.y + r > w.height:
@@ -213,7 +223,33 @@ class SimulationBackend(RobotBackend):
             cands.append((max(0.0, d - mr), "moving_obstacle", c.x + (mx - c.x) * k, c.y + (my - c.y) * k))
         _, kind, cx, cy = min(cands) if cands else (0.0, "unknown", c.x, c.y)
         moved = math.hypot(after.x - before.x, after.y - before.y) > 1e-9
-        self.state = pose(lo) if moved else before
+        return (pose(lo) if moved else before), c, kind, cx, cy, moved
+
+    def _try_bump(self, before, after, r, v):
+        """Bumper pressed? Only a slow forward touch of a wall / static obstacle on the front half."""
+        if v <= 0 or v > self.bumper_max_speed + 1e-9:
+            return False
+        free, c, kind, cx, cy, moved = self._contact(before, after, r)
+        if kind not in ("boundary", "static_obstacle") or not moved:
+            return False
+        ang = (math.atan2(cy - c.y, cx - c.x) - c.theta + math.pi) % (2 * math.pi) - math.pi
+        if abs(ang) > self.bumper_arc / 2:
+            return False
+        self.state = free
+        self._cmd = STOP
+        self._applied = (0.0, 0.0, 0.0)
+        self.bump_info = {"x": cx, "y": cy, "angle": ang, "kind": kind, "time": self.sim_time}
+        return True
+
+    def take_bump(self):
+        b, self.bump_info = self.bump_info, None
+        return b
+
+    def _record_collision(self, before, after, r):
+        """Stop the robot at the last collision-free pose on its own path (never inside an
+        obstacle, never teleported) and record what it hit."""
+        free, c, kind, cx, cy, moved = self._contact(before, after, r)
+        self.state = free
         self.collided = True
         self._cmd = STOP
         self.collision_info = {"kind": kind, "x": cx, "y": cy, "robot_x": c.x, "robot_y": c.y,

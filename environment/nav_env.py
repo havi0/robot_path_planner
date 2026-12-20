@@ -88,5 +88,7 @@ class NavigationEnv(gym.Env):
             "safety_reasons": res.safety.reasons if res.safety else [],
             "reward_terms": terms,
             "collision_info": getattr(self.backend, "collision_info", None) if res.collided else None,
+            "bump": res.bumped,
+            "maneuver": res.maneuver,
         }
         return res.observation, float(reward), terminated, truncated, info

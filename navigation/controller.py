@@ -17,6 +17,7 @@ class RunResult:
     safety_reasons: dict = field(default_factory=dict)
     trajectory: list = field(default_factory=list)
     abort_reason: str = ""
+    bumps: int = 0
 
 
 class NavigationController:
@@ -35,7 +36,7 @@ class NavigationController:
         start_t = self.backend.now()
         traj = [(self.core.last_pose.x, self.core.last_pose.y)] if self.core.last_pose else []
         infer_ms, interventions, reasons = [], 0, {}
-        outcome, abort_reason, steps = "timeout", "", 0
+        outcome, abort_reason, steps, bumps = "timeout", "", 0, 0
         try:
             for steps in range(1, max_steps + 1):
                 if self.stop_requested:
@@ -54,6 +55,8 @@ class NavigationController:
                     interventions += 1
                     for r in res.safety.reasons:
                         reasons[r] = reasons.get(r, 0) + 1
+                if res.bumped is not None:
+                    bumps += 1
                 if res.pose:
                     traj.append((res.pose.x, res.pose.y))
                 if on_step:
@@ -71,4 +74,4 @@ class NavigationController:
             self.backend.stop()
         return RunResult(outcome, steps, self.core.path_length, self.backend.now() - start_t,
                          sum(infer_ms) / len(infer_ms) if infer_ms else 0.0,
-                         interventions, reasons, traj, abort_reason)
+                         interventions, reasons, traj, abort_reason, bumps)

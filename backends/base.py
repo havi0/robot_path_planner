@@ -44,3 +44,9 @@ class RobotBackend(ABC):
     def collision_detected(self) -> bool:
         """True if the robot has collided (simulation, or a bumper on hardware)."""
         return False
+
+    def take_bump(self):
+        """Bumper switch: the contact since the last call as {"x", "y", "angle"} (world contact point,
+        angle in the robot frame, rad) and clear it; None if the bumper has not been pressed.
+        A gentle bump is not a collision: the robot stopped against the obstacle and can back off."""
+        return None

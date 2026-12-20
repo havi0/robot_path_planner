@@ -90,6 +90,19 @@ safety:
   substeps: 2                   # shield checks per control period on fresh scans (2 = every 0.125 s, ~YDLIDAR X2 rate); policy still decides every period. 1 = original
   repeat_scan_s: 0.2            # an identical scan within this time is a LiDAR repeat, not a new scan
 
+# Bumper switch (robot-vacuum style, navigation/bumper.py). Off by default. When on, the shield lets the
+# robot creep (creep_speed) into spaces it would otherwise refuse; a touch presses the front bumper,
+# the robot backs off, turns away and marks the spot so the route guide plans another way.
+bumper:
+  enabled: false
+  max_speed: 0.10               # m/s; touching faster than this is a crash, not a bump
+  arc_deg: 180                  # bumper covers the front half of the robot
+  creep_speed: 0.06             # m/s; forward speed allowed where the shield would otherwise stop
+  back_distance: 0.06           # m reversed after a bump
+  back_speed: 0.08              # m/s
+  turn_deg: 75                  # turn away from the contact after backing off
+  mark_radius: 0.05             # m; the touched spot is marked as an obstacle on the route map
+
 dqn:
   hidden: [128, 128]
   lr: 0.00025

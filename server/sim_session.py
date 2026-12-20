@@ -20,6 +20,7 @@ from navigation.explain import explain_decision
 
 RECOVERY_ESCAPE = "open_space"   # stuck-recovery escape for new runs (recorded per episode)
 PREDICTIVE_SHIELD = True        # shield also tracks moving obstacles and evades (results/dynamic_benchmark.md)
+from navigation.bumper import BumpReaction
 from navigation.route_guide import RouteGuide, route_state
 from safety.modes import DEFAULT_SIM as DEFAULT_SHIELD_MODE, apply_mode, public_modes, tracked_movers
 from navigation.policies import DQNPolicy, QTablePolicy, RecoveryWrapper, network_input, path_follower
@@ -76,6 +77,7 @@ class SimSession:
         self.shield = True              # safety layer ON by default; switch off only to study the raw policy
         self.shield_mode = DEFAULT_SHIELD_MODE   # safety/modes.py
         self.route_guide = True         # go the long way round gaps too narrow for the robot (navigation/route_guide.py)
+        self.bumper = False             # robot-vacuum bumper switch: creep in, back off + turn after a touch (navigation/bumper.py)
         self.speed = 8.0                    # decisions per second (4 = real time)
         self.status = "idle"                # idle | running | paused | finished
         self.world_version = 0
@@ -124,6 +126,9 @@ class SimSession:
         cfg.actions.turn_right = [0.0, -float(c["max_angular"])]
         R.apply_profile(cfg, self.robot, c["max_linear"], c["max_angular"])   # no-op for the reference robot
         apply_mode(cfg.safety, getattr(self, "shield_mode", DEFAULT_SHIELD_MODE))
+        on = getattr(self, "bumper", False)
+        cfg.bumper["enabled"] = on
+        cfg.safety["bumper_creep_speed"] = cfg.bumper.creep_speed if on else 0.0
         return cfg
 
     def _build_world(self, seed):
@@ -177,6 +182,7 @@ class SimSession:
     def _reset_episode(self):
         world = copy.deepcopy(self.base_world)
         self.env.core.route = RouteGuide(self.cfg.robot.radius) if getattr(self, "route_guide", False) else None
+        self.env.core.bumper = BumpReaction(self.cfg.bumper, self.cfg.robot.control_dt) if getattr(self, "bumper", False) else None
         self.obs, _ = self.env.reset(options={"map_seed": int(self.config["seed"]), "world": world})
         self.env.core.safety = self.env.safety if self.shield else None
         self.policy = self._make_policy()
@@ -200,6 +206,7 @@ class SimSession:
         p = self.env.core.last_pose
         self.trail = [(p.x, p.y)]
         self.collisions = []
+        self.bumps = []
         self.ep_reward = 0.0
         self.steps = 0
         self.turns = 0
@@ -214,7 +221,7 @@ class SimSession:
         self.rec_conditions = {"sensor_noise": self.cfg.sensor.noise_std, "dropout": self.cfg.sensor.dropout_prob,
                                "motion_noise": 0.0, "shield": self.shield, "max_linear": self.config["max_linear"],
                                "max_angular": self.config["max_angular"], "shield_toggles": [], "predictive_shield": self.cfg.safety.predictive,
-                               "shield_mode": self.shield_mode, "route_guide": self.route_guide,
+                               "shield_mode": self.shield_mode, "route_guide": self.route_guide, "bumper": self.bumper,
                                "recovery": RECOVERY_ESCAPE}
         if self.robot["id"] != R.REFERENCE:      # recordings of the reference robot keep their original format
             self.rec_conditions["robot"] = {"id": self.robot["id"], "custom": self.robot.get("custom")}
@@ -255,6 +262,10 @@ class SimSession:
             self.rec_terms[k] = round(self.rec_terms.get(k, 0.0) + float(v), 5)
         if info["safety_intervened"]:
             self.rec_interventions += 1
+        if info.get("bump"):
+            b = info["bump"]
+            self.bumps.append((round(b["x"], 4), round(b["y"], 4)))
+            self.events.emit("info", "simulation", f"Bumper pressed at ({b['x']:.2f}, {b['y']:.2f}): backing off and turning away")
         if info.get("collision_info"):
             self.rec_collision = classify_collision(info["collision_info"], pre_pose, pre_reading,
                                                     self.env.action_set.names[action], self.cfg.robot.radius)
@@ -262,6 +273,8 @@ class SimSession:
         if name.startswith("turn") and name != self.prev_action:
             self.turns += 1
         self.prev_action = self.current_action = name
+        if info.get("maneuver"):
+            self.current_action = "bump reaction"
         self.ep_reward += r
         self.steps += 1
         p = core.last_pose
@@ -400,6 +413,19 @@ class SimSession:
             if self.status == "running":
                 raise ValidationError("Pause the simulation to change route planning")
             self.route_guide = bool(on)
+            self._reset_episode()
+
+    def set_bumper(self, on):
+        """Bumper switch on/off. Changes the robot's sensing and the shield, so the episode is reset."""
+        from safety.safety_layer import SafetyLayer
+        with self.lock:
+            if self.status == "running":
+                raise ValidationError("Pause the simulation to change the bumper")
+            self.bumper = bool(on)
+            self.cfg.bumper["enabled"] = self.bumper
+            self.cfg.safety["bumper_creep_speed"] = self.cfg.bumper.creep_speed if self.bumper else 0.0
+            self.env.backend.bumper = self.bumper
+            self.env.safety = SafetyLayer(self.cfg.safety, self.cfg.robot.radius)
             self._reset_episode()
 
     def apply_config(self, cfg):
@@ -586,6 +612,8 @@ class SimSession:
                 "shield_mode": self.shield_mode, "shield_modes": public_modes(),
                 "tracked_movers": tracked_movers(self.env.core.safety, p),
                 "route_guide": route_state(core.route, self.route_guide),
+                "bumper": {"enabled": self.bumper, "bumps": [list(b) for b in self.bumps],
+                           "reacting": bool(core.bumper and core.bumper.active)},
                 "robot_profile": R.public(self.robot),
                 "policy_compat": {k: self.policy_compat(k) for k in POLICIES},
                 "explanation": getattr(self, "explanation", None),

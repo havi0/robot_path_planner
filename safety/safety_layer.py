@@ -91,8 +91,10 @@ class SafetyLayer:
         self.evading = None
         self._scan_pts, self._ego_t, self._ego_vt, self._ego_wt = None, 0.0, 0.0, 0.0
 
-    def filter(self, requested, reading, now, connected, dt):
+    def filter(self, requested, reading, now, connected, dt, maneuver=False):
+        """maneuver=True: a bump reaction (navigation/bumper.py) is driving; it may reverse."""
         reasons = []
+        self._maneuver = maneuver
         if self.tracker is not None and reading is not None:
             # Ego motion since the tracker last saw a NEW scan. When the shield runs faster than the
             # LiDAR (safety.substeps on a ~7 Hz YDLIDAR X2) the same scan (identical points) can arrive
@@ -144,7 +146,7 @@ class SafetyLayer:
         if not (math.isfinite(v) and math.isfinite(w)):
             reasons.append("invalid_command")
             return STOP
-        if not c.allow_reverse and v < 0 and not self.override.active:
+        if not c.allow_reverse and v < 0 and not self.override.active and not getattr(self, "_maneuver", False):
             v = 0.0
             reasons.append("reverse_blocked")
         v_lim = float(np.clip(v, -c.max_linear_speed, c.max_linear_speed))
@@ -166,8 +168,13 @@ class SafetyLayer:
                 v, vy = 0.0, 0.0          # keep only the rotation: safe for a circular footprint
                 reasons.append("proximity_stop")
         elif v != 0 and self.motion_blocked(reading, v, w, dt):
-            v = 0.0                       # keep only the rotation: safe for a circular footprint
-            reasons.append("proximity_stop")
+            creep = float(c.get("bumper_creep_speed", 0.0) or 0.0)
+            if v > 0 and creep > 0 and not getattr(self, "_maneuver", False) and not self._mover_near():
+                v = min(v, creep)         # bumper on: creep in slowly; a touch presses the bumper
+                reasons.append("creep")
+            else:
+                v = 0.0                   # keep only the rotation: safe for a circular footprint
+                reasons.append("proximity_stop")
 
         # acceleration limits on speeding up only
         last = self.last_output
@@ -190,6 +197,13 @@ class SafetyLayer:
                 reasons.append("accel_limited")
             vy = vy_r
         return VelocityCommand(v, w, vy) if vy else VelocityCommand(v, w)
+
+    def _mover_near(self, within=0.8):
+        """A tracked moving obstacle within `within` m: never creep towards people or pets."""
+        for tr in self.moving or []:
+            if len(tr.points) and float(np.hypot(tr.points[:, 0], tr.points[:, 1]).min()) < within:
+                return True
+        return False
 
     # ------------------------------------------------------------------ predictive mode
     @staticmethod

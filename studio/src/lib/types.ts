@@ -128,6 +128,7 @@ export interface SimSnapshot {
   shield_modes?: ShieldModeInfo[];
   tracked_movers?: TrackedMoverState[];
   route_guide?: RouteGuideState;
+  bumper?: { enabled: boolean; bumps: Vec2[]; reacting: boolean };
   speed: number;
   config: SimConfig;
   world_version: number;

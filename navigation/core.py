@@ -19,6 +19,8 @@ class StepResult:
     distance_to_goal: float
     reached: bool
     collided: bool
+    bumped: object = None     # bumper contact this step ({"x","y","angle",...}) or None
+    maneuver: bool = False    # a bump reaction drove this step, not the policy
 
 
 class NavigationCore:
@@ -30,6 +32,7 @@ class NavigationCore:
         self.goal_radius = goal_radius
         self.safety = safety
         self.route = None         # optional navigation.route_guide.RouteGuide (long way round)
+        self.bumper = None        # optional navigation.bumper.BumpReaction (back off + turn after a bump)
         self.goal = None
         self.last_cmd = STOP
         self.last_reading = None
@@ -46,6 +49,8 @@ class NavigationCore:
             self.obs_builder.reset()
         if self.route is not None:
             self.route.reset()
+        if self.bumper is not None:
+            self.bumper.reset()
         self.last_pose = self.backend.get_pose()
         self.last_reading = self.backend.read_sensors()
         return self._observe(self.last_reading, self.last_pose)
@@ -54,14 +59,16 @@ class NavigationCore:
         return math.hypot(self.goal[0] - pose.x, self.goal[1] - pose.y)
 
     def step(self, action):
-        requested = self.actions.to_command(action)
+        maneuver = self.bumper is not None and self.bumper.active
+        requested = self.bumper.next_command() if maneuver else self.actions.to_command(action)
+        kw = {"maneuver": True} if maneuver else {}      # only bump reactions may reverse
         decision = None
         cmd = requested
         n = int(self.safety.cfg.get("substeps", 1) or 1) if self.safety else 1
         if n <= 1:
             if self.safety:
                 decision = self.safety.filter(requested, self.last_reading, self.backend.now(),
-                                              self.backend.is_connected(), self.control_dt)
+                                              self.backend.is_connected(), self.control_dt, **kw)
                 cmd = decision.command
             self.backend.send_command(cmd)
             self.backend.wait(self.control_dt)
@@ -73,16 +80,21 @@ class NavigationCore:
             h = self.control_dt / n
             reading, reasons = self.last_reading, []
             for i in range(n):
-                decision = self.safety.filter(requested, reading, self.backend.now(), self.backend.is_connected(), h)
+                decision = self.safety.filter(requested, reading, self.backend.now(), self.backend.is_connected(), h, **kw)
                 cmd = decision.command
                 reasons += [r for r in decision.reasons if r not in reasons]
                 self.backend.send_command(cmd)
                 self.backend.wait(h)
                 reading = self.backend.read_sensors()
-                if self.backend.collision_detected():
+                if self.backend.collision_detected() or getattr(self.backend, "bump_info", None):
                     break
             decision = type(decision)(cmd, requested, reasons)
 
+        bump = self.backend.take_bump() if self.bumper is not None else None
+        if bump is not None:
+            mark = self.bumper.trigger(bump, reading)
+            if self.route is not None:
+                self.route.mark_obstacle(bump["x"], bump["y"], mark)
         pose = self.backend.get_pose()
         if pose is not None and self.last_pose is not None:
             self.path_length += math.hypot(pose.x - self.last_pose.x, pose.y - self.last_pose.y)
@@ -94,7 +106,7 @@ class NavigationCore:
             observation=self._observe(reading, pose),
             requested=requested, executed=cmd, safety=decision, reading=reading, pose=pose,
             distance_to_goal=dist, reached=dist <= self.goal_radius,
-            collided=self.backend.collision_detected(),
+            collided=self.backend.collision_detected(), bumped=bump, maneuver=maneuver,
         )
 
     def _observe(self, reading, pose):
