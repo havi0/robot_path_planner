@@ -38,6 +38,7 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
   useThemeVersion();   // redraw in the new colours when the theme changes
   const [range, setRange] = useState(4);
   const [beams, setBeams] = useState(false);
+  const [outline, setOutline] = useState(true);
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const history = useRef<Pt[][]>([]);
   const lastScan = useRef(-1);
@@ -93,6 +94,14 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
     const g = c.getContext("2d")!;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, size.w, size.h);
+    // soft radar background so the scan pops on a projector
+    const bgR = Math.min(size.w, size.h) / 2;
+    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, bgR * 1.15);
+    bg.addColorStop(0, tok("violet", 0.10));
+    bg.addColorStop(0.6, tok("violet", 0.04));
+    bg.addColorStop(1, "transparent");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, size.w, size.h);
     const P = (deg: number, m: number) => { const [x, y] = toXY(deg, m); return [cx + x * scale, cy + y * scale] as const; };
 
     // rings + labels
@@ -135,15 +144,15 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
     }
 
     // room map: free space of this scan, then every wall cell seen so far
+    const sortedNow = current.length > 2 ? [...current].sort((a, b) => a[0] - b[0]) : [];
+    if (sortedNow.length) {                                         // free space the sensor sees right now
+      g.beginPath();
+      sortedNow.forEach(([deg, mm], i) => { const [x, y] = P(deg, Math.min(mm / 1000, range)); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
+      g.closePath();
+      g.fillStyle = tok("cyan", mapOn ? 0.07 : 0.09);
+      g.fill();
+    }
     if (mapOn) {
-      if (current.length > 2) {
-        const sorted = [...current].sort((a, b) => a[0] - b[0]);
-        g.beginPath();
-        sorted.forEach(([deg, mm], i) => { const [x, y] = P(deg, Math.min(mm / 1000, range)); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y); });
-        g.closePath();
-        g.fillStyle = tok("cyan", 0.07);
-        g.fill();
-      }
       const px = Math.max(CELL * scale, 2);
       for (const { ix, iy, c } of grid.current.values()) {
         if (c < MAP_MIN_HITS) continue;
@@ -156,19 +165,41 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
       g.globalAlpha = 1;
     }
 
-    // points: oldest first, fading
+    // wall outlines: join neighbouring points of this scan that are close together (walls, furniture)
+    if (outline && sortedNow.length > 1) {
+      g.lineWidth = 2.5; g.lineCap = "round";
+      g.shadowBlur = 10;
+      for (let i = 0; i < sortedNow.length; i++) {
+        const a = sortedNow[i], b = sortedNow[(i + 1) % sortedNow.length];
+        const ma = a[1] / 1000, mb = b[1] / 1000;
+        if (ma > range || mb > range) continue;
+        const [ax, ay] = toXY(a[0], ma), [bx, by] = toXY(b[0], mb);
+        const gap = Math.hypot(ax - bx, ay - by);
+        if (gap > Math.max(0.12, 0.06 * Math.max(ma, mb))) continue;   // a real jump = a gap between objects
+        const col = colorFor((ma + mb) / 2, range);
+        const [x1, y1] = P(a[0], ma), [x2, y2] = P(b[0], mb);
+        g.strokeStyle = col; g.shadowColor = col;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      }
+      g.shadowBlur = 0;
+    }
+
+    // points: oldest first, fading; the current scan glows
     for (let h = history.current.length - 1; h >= 0; h--) {
       const alpha = h === 0 ? 1 : 0.45 / (h + 0.5);
       const rad = mapOn ? (h === 0 ? 1.8 : 1.2) : h === 0 ? 2.6 : 1.8;
       g.globalAlpha = alpha;
+      g.shadowBlur = h === 0 ? 8 : 0;
       for (const [deg, mm] of history.current[h]) {
         const m = mm / 1000;
         if (m > range) continue;
         const [x, y] = P(deg, m);
-        g.fillStyle = colorFor(m, range);
+        const col = colorFor(m, range);
+        g.fillStyle = col; if (h === 0) g.shadowColor = col;
         g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
       }
     }
+    g.shadowBlur = 0;
     g.globalAlpha = 1;
 
     // stop ring + robot body + front tick
@@ -276,6 +307,8 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
         <span className="mx-1 h-4 w-px bg-line-strong" />
         <button onClick={() => setBeams((b) => !b)}
           className={`rounded-md px-2 py-1 ${beams ? "bg-violet-soft text-violet" : "text-ink-2 hover:text-ink"}`}>model beams</button>
+        <button onClick={() => setOutline((v) => !v)} title="Join nearby points into wall outlines"
+          className={`rounded-md px-2 py-1 ${outline ? "bg-violet-soft text-violet" : "text-ink-2 hover:text-ink"}`}>outlines</button>
         <button onClick={() => { if (!mapOn) { grid.current.clear(); mapScans.current = 0; } setMapOn((v) => !v); }}
           title="Build a top-down map of the room from every scan"
           className={`rounded-md px-2 py-1 ${mapOn ? "bg-violet-soft text-violet" : "text-ink-2 hover:text-ink"}`}>room map</button>
@@ -292,7 +325,20 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
           </div>
         );
       })()}
-      {frozen && <div className="absolute right-3 top-3 rounded-md border border-cyan/33 bg-cyan-soft px-2 py-1 text-[11.5px] text-cyan">FROZEN</div>}
+      <div className="pointer-events-none absolute right-3 top-3 min-w-[170px] rounded-xl border border-line-strong bg-surface-2/90 px-3.5 py-2.5 shadow-lg">
+        <div className="flex items-center gap-2 text-[12px] font-semibold tracking-wide">
+          {frozen
+            ? <span className="text-cyan">FROZEN</span>
+            : <><span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-good" /></span><span className="text-good">LIVE LIDAR</span></>}
+        </div>
+        <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-0.5">
+          <div className="mono text-[22px] font-semibold leading-tight text-ink">{(hw.lidar?.rate_hz ?? 0).toFixed(1)}</div>
+          <div className="mono text-[22px] font-semibold leading-tight text-ink">{current.length}</div>
+          <div className="text-[11px] text-ink-3">scans / s</div>
+          <div className="text-[11px] text-ink-3">points</div>
+        </div>
+        {nearest && <div className="mt-1.5 text-[12px] text-ink-2">nearest <span className="mono font-semibold text-ink">{(nearest[1] / 1000).toFixed(2)} m</span></div>}
+      </div>
       {hoverText && (
         <div className="pointer-events-none absolute rounded-md border border-line-strong bg-surface-3/95 px-2 py-1 font-mono text-[11px] text-ink"
           style={{ left: hover!.x + 14, top: hover!.y + 10 }}>{hoverText}</div>
