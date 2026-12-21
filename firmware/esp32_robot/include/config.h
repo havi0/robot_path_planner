@@ -71,7 +71,7 @@
 
 // ---- Safety ----
 #define DEFAULT_CMD_TIMEOUT_MS 500 // overwritten by HELLO from the laptop
-#define ESTOP_SENSE_PIN 33         // reads motor-side voltage through a divider: LOW = e-stop pressed; -1 = not wired
+#define ESTOP_SENSE_PIN -1         // not wired yet (set 33 once the e-stop divider is fitted); LOW = e-stop pressed
 #define ESTOP_SENSE_THRESHOLD_MV 1500
 
 // ---- Battery (3S Li-ion through a 100k / 22k divider) ----

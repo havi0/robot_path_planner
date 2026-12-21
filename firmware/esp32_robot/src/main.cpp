@@ -299,12 +299,40 @@ void setup() {
                 WiFi.softAPIP().toString().c_str(), UDP_PORT);
 }
 
+// USB bench test (no Wi-Fi needed): type a key in the serial monitor, the motors run for 2 s.
+// f/b = both forward/back, l/r = left/right wheel only, + / - = speed, any other key = stop.
+static float benchDuty = 0.5f, benchL = 0, benchR = 0;
+static uint32_t benchUntil = 0;
+static void handleBenchKeys(uint32_t now) {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n' || c == '\r') continue;
+    benchL = benchR = 0;
+    if (c == '+') { benchDuty = fminf(benchDuty + 0.1f, 1.0f); Serial.printf("bench speed %.0f%%\n", benchDuty * 100); continue; }
+    if (c == '-') { benchDuty = fmaxf(benchDuty - 0.1f, 0.1f); Serial.printf("bench speed %.0f%%\n", benchDuty * 100); continue; }
+    if (c == 'f') benchL = benchR = benchDuty;
+    else if (c == 'b') benchL = benchR = -benchDuty;
+    else if (c == 'l') benchL = benchDuty;
+    else if (c == 'r') benchR = benchDuty;
+    benchUntil = (benchL != 0 || benchR != 0) ? now + 2000 : 0;
+    Serial.printf("bench: left %.0f%%  right %.0f%%\n", benchL * 100, benchR * 100);
+    if (!benchUntil) stopMotors();
+  }
+}
+
 void loop() {
   static uint32_t lastControl = 0, lastTelemetry = 0, lastPrint = 0;
   readLidar();
   handleUdp();
   readBumper();
   uint32_t now = millis();
+  handleBenchKeys(now);
+  if (benchUntil && now < benchUntil && !estopPressed()) {        // bench test overrides Wi-Fi commands
+    setMotor(LEFT_PWM, 0, LEFT_IN1, LEFT_IN2, LEFT_REVERSED, benchL);
+    setMotor(RIGHT_PWM, 1, RIGHT_IN1, RIGHT_IN2, RIGHT_REVERSED, benchR);
+    return;
+  }
+  if (benchUntil) { benchUntil = 0; stopMotors(); Serial.println("bench: stop"); }
 
   if (now - lastControl >= 1000 / CONTROL_HZ) {
     float dt = (now - lastControl) / 1000.0f;
