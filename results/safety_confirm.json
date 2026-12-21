@@ -1,0 +1,128 @@
+{
+ "maps_per_type": 12,
+ "fresh_offset": 5000,
+ "seconds": 33,
+ "results": {
+  "full-sectormin": {
+   "episodes": 540,
+   "success": {
+    "k": 431,
+    "rate": 0.7981481481481482,
+    "ci": [
+     0.7622416180339543,
+     0.8298425476495831
+    ]
+   },
+   "collision": {
+    "k": 65,
+    "rate": 0.12037037037037036,
+    "ci": [
+     0.09557259420196587,
+     0.1505314184370084
+    ]
+   },
+   "by_type": {
+    "open": {
+     "success": 60
+    },
+    "dense_field": {
+     "success": 43,
+     "collision": 16,
+     "timeout": 1
+    },
+    "narrow_passage": {
+     "success": 47,
+     "collision": 4,
+     "timeout": 9
+    },
+    "dead_end": {
+     "success": 29,
+     "collision": 6,
+     "timeout": 25
+    },
+    "u_trap": {
+     "success": 56,
+     "timeout": 4
+    },
+    "multi_route": {
+     "success": 50,
+     "timeout": 4,
+     "collision": 6
+    },
+    "moving": {
+     "collision": 23,
+     "success": 37
+    },
+    "temporary_blockage": {
+     "success": 58,
+     "collision": 2
+    },
+    "difficult_start_goal": {
+     "success": 51,
+     "collision": 8,
+     "timeout": 1
+    }
+   }
+  },
+  "safe-reward2": {
+   "episodes": 540,
+   "success": {
+    "k": 431,
+    "rate": 0.7981481481481482,
+    "ci": [
+     0.7622416180339543,
+     0.8298425476495831
+    ]
+   },
+   "collision": {
+    "k": 32,
+    "rate": 0.05925925925925926,
+    "ci": [
+     0.04228566659490047,
+     0.0824594797859575
+    ]
+   },
+   "by_type": {
+    "open": {
+     "success": 59,
+     "collision": 1
+    },
+    "dense_field": {
+     "success": 46,
+     "collision": 3,
+     "timeout": 11
+    },
+    "narrow_passage": {
+     "success": 25,
+     "collision": 4,
+     "timeout": 31
+    },
+    "dead_end": {
+     "success": 40,
+     "timeout": 18,
+     "collision": 2
+    },
+    "u_trap": {
+     "success": 60
+    },
+    "multi_route": {
+     "success": 52,
+     "timeout": 8
+    },
+    "moving": {
+     "collision": 18,
+     "success": 42
+    },
+    "temporary_blockage": {
+     "success": 56,
+     "timeout": 4
+    },
+    "difficult_start_goal": {
+     "success": 51,
+     "timeout": 5,
+     "collision": 4
+    }
+   }
+  }
+ }
+}

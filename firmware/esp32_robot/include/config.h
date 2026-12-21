@@ -24,14 +24,14 @@
 #define DRIVER_TB6612 1
 #define DRIVER_PWM_DIR 2
 #define DRIVER_IN_IN 3
-#define MOTOR_DRIVER DRIVER_TB6612
+#define MOTOR_DRIVER DRIVER_PWM_DIR    // DFRobot DRI0044: PWM1/DIR1, PWM2/DIR2 (no STBY pin)
 #define LEFT_PWM 25
 #define LEFT_IN1 26
 #define LEFT_IN2 27
 #define RIGHT_PWM 14
-#define RIGHT_IN1 12               // GPIO12 is a strapping pin: keep it LOW at boot (TB6612 input, fine)
+#define RIGHT_IN1 13               // DIR2 (GPIO13; avoids strapping pin GPIO12). TB6612-style boards: use 12 + IN2 13
 #define RIGHT_IN2 13
-#define MOTOR_STBY 4               // or tie STBY to 3.3 V and set this to -1
+#define MOTOR_STBY -1              // DRI0044 has no STBY pin (TB6612-style boards: 4)
 #define PWM_FREQ 20000
 #define PWM_BITS 10                // duty 0..1023
 #define LEFT_REVERSED false        // flip if a wheel turns the wrong way on the bench test
@@ -41,7 +41,7 @@
 // Motors WITHOUT encoders (yellow BO motors, plain N20): set HAS_ENCODERS 0. The wheels then run
 // open-loop (duty = speed / MAX_WHEEL_RADPS) and odometry is dead reckoning from the commanded
 // speed: it drifts, so measure MAX_WHEEL_RADPS well and run `calibrate`. Encoders are much better.
-#define HAS_ENCODERS 1
+#define HAS_ENCODERS 0             // safe default until encoders are confirmed wired (1 = closed-loop)
 #define LEFT_ENC_A 34              // GPIO34-39 are input-only with NO pull-ups: add 10k to 3.3 V if needed
 #define LEFT_ENC_B 35
 #define RIGHT_ENC_A 36
@@ -54,7 +54,7 @@
 // ---- Speed control (per wheel, rad/s) ----
 #define CONTROL_HZ 50
 #define KFF 0.0f                   // feed-forward duty per rad/s; 0 = estimate from MAX_WHEEL_RADPS below
-#define MAX_WHEEL_RADPS 18.0f      // wheel speed at full duty (e.g. 170 rpm motor -> 17.8 rad/s); measure on the bench
+#define MAX_WHEEL_RADPS 15.7f      // 150 rpm motors (planned build) = 15.7 rad/s at full duty; measure on the bench
 #define KP 0.04f                   // tune on the bench (wheels off the ground)
 #define KI 0.4f
 #define MIN_DUTY 0.12f             // smallest duty that actually turns the wheel (overcomes friction)

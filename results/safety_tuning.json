@@ -1,0 +1,218 @@
+{
+ "configs": {
+  "safe-select": [
+   "training.eval_episodes=60",
+   "training.validation_scenarios_per_type=3",
+   "dqn.dueling=true",
+   "dqn.prioritized_replay=true",
+   "dqn.n_step=3",
+   "dqn.frame_stack=3",
+   "dqn.progress_memory=true",
+   "training.scenario_mix.p_scenario=0.5",
+   "randomization.cmd_latency_s=[0.0, 0.12]",
+   "randomization.motor_tau_s=[0.0, 0.12]",
+   "training.selection_collision_weight=4.0"
+  ],
+  "safe-reward": [
+   "training.eval_episodes=60",
+   "training.validation_scenarios_per_type=3",
+   "dqn.dueling=true",
+   "dqn.prioritized_replay=true",
+   "dqn.n_step=3",
+   "dqn.frame_stack=3",
+   "dqn.progress_memory=true",
+   "training.scenario_mix.p_scenario=0.5",
+   "randomization.cmd_latency_s=[0.0, 0.12]",
+   "randomization.motor_tau_s=[0.0, 0.12]",
+   "training.selection_collision_weight=4.0",
+   "reward.proximity_penalty=-0.2",
+   "reward.proximity_threshold=0.40"
+  ],
+  "safe-reward2": [
+   "training.eval_episodes=60",
+   "training.validation_scenarios_per_type=3",
+   "dqn.dueling=true",
+   "dqn.prioritized_replay=true",
+   "dqn.n_step=3",
+   "dqn.frame_stack=3",
+   "dqn.progress_memory=true",
+   "training.scenario_mix.p_scenario=0.5",
+   "randomization.cmd_latency_s=[0.0, 0.12]",
+   "randomization.motor_tau_s=[0.0, 0.12]",
+   "training.selection_collision_weight=4.0",
+   "reward.proximity_penalty=-0.3",
+   "reward.proximity_threshold=0.45"
+  ]
+ },
+ "summary": {
+  "full-sectormin": {
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "raw": {
+    "pooled_success": {
+     "k": 398,
+     "n": 450,
+     "rate": 0.8844444444444445,
+     "ci_low": 0.8515981129685171,
+     "ci_high": 0.9107824180361332
+    },
+    "pooled_collision": {
+     "k": 31,
+     "n": 450,
+     "rate": 0.06888888888888889,
+     "ci_low": 0.04895281317533606,
+     "ci_high": 0.09612335436858235
+    }
+   },
+   "shield": {
+    "pooled_success": {
+     "k": 358,
+     "n": 450,
+     "rate": 0.7955555555555556,
+     "ci_low": 0.7558650215181908,
+     "ci_high": 0.8302425543408756
+    },
+    "pooled_collision": {
+     "k": 5,
+     "n": 450,
+     "rate": 0.011111111111111112,
+     "ci_low": 0.004755012332879732,
+     "ci_high": 0.025743734366409185
+    }
+   }
+  },
+  "safe-select": {
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "raw": {
+    "pooled_success": {
+     "k": 394,
+     "n": 450,
+     "rate": 0.8755555555555555,
+     "ci_low": 0.8418414786979859,
+     "ci_high": 0.9029117567921058
+    },
+    "pooled_collision": {
+     "k": 30,
+     "n": 450,
+     "rate": 0.06666666666666667,
+     "ci_low": 0.04709371266212575,
+     "ci_high": 0.09357563100315308
+    }
+   },
+   "shield": {
+    "pooled_success": {
+     "k": 332,
+     "n": 450,
+     "rate": 0.7377777777777778,
+     "ci_low": 0.695248014543135,
+     "ci_high": 0.7762821404713018
+    },
+    "pooled_collision": {
+     "k": 6,
+     "n": 450,
+     "rate": 0.013333333333333334,
+     "ci_low": 0.006124645141653961,
+     "ci_high": 0.028780925436274554
+    }
+   }
+  },
+  "safe-reward": {
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "raw": {
+    "pooled_success": {
+     "k": 781,
+     "n": 900,
+     "rate": 0.8677777777777778,
+     "ci_low": 0.8440759328383614,
+     "ci_high": 0.8883532892731236
+    },
+    "pooled_collision": {
+     "k": 49,
+     "n": 900,
+     "rate": 0.05444444444444444,
+     "ci_low": 0.041425347337468554,
+     "ci_high": 0.07125103312565684
+    }
+   },
+   "shield": {
+    "pooled_success": {
+     "k": 729,
+     "n": 900,
+     "rate": 0.81,
+     "ci_low": 0.7830726899423803,
+     "ci_high": 0.834292122653101
+    },
+    "pooled_collision": {
+     "k": 11,
+     "n": 900,
+     "rate": 0.012222222222222223,
+     "ci_low": 0.006838120893749217,
+     "ci_high": 0.021752729538450408
+    }
+   }
+  },
+  "safe-reward2": {
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "raw": {
+    "pooled_success": {
+     "k": 382,
+     "n": 450,
+     "rate": 0.8488888888888889,
+     "ci_low": 0.8128519230872143,
+     "ci_high": 0.8790194258592022
+    },
+    "pooled_collision": {
+     "k": 13,
+     "n": 450,
+     "rate": 0.028888888888888888,
+     "ci_low": 0.016959013238531898,
+     "ci_high": 0.04879432448987378
+    }
+   },
+   "shield": {
+    "pooled_success": {
+     "k": 344,
+     "n": 450,
+     "rate": 0.7644444444444445,
+     "ci_low": 0.7231006673807865,
+     "ci_high": 0.8013113741773255
+    },
+    "pooled_collision": {
+     "k": 6,
+     "n": 450,
+     "rate": 0.013333333333333334,
+     "ci_low": 0.006124645141653961,
+     "ci_high": 0.028780925436274554
+    }
+   }
+  }
+ }
+}

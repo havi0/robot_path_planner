@@ -144,5 +144,12 @@ def results_summary(root):
                          "raw_success": _rate(s["raw"]["pooled_success"]), "raw_collision": _rate(s["raw"]["pooled_collision"]),
                          "shield_success": _rate(s["shield"]["pooled_success"]), "shield_collision": _rate(s["shield"]["pooled_collision"]),
                          "episodes": s["raw"]["pooled_success"]["n"]})
+        st = load("safety_tuning.json")
+        safe = st and st["summary"].get("safe-reward2")
+        if safe:
+            rows.append({"key": "safe-reward2", "label": "Safer training (keeps clearance)",
+                         "raw_success": _rate(safe["raw"]["pooled_success"]), "raw_collision": _rate(safe["raw"]["pooled_collision"]),
+                         "shield_success": _rate(safe["shield"]["pooled_success"]), "shield_collision": _rate(safe["shield"]["pooled_collision"]),
+                         "episodes": safe["raw"]["pooled_success"]["n"]})
         out["ablation"] = {"rows": rows, "seeds": len(ab["summary"]["baseline"]["seeds"])}
     return out
