@@ -55,6 +55,7 @@ export interface SimCanvasProps {
   compact?: boolean;
 }
 
+const isLight = () => typeof document !== "undefined" && !document.documentElement.classList.contains("dark");
 const C = {
   get bg() { return tok("bg"); },
   get floor() { return tok("canvas"); },
@@ -62,9 +63,10 @@ const C = {
   get gridMajor() { return tok("ink", 0.065); },
   get border() { return tok("line-strong"); },
   get label() { return tok("ink-3"); },
-  get obstacle() { return tok("surface-2"); },
-  get obstacleEdge() { return tok("line-strong"); },
-  get obstacleTop() { return tok("ink", 0.05); },
+  // light themes: a darker grey block with a clear edge (surface-2 nearly vanishes on the light floor)
+  get obstacle() { return isLight() ? tok("ink", 0.17) : tok("surface-2"); },
+  get obstacleEdge() { return isLight() ? tok("ink", 0.5) : tok("line-strong"); },
+  get obstacleTop() { return tok("ink", isLight() ? 0.12 : 0.05); },
   get violet() { return tok("violet"); },
   get violetSoft() { return rgbaPrefix(tok("violet")); },
   get cyan() { return tok("cyan"); },
@@ -268,7 +270,7 @@ export function SimCanvas(props: SimCanvasProps) {
       ctx.fillStyle = C.obstacleTop;
       ctx.fillRect(sx, sy, rw, Math.min(3, rh));
       ctx.strokeStyle = hot ? C.bad : C.obstacleEdge;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = isLight() ? 1.5 : 1;
       ctx.strokeRect(sx + 0.5, sy + 0.5, rw - 1, rh - 1);
     }
     // temporary blockages (timed obstacles): dashed amber outline
