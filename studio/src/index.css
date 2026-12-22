@@ -418,3 +418,7 @@ body {
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
 }
+
+/* obstacles in the "How it learns" story diagrams: a clear grey block on light themes */
+.story-obstacle { fill: color-mix(in oklch, var(--color-ink) 17%, transparent); stroke: color-mix(in oklch, var(--color-ink) 50%, transparent); stroke-width: 1.5; }
+.dark .story-obstacle { fill: var(--color-surface-2); stroke: color-mix(in oklch, var(--color-ink) 12%, transparent); stroke-width: 1; }

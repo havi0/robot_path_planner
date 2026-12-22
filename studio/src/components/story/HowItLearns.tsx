@@ -31,9 +31,9 @@ const STEPS: Step[] = [
 ];
 
 // ------------------------------------------------------------------ shared scene geometry (viewBox 520 x 420)
-const ROBOT = { x: 170, y: 250 };
-const RECTS: [number, number, number, number][] = [[260, 120, 340, 180], [300, 260, 390, 330], [80, 90, 140, 160], [60, 300, 130, 360], [200, 340, 250, 395]];
-const MAXR = 190;
+const ROBOT = { x: 260, y: 210 };   // centred, so the whole 3 m circle fits inside the view
+const RECTS: [number, number, number, number][] = [[350, 80, 430, 140], [390, 220, 480, 290], [170, 50, 230, 120], [150, 260, 220, 320], [290, 300, 340, 355]];
+const MAXR = 180;
 
 function castRays(n = 24) {
   return Array.from({ length: n }, (_, i) => {
@@ -51,7 +51,7 @@ function castRays(n = 24) {
 
 function Obstacles({ dim = false }: { dim?: boolean }) {
   return <>{RECTS.map(([x0, y0, x1, y1], i) => (
-    <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={dim ? 0.05 : 0.12} />
+    <rect key={i} x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx={6} className="story-obstacle" opacity={dim ? 0.45 : 1} />
   ))}</>;
 }
 
@@ -80,13 +80,14 @@ function SenseScene({ still }: { still: boolean }) {
         <motion.circle key={i} cx={r.x} cy={r.y} r={3.5} fill="var(--color-violet)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: still ? 0 : 0.6 + i * 0.03 }} />
       ))}
       {!still && (
-        <motion.g style={{ originX: `${ROBOT.x}px`, originY: `${ROBOT.y}px` }} animate={{ rotate: -360 }} transition={{ duration: 4, ease: "linear", repeat: Infinity }}>
-          <path d={`M${ROBOT.x},${ROBOT.y} L${ROBOT.x + MAXR},${ROBOT.y} A${MAXR},${MAXR} 0 0,0 ${ROBOT.x + MAXR * Math.cos(0.5)},${ROBOT.y - MAXR * Math.sin(0.5)} Z`} fill={CYAN} opacity={0.12} />
-        </motion.g>
+        <g>
+          <path d={`M${ROBOT.x},${ROBOT.y} L${ROBOT.x + MAXR},${ROBOT.y} A${MAXR},${MAXR} 0 0,0 ${ROBOT.x + MAXR * Math.cos(0.5)},${ROBOT.y - MAXR * Math.sin(0.5)} Z`} fill={CYAN} opacity={0.14} />
+          <animateTransform attributeName="transform" type="rotate" from={`0 ${ROBOT.x} ${ROBOT.y}`} to={`-360 ${ROBOT.x} ${ROBOT.y}`} dur="4s" repeatCount="indefinite" />
+        </g>
       )}
       <circle cx={ROBOT.x} cy={ROBOT.y} r={MAXR} fill="none" stroke="var(--color-ink)" strokeOpacity={0.06} strokeDasharray="3 5" />
       <Robot />
-      <text x={ROBOT.x + MAXR - 30} y={ROBOT.y + 16} fontSize={11} fill={INK3} fontFamily="JetBrains Mono, monospace">3 m</text>
+      <text x={ROBOT.x + 6} y={ROBOT.y - MAXR - 6} fontSize={11} fill={INK3} fontFamily="JetBrains Mono, monospace">3 m</text>
     </g>
   );
 }
@@ -183,8 +184,8 @@ function ActScene({ still }: { still: boolean }) {
   const d = blocked ? arcHit : arcClear;
   return (
     <g>
-      <rect x={270} y={265} width={110} height={70} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={0.12} />
-      <rect x={330} y={70} width={90} height={60} rx={6} fill="var(--color-surface-2)" stroke="var(--color-ink)" strokeOpacity={0.12} />
+      <rect x={270} y={265} width={110} height={70} rx={6} className="story-obstacle" />
+      <rect x={330} y={70} width={90} height={60} rx={6} className="story-obstacle" />
       <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeOpacity={0.18} strokeWidth={34} strokeLinecap="round"
         initial={false} animate={{ d }} transition={{ duration: 0.5 }} />
       <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeWidth={2} strokeDasharray="6 5"
