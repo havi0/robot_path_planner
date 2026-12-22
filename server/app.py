@@ -419,12 +419,13 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
         kind: str = "auto"
         seed: Optional[int] = Field(None, ge=0, lt=2 ** 31)
         find_contrast: bool = True
+        mode: str = "safety"
 
     @app.post("/api/demo/side_by_side")
     def demo_side_by_side(req: DemoReq, request: Request):
         from server.demo import side_by_side
         try:
-            return side_by_side(cfg, svc(request, "models"), kind=req.kind, seed=req.seed, find_contrast=req.find_contrast)
+            return side_by_side(cfg, svc(request, "models"), kind=req.kind, seed=req.seed, find_contrast=req.find_contrast, mode=req.mode)
         except ValueError as e:
             raise HTTPException(400, str(e))
 

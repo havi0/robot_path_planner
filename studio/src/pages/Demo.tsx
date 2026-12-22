@@ -11,12 +11,14 @@ interface DemoRun {
   label: string; outcome: "success" | "collision" | "timeout"; steps: number; path_length: number; interventions: number;
   collision_cause: string | null; collision_at: [number, number] | null;
   x: number[]; y: number[]; theta: number[]; shield: boolean[]; movers: [number, number][][];
+  bumps?: [number, number][]; bump_steps?: number[];
 }
 interface DemoWorld {
   width: number; height: number; rects: number[][]; start: number[]; goal: number[];
   mover_radius: number; goal_radius: number; robot_radius: number;
 }
-interface DemoResult { kind: string; seed: number; next_seed: number; maps_tried: number; contrast: boolean; world: DemoWorld; runs: { raw: DemoRun; safe: DemoRun } }
+type Mode = "safety" | "bumper";
+interface DemoResult { kind: string; seed: number; mode?: Mode; next_seed: number; maps_tried: number; contrast: boolean; world: DemoWorld; runs: { raw: DemoRun; safe: DemoRun } }
 
 const KINDS = [
   { value: "auto", label: "Any hard map" }, { value: "moving", label: "Moving obstacles" }, { value: "u_trap", label: "U-trap" },
@@ -31,6 +33,23 @@ const C = { get floor() { return tok("canvas"); }, get grid() { return tok("line
   get trailRaw() { return tok("serious"); }, get trailSafe() { return tok("violet"); }, get mover() { return tok("warn"); }, get robot() { return tok("ink"); }, get bad() { return tok("bad"); }, get shield() { return tok("cyan"); } };
 type TrailKey = "trailRaw" | "trailSafe";
 const BASE_SPS = 16;   // animation steps per second at 1x
+const BUMP_FLASH = 14; // steps the "BUMP" label stays up (covers the back-off + turn)
+const TEXT: Record<Mode, { intro: string; left: [string, string]; right: [string, string]; empty: string; search: string }> = {
+  safety: {
+    intro: "Same map, same trained AI. Left: the AI on its own. Right: the AI with the safety shield and route guide. Every frame is a real simulation step.",
+    left: ["AI alone", "Trained DQN policy · no safety shield · no route guide"],
+    right: ["NEXUS full system", "Same DQN · + safety shield · + route guide · + stuck recovery"],
+    empty: "NEXUS generates maps the AI has never seen and runs both versions on each until it finds one where the plain AI fails and the full system succeeds. Then it replays both runs side by side.",
+    search: "Searching fresh maps for one where the difference is clear (up to ~15 s)…",
+  },
+  bumper: {
+    intro: "Robot-vacuum bumper switch. Same narrow-passage map, same full system. Left: bumper off, the LiDAR margin keeps the robot from squeezing through. Right: bumper on, it creeps in slowly, and after a touch it backs off, turns and tries another way.",
+    left: ["Bumper off", "Full system · keeps its LiDAR safety margin · will not touch anything"],
+    right: ["Bumper on", "Full system · creeps in slowly · touch → back off → turn → new route"],
+    empty: "NEXUS runs narrow-passage maps the AI has never seen, with the bumper off and on, until it finds one where the bumper makes the difference. Then it replays both runs side by side.",
+    search: "Searching narrow-passage maps where the bumper makes the difference (up to ~15 s)…",
+  },
+};
 
 function drawRun(cv: HTMLCanvasElement, w: DemoWorld, run: DemoRun, t: number, trailKey: TrailKey) {
   const trail = C[trailKey];
@@ -69,6 +88,19 @@ function drawRun(cv: HTMLCanvasElement, w: DemoWorld, run: DemoRun, t: number, t
     ctx.beginPath(); ctx.arc(X(mx), Y(my), w.mover_radius * s, 0, Math.PI * 2);
     ctx.fillStyle = tok("warn", 0.20); ctx.fill(); ctx.strokeStyle = C.mover; ctx.lineWidth = 1.5; ctx.stroke();
   }
+  // bumper touches: a mark where it touched, and a label while it backs off and turns
+  const bs = run.bump_steps ?? [];
+  bs.forEach((st, i) => {
+    if (st > n || !run.bumps?.[i]) return;
+    const [bx, by] = run.bumps[i];
+    ctx.strokeStyle = C.mover; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(bx), Y(by), 5, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 8; k++) {                       // little burst
+      const a = (k * Math.PI) / 4;
+      ctx.beginPath(); ctx.moveTo(X(bx) + Math.cos(a) * 7, Y(by) + Math.sin(a) * 7); ctx.lineTo(X(bx) + Math.cos(a) * 11, Y(by) + Math.sin(a) * 11); ctx.stroke();
+    }
+  });
+  const flashing = bs.some((st) => n >= st && n < st + BUMP_FLASH);
   // robot
   const rx = X(run.x[n]), ry = Y(run.y[n]), rr = Math.max(w.robot_radius * s, 4), th = run.theta[n];
   const crashed = run.outcome === "collision" && n === run.x.length - 1;
@@ -78,6 +110,15 @@ function drawRun(cv: HTMLCanvasElement, w: DemoWorld, run: DemoRun, t: number, t
   ctx.fillStyle = crashed ? C.bad : trail; ctx.fill(); ctx.strokeStyle = tok("canvas"); ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + Math.cos(th) * rr * 1.6, ry - Math.sin(th) * rr * 1.6);
   ctx.strokeStyle = C.robot; ctx.lineWidth = 2; ctx.stroke();
+  if (flashing && !crashed) {
+    ctx.beginPath(); ctx.arc(rx, ry, rr + 6, 0, Math.PI * 2); ctx.strokeStyle = C.mover; ctx.lineWidth = 3; ctx.stroke();
+    const label = "BUMP! backing off + turning";
+    ctx.font = "700 12px Inter, system-ui, sans-serif";
+    const tw = ctx.measureText(label).width;
+    const lx = Math.min(rx + rr + 10, cssW - tw - 12), ly = Math.max(ry - rr - 12, 18);
+    ctx.fillStyle = tok("canvas", 0.85); ctx.fillRect(lx - 5, ly - 13, tw + 10, 18);
+    ctx.fillStyle = C.mover; ctx.fillText(label, lx, ly);
+  }
   if (crashed) {
     const k = rr + 7; ctx.strokeStyle = C.bad; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(rx - k, ry - k); ctx.lineTo(rx + k, ry + k); ctx.moveTo(rx + k, ry - k); ctx.lineTo(rx - k, ry + k); ctx.stroke();
@@ -85,7 +126,7 @@ function drawRun(cv: HTMLCanvasElement, w: DemoWorld, run: DemoRun, t: number, t
   }
 }
 
-function RunPanel({ world, run, t, trail, title, subtitle }: { world: DemoWorld; run: DemoRun; t: number; trail: TrailKey; title: string; subtitle: string }) {
+function RunPanel({ world, run, t, trail, title, subtitle, mode }: { world: DemoWorld; run: DemoRun; t: number; trail: TrailKey; title: string; subtitle: string; mode: Mode }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const themeV = useThemeVersion();
   useEffect(() => {
@@ -98,6 +139,7 @@ function RunPanel({ world, run, t, trail, title, subtitle }: { world: DemoWorld;
   const n = Math.min(t, run.steps);
   const done = t >= run.steps;
   const shieldSoFar = run.shield.slice(0, n).filter(Boolean).length;
+  const bumpsSoFar = (run.bump_steps ?? []).filter((st) => st <= n).length;
   return (
     <section className="panel flex min-w-0 flex-col">
       <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
@@ -110,7 +152,9 @@ function RunPanel({ world, run, t, trail, title, subtitle }: { world: DemoWorld;
       <canvas ref={ref} className="h-[58vh] min-h-[300px] w-full" role="img" aria-label={`${title}: ${done ? OUTCOME[run.outcome].text : "driving"} after ${n} steps`} />
       <div className="grid grid-cols-3 gap-2 border-t border-line px-4 py-2.5 text-[12px]">
         <div><div className="text-ink-3">Steps</div><div className="mono text-ink">{n}</div></div>
-        <div><div className="text-ink-3">Shield stepped in</div><div className="mono text-ink">{shieldSoFar}×</div></div>
+        {mode === "bumper"
+          ? <div><div className="text-ink-3">Bumper touches</div><div className="mono text-ink">{bumpsSoFar}×</div></div>
+          : <div><div className="text-ink-3">Shield stepped in</div><div className="mono text-ink">{shieldSoFar}×</div></div>}
         <div><div className="text-ink-3">Result</div><div className="text-ink">{done ? (run.outcome === "success" ? `${run.path_length.toFixed(1)} m driven` : run.collision_cause ?? OUTCOME[run.outcome].text) : "—"}</div></div>
       </div>
     </section>
@@ -120,12 +164,13 @@ function RunPanel({ world, run, t, trail, title, subtitle }: { world: DemoWorld;
 /** Presentation demo: the same map driven by the raw AI and by the full NEXUS stack, side by side. */
 export function Demo() {
   const [kind, setKind] = useState("auto");
+  const [mode, setMode] = useState<Mode>("safety");
   const [data, setData] = useState<DemoResult | null>(null);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<"1" | "2" | "4">("2");
   const [busy, setBusy] = useState(false);
-  const [next, setNext] = useState<{ kind: string; seed: number } | null>(null);   // where "Next map" continues searching
+  const [next, setNext] = useState<{ kind: string; seed: number; mode: Mode } | null>(null);   // where "Next map" continues searching
   const run = useAction();
   const last = useRef(0);
 
@@ -134,11 +179,11 @@ export function Demo() {
   const load = useCallback(async (seed?: number) => {
     setBusy(true); setPlaying(false);
     await run(async () => {
-      const d = await post<DemoResult>("/api/demo/side_by_side", { kind, seed });
-      setData(d); setNext({ kind, seed: d.next_seed }); setT(0); setPlaying(true);
+      const d = await post<DemoResult>("/api/demo/side_by_side", { kind, seed, mode });
+      setData(d); setNext({ kind, seed: d.next_seed, mode }); setT(0); setPlaying(true);
     });
     setBusy(false);
-  }, [kind, run]);
+  }, [kind, mode, run]);
 
   useEffect(() => {
     if (!playing || !data) return;
@@ -159,6 +204,9 @@ export function Demo() {
 
   const finished = data && t >= total;
   const raw = data?.runs.raw, safe = data?.runs.safe;
+  const shownMode: Mode = data?.mode ?? "safety";
+  const tx = TEXT[mode], shownTx = TEXT[shownMode];
+  const sameSearch = next && next.mode === mode && (mode === "bumper" || next.kind === kind);
   return (
     <div className="space-y-4 p-4">
       <section className="panel px-4 py-3.5">
@@ -166,11 +214,12 @@ export function Demo() {
           <Sparkles className="h-5 w-5 text-violet" />
           <div className="min-w-0 flex-1">
             <div className="text-[15px] font-semibold">Side-by-side demo</div>
-            <div className="text-[12px] text-ink-3">Same map, same trained AI. Left: the AI on its own. Right: the AI with the safety shield and route guide. Every frame is a real simulation step.</div>
+            <div className="text-[12px] text-ink-3">{tx.intro}</div>
           </div>
-          <div className="w-44"><Select value={kind} onChange={setKind} options={KINDS} /></div>
-          <Button variant="primary" icon={<Shuffle className="h-3.5 w-3.5" />} loading={busy} onClick={() => load(next && next.kind === kind ? next.seed : undefined)}>
-            {data ? "Next map" : "Find a map"}
+          <Segmented value={mode} onChange={(m: Mode) => setMode(m)} size="sm" options={[{ value: "safety", label: "Safety layers" }, { value: "bumper", label: "Bumper switch" }]} />
+          {mode === "safety" && <div className="w-44"><Select value={kind} onChange={setKind} options={KINDS} /></div>}
+          <Button variant="primary" icon={<Shuffle className="h-3.5 w-3.5" />} loading={busy} onClick={() => load(sameSearch ? next!.seed : undefined)}>
+            {data && sameSearch ? "Next map" : "Find a map"}
           </Button>
           {data && (
             <>
@@ -181,26 +230,32 @@ export function Demo() {
             </>
           )}
         </div>
-        {busy && <div className="mt-2 text-[12px] text-ink-3">Searching fresh maps for one where the difference is clear (up to ~15 s)…</div>}
+        {busy && <div className="mt-2 text-[12px] text-ink-3">{tx.search}</div>}
       </section>
 
       {!data ? (
         <div className="panel"><EmptyState icon={<Sparkles className="h-4 w-4" />} title="Press “Find a map” to start">
-          NEXUS generates maps the AI has never seen and runs both versions on each until it finds one where the plain AI fails and the full system succeeds. Then it replays both runs side by side.
+          {tx.empty}
         </EmptyState></div>
       ) : (
         <>
           <div className="grid gap-4 lg:grid-cols-2">
-            <RunPanel world={data.world} run={raw!} t={t} trail="trailRaw" title="AI alone" subtitle="Trained DQN policy · no safety shield · no route guide" />
-            <RunPanel world={data.world} run={safe!} t={t} trail="trailSafe" title="NEXUS full system" subtitle="Same DQN · + safety shield · + route guide · + stuck recovery" />
+            <RunPanel world={data.world} run={raw!} t={t} trail="trailRaw" title={shownTx.left[0]} subtitle={shownTx.left[1]} mode={shownMode} />
+            <RunPanel world={data.world} run={safe!} t={t} trail="trailSafe" title={shownTx.right[0]} subtitle={shownTx.right[1]} mode={shownMode} />
           </div>
           <section className="panel px-4 py-3 text-[12.5px] text-ink-2">
             <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11.5px] text-ink-3">
               <span>Map: {KIND_NAME[data.kind] ?? data.kind} · seed <span className="mono">{data.seed}</span> · never used in training</span>
               <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full" style={{ background: C.shield }} />shield changed the command</span>
-              <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full" style={{ background: C.mover }} />moving obstacle</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full" style={{ background: C.mover }} />{shownMode === "bumper" ? "bumper touch" : "moving obstacle"}</span>
             </div>
-            {finished ? (
+            {finished && shownMode === "bumper" ? (
+              <p>
+                <b className="text-ink">Bumper off:</b> {raw!.outcome === "success" ? `reached the goal in ${raw!.steps} steps.` : raw!.outcome === "timeout" ? `kept its distance from the walls, could not get through and timed out after ${raw!.steps} steps.` : `crashed after ${raw!.steps} steps.`}{" "}
+                <b className="text-ink">Bumper on:</b> {safe!.outcome === "success" ? `crept into the gap, ${(safe!.bump_steps ?? []).length ? `touched ${(safe!.bump_steps ?? []).length}× (backed off and turned each time) ` : ""}and reached the goal in ${safe!.steps} steps.` : `${OUTCOME[safe!.outcome].text.toLowerCase()} after ${safe!.steps} steps.`}
+                {!data.contrast && " (No contrasting map was found within the time limit; this is the closest one.)"}
+              </p>
+            ) : finished ? (
               <p>
                 <b className="text-ink">AI alone:</b> {raw!.outcome === "collision" ? `crashed after ${raw!.steps} steps (${raw!.collision_cause}).` : raw!.outcome === "timeout" ? `got stuck and timed out after ${raw!.steps} steps.` : `reached the goal in ${raw!.steps} steps.`}{" "}
                 <b className="text-ink">Full system:</b> {safe!.outcome === "success" ? `reached the goal in ${safe!.steps} steps (${safe!.path_length.toFixed(1)} m); the safety shield corrected ${safe!.interventions} risky commands.` : `${OUTCOME[safe!.outcome].text.toLowerCase()} after ${safe!.steps} steps.`}
