@@ -34,3 +34,55 @@ def test_io_roundtrip_3d_and_old():
     assert w2.has_boxes and w2.materials == ["glass"] and w2.lidar_height == 0.18
     assert np.array_equal(w2.boxes, w.boxes) and w2.labels == ["glass_wall"]
     assert "boxes" not in world_to_dict(World(6, 6, [[1, 1, 2, 2]], (0.5, 0.5, 0), (5, 5)))
+
+
+# ---------- Task 2: the LiDAR sees only the scan plane ----------
+from environment.geometry import raycast  # noqa: E402
+from sensors.range_sensor import SimulatedRangeSensor  # noqa: E402
+
+
+def _sensor():
+    return SimulatedRangeSensor(24, 360, 3.0)
+
+
+def _ahead(s):
+    return int(np.argmin(np.abs(s.angles)))      # the beam pointing straight ahead
+
+
+def test_scan_ignores_table_top_and_pallet():
+    w = World(6, 3, [], (0.5, 1.5, 0), (5, 1.5),
+              boxes=[[1, 1, 0.70, 2, 2, 0.75], [2.2, 1, 0, 2.8, 2, 0.15]], materials=["solid", "solid"],
+              labels=["table_top", "pallet"])
+    s = _sensor()
+    r = s.scan(w, 0.5, 1.5, 0.0, 0.0)
+    k = _ahead(s)
+    assert r.ranges[k] > 2.0 and r.safety_ranges[k * 7 + 3] > 2.0     # ahead beam and its centre sub-ray
+
+
+def test_glass_passes_without_rng():
+    w = World(6, 3, [], (0.5, 1.5, 0), (5, 1.5),
+              boxes=[[1, 0, 0, 1.05, 3, 2.5], [2, 0, 0, 2.1, 3, 2.5]], materials=["glass", "solid"],
+              labels=["glass_wall", "wall"])
+    s = _sensor()
+    r = s.scan(w, 0.5, 1.5, 0.0, 0.0)
+    assert abs(r.ranges[_ahead(s)] - 1.5) < 1e-6
+    assert w.collides(1.02, 1.5, 0.15)
+
+
+def test_glass_sometimes_returns_with_rng():
+    w = World(6, 3, [], (0.5, 1.5, 0), (5, 1.5),
+              boxes=[[1, 0, 0, 1.05, 3, 2.5]], materials=["glass"], labels=["glass_wall"])
+    s = SimulatedRangeSensor(24, 360, 3.0, glass_return_prob=1.0)
+    assert abs(s.scan(w, 0.5, 1.5, 0.0, 0.0, rng=np.random.default_rng(0)).ranges[_ahead(s)] - 0.5) < 1e-6
+
+
+def test_old_world_scan_identical():
+    from config import load_config
+    from environment.world import generate_world
+    cfg = load_config()
+    w = generate_world(cfg.world, cfg.robot.radius, np.random.default_rng(3))
+    s = _sensor()
+    x, y, th = w.start
+    r = s.scan(w, x, y, th, 0.0)
+    ref = np.clip(raycast(x, y, s.angles + th, w.rects, w.mover_circles, w.width, w.height, 3.0), 0, 3.0)
+    assert np.array_equal(r.ranges, ref)

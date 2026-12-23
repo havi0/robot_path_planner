@@ -18,7 +18,8 @@ class SimulationBackend(RobotBackend):
         self.cfg = cfg
         self.rng = np.random.default_rng(seed)
         self.sensor = SimulatedRangeSensor(cfg.sensor.num_beams, cfg.sensor.fov_deg, cfg.sensor.max_range,
-                                           cfg.sensor.noise_std, cfg.sensor.dropout_prob)
+                                           cfg.sensor.noise_std, cfg.sensor.dropout_prob,
+                                           cfg.sensor.get("glass_return_prob", 0.05))
         self.model = make_motion_model(cfg.robot.get("kinematics"), cfg.robot.radius, rng=self.rng,
                                        params=cfg.robot.get("kinematics_params"))
         self.sub_dt = cfg.robot.control_dt / cfg.robot.physics_substeps

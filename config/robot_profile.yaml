@@ -7,6 +7,8 @@ name: low_cost_wifi_robot
 geometry:
   radius: 0.15              # must match robot.radius used in training (the robot must fit in a 30 cm circle)
   wheel_base: 0.20          # distance between the two wheel contact points (m) - MEASURE on your robot
+  lidar_height: 0.18        # LiDAR scan plane above the floor (m) - MEASURE on your robot
+  body_height: 0.22         # top of the robot body (m) - MEASURE on your robot
   wheel_radius: 0.0325      # 65 mm wheels (actual build); 125 mm wheels = 0.0625. MEASURE the real diameter / 2
 
 limits:                     # hard limits, applied here AND again in the firmware

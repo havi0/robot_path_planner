@@ -17,6 +17,8 @@ robot:
   radius: 0.15
   control_dt: 0.25              # seconds per decision (one RL step)
   physics_substeps: 5
+  lidar_height: 0.18            # m, scan plane above the floor (3D worlds); measure on the real robot
+  body_height: 0.22             # m, top of the robot body (3D worlds: what it can hit)
 
 sensor:
   num_beams: 24                 # beams evenly spread over the field of view
@@ -24,6 +26,7 @@ sensor:
   max_range: 3.0
   noise_std: 0.0                # gaussian range noise (m)
   dropout_prob: 0.0             # probability a beam returns no reading
+  glass_return_prob: 0.05       # 3D worlds: chance a beam reflects off glass instead of passing through
   sector_min: false             # beam = closest return in its 15-deg sector (as on hardware); off = one ray per beam
   mover_slots: 0                # >0: add position + velocity of the K nearest tracked moving obstacles to the observation
   mover_range: 2.0              # m; movers farther than this are left out (walls at the range edge look like movers)

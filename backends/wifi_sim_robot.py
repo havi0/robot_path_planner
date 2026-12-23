@@ -130,7 +130,7 @@ class VirtualWifiRobot:
     def _send_telemetry(self):
         s, w = self.sim.state, self.sim.world
         ang = s.theta + np.deg2rad(np.arange(self.bins) * 360.0 / self.bins)        # CCW from the LiDAR's 0 deg
-        r = raycast(s.x, s.y, ang, w.rects, w.mover_circles, w.width, w.height, self.lidar_range)
+        r = raycast(s.x, s.y, ang, getattr(w, "lidar_rects", w.rects), w.mover_circles, w.width, w.height, self.lidar_range)
         mm = np.where(r >= self.lidar_range - 1e-6, 0, np.round(r * 1000)).astype(np.uint16)
         self.seq += 1
         c = self.sim._cmd
