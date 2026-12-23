@@ -156,6 +156,8 @@ training:
     p_hard: 0.0                 # share on failure-finder maps (only with --hard-pool)
     per_type: 60
     pool_path: data/training_pools/mix-v1.json
+    # places: {names: [apartment, warehouse], p_place: 0.2, difficulties: [easy, normal], seeds: 200}
+    #   share of episodes on real-life 3D places (off by default, so old runs reproduce)
   validation_scenarios_per_type: 0   # extra validation scenarios per type for checkpoint selection
   selection_collision_weight: 0.0    # best checkpoint = max(success - w * collision); 0 = original rule
 
