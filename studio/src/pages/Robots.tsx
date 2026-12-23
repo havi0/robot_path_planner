@@ -4,7 +4,7 @@
  * comes from the backend's explicit checks against the loaded checkpoints.
  */
 import clsx from "clsx";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, Loader2, Pause, RotateCcw, RotateCw, Sparkles, XCircle } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -132,7 +132,7 @@ export default function RobotsPage() {
 
   return (
     <div className="space-y-5 p-4">
-      <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
+      <m.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
         className="flex flex-wrap items-end justify-between gap-4 px-1 pt-2">
         <div>
           <div className="mono mb-2 text-[11px] tracking-[0.22em] text-violet">EXPLORE ROBOTS</div>
@@ -145,7 +145,7 @@ export default function RobotsPage() {
           </p>
         </div>
         <WorkflowSteps current="robot" />
-      </motion.header>
+      </m.header>
 
       {!state || !shown ? (
         <div className="panel flex h-[480px] items-center justify-center text-ink-3"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading robots</div>
@@ -156,8 +156,8 @@ export default function RobotsPage() {
             <Stage robot={shown} yaw={yaw} interactive live />
             <div className="pointer-events-none absolute left-6 top-6">
               <div className="text-[13px] text-ink-3">{shown.kind}</div>
-              <motion.div key={shown.id + shown.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
-                className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{shown.name}</motion.div>
+              <m.div key={shown.id + shown.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}
+                className="text-[40px] font-semibold leading-none tracking-[-0.03em] text-ink">{shown.name}</m.div>
               {isSelected && <div className="mt-3"><Badge tone="good">Selected for simulation</Badge></div>}
             </div>
             <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-ink/7 bg-bg/75 p-1 backdrop-blur-md">

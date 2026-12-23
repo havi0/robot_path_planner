@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import {
   ArrowDown, ArrowUp, Box, CircleDot, Crosshair, Eraser, Flag, Grid3x3, Hand, LayoutPanelLeft, MapPin, Orbit, Pause, Play, Radar, RotateCcw, Route, Save, ScanLine, Shield, Shuffle, SkipForward, Spline, Square, Trash2,
 } from "lucide-react";
@@ -351,7 +351,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
       )}
       <AnimatePresence>
         {banner && (
-          <motion.div
+          <m.div
             key={sim.episode + (sim.outcome ?? "")}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -361,7 +361,7 @@ function StatusOverlay({ sim, beginner }: { sim: SimSnapshot; beginner: boolean 
           >
             <div className="text-[14px] font-semibold">{banner.text}</div>
             <div className="mono text-[11px] text-ink-3">{banner.sub}</div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

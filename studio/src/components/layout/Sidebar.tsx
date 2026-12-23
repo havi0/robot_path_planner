@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Activity, Award, BarChart3, Bot, Box, Boxes, ChevronsLeft, ChevronsRight, Cpu, FlaskConical, Flame, LayoutDashboard, ListVideo, Map, Route, Settings, Shapes, ShieldCheck, Sparkles, TestTubes, Wrench } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useLive } from "../../lib/live";
@@ -53,7 +53,7 @@ export function Sidebar() {
   const mode = useLive((s) => s.operatingMode);
   const training = useLive((s) => s.training?.status);
   return (
-    <motion.aside
+    <m.aside
       animate={{ width: collapsed ? 64 : 232 }}
       transition={{ duration: 0.18, ease: "easeOut" }}
       className="relative z-20 flex h-full shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
@@ -83,9 +83,9 @@ export function Sidebar() {
           >
             {({ isActive }) => (
               <>
-                {isActive && <motion.span layoutId="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                {isActive && <m.span layoutId="nav-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }}
                   className="absolute inset-0 rounded-lg bg-sidebar-accent ring-1 ring-inset ring-sidebar-border" />}
-                {isActive && <motion.span layoutId="nav-active" className="absolute left-0 top-2 h-5 w-[2px] rounded-full bg-violet" />}
+                {isActive && <m.span layoutId="nav-active" className="absolute left-0 top-2 h-5 w-[2px] rounded-full bg-violet" />}
                 <Icon className={clsx("relative h-[17px] w-[17px] shrink-0", isActive ? "text-violet" : "")} strokeWidth={1.75} />
                 {!collapsed && <span className="relative truncate">{label}</span>}
                 {!collapsed && to === "/training" && (training === "running" || training === "paused") && (
@@ -129,6 +129,6 @@ export function Sidebar() {
           {collapsed ? <ChevronsRight className="h-4 w-4" /> : <><ChevronsLeft className="h-4 w-4" /> Collapse</>}
         </button>
       </div>
-    </motion.aside>
+    </m.aside>
   );
 }

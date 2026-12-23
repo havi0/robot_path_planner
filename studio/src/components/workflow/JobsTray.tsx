@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { Layers, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { clock, duration } from "../../lib/format";
@@ -41,7 +41,7 @@ export function JobsTray() {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.12 }}
+          <m.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.12 }}
             className="panel absolute right-0 top-10 z-[120] w-[400px] overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
               <span className="text-[13px] font-semibold">Background jobs</span>
@@ -75,7 +75,7 @@ export function JobsTray() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

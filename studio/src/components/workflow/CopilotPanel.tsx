@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowRight, BookOpen, Bot, FlaskConical, Lightbulb, Loader2, Sigma, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -58,7 +58,7 @@ export function CopilotPanel() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.aside initial={{ x: 440 }} animate={{ x: 0 }} exit={{ x: 440 }} transition={{ duration: 0.18, ease: "easeOut" }}
+        <m.aside initial={{ x: 440 }} animate={{ x: 0 }} exit={{ x: 440 }} transition={{ duration: 0.18, ease: "easeOut" }}
           className="fixed bottom-0 right-0 top-0 z-[110] flex w-[440px] max-w-[100vw] flex-col border-l border-line bg-bg shadow-2xl" aria-label="Research Copilot">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div className="flex items-center gap-2.5">
@@ -153,7 +153,7 @@ export function CopilotPanel() {
               </>
             )}
           </div>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

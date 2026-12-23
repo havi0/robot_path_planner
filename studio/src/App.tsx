@@ -1,4 +1,6 @@
-import { MotionConfig, motion } from "framer-motion";
+import { LazyMotion, MotionConfig, m } from "framer-motion";
+
+const motionFeatures = () => import("./lib/motion-features").then((r) => r.default);
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -117,11 +119,11 @@ function Shell() {
         )}
         <main className="min-h-0 flex-1 overflow-y-auto">
           <ErrorBoundary resetKey={loc.pathname}>
-            <motion.div key={loc.pathname} className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}>
+            <m.div key={loc.pathname} className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}>
               <Suspense fallback={<div className="p-6 text-[13px] text-ink-3">Loading…</div>}>
                 <Outlet />
               </Suspense>
-            </motion.div>
+            </m.div>
           </ErrorBoundary>
         </main>
       </div>
@@ -140,6 +142,7 @@ export function App() {
   }, [reduceMotion]);
   useEffect(() => { applyTheme(theme); }, [theme]);
   return (
+    <LazyMotion features={motionFeatures}>
     <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
       <ToastProvider>
         <BrowserRouter>
@@ -171,5 +174,6 @@ export function App() {
         </BrowserRouter>
       </ToastProvider>
     </MotionConfig>
+    </LazyMotion>
   );
 }

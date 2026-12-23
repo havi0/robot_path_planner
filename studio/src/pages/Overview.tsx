@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Activity, AlertTriangle, ArrowRight, ArrowUpRight, Bot, Boxes, CheckCircle2, CircleDot, Cpu, FlaskConical, Info, ListVideo, Map as MapIcon, Rocket, Route, Shapes, ShieldCheck, Shuffle, XCircle, Zap } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -131,7 +131,7 @@ export function Overview() {
         }
         gridOptions={{ angle: 65, opacity: 0.55, cellSize: 50, lineColor: "var(--border)" }}
         preview={
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={leaving ? { opacity: 1, y: 0, scale: 1.04 } : { opacity: 1, y: 0, scale: 1 }}
+          <m.div initial={{ opacity: 0, y: 40 }} animate={leaving ? { opacity: 1, y: 0, scale: 1.04 } : { opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: leaving ? 0.42 : 0.9, delay: leaving ? 0 : 0.25, ease: [0.2, 0.8, 0.2, 1] }}
             className="overflow-hidden rounded-xl border border-ink/10 bg-bg shadow-[0_40px_120px_-40px_rgba(139,124,246,0.45)]">
             <div className="flex items-center gap-3 border-b border-ink/6 bg-ink/2 px-4 py-2.5">
@@ -161,7 +161,7 @@ export function Overview() {
                 <span className="pointer-events-none absolute bottom-5 right-5 hidden text-[11px] text-ink-3 md:inline">blue route = A* reference path</span>
               )}
             </div>
-          </motion.div>
+          </m.div>
         }
       />
 
@@ -234,12 +234,12 @@ export function Overview() {
               {[...events].reverse().slice(0, 40).map((e) => {
                 const L = levelIcon[e.level];
                 return (
-                  <motion.li key={e.seq} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="flex items-start gap-3 px-4 py-2.5">
+                  <m.li key={e.seq} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="flex items-start gap-3 px-4 py-2.5">
                     <span className={clsx("mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-ink/4", L.cls)}><L.icon className="h-3.5 w-3.5" /></span>
                     <div className="min-w-0 flex-1 text-[12.5px] leading-5 text-ink-2">{e.message}</div>
                     <span className="mono shrink-0 rounded-md bg-ink/4 px-1.5 py-px text-[10px] uppercase text-ink-3">{e.category}</span>
                     <span className="mono w-16 shrink-0 text-right text-[10.5px] leading-5 text-ink-3">{clock(e.time)}</span>
-                  </motion.li>
+                  </m.li>
                 );
               })}
             </ol>
@@ -305,10 +305,10 @@ const DEEPER: { to: string; title: string; text: string; icon: typeof Info }[] =
 
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <motion.section className={className} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }}
+    <m.section className={className} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}>
       {children}
-    </motion.section>
+    </m.section>
   );
 }
 

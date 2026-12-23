@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowRight, Bot, CornerDownLeft, FlaskConical, Map as MapIcon, Play, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -80,9 +80,9 @@ export function CommandPalette() {
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[150] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
+        <m.div className="fixed inset-0 z-[150] flex items-start justify-center px-4 pt-[12vh]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
           <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={close} />
-          <motion.div role="dialog" aria-label="Command palette" className="panel relative w-full max-w-[620px] overflow-hidden shadow-2xl"
+          <m.div role="dialog" aria-label="Command palette" className="panel relative w-full max-w-[620px] overflow-hidden shadow-2xl"
             initial={{ y: -8, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={{ duration: 0.12 }}>
             <div className="flex items-center gap-3 border-b border-line px-4">
               <Search className="h-4 w-4 text-ink-3" />
@@ -113,8 +113,8 @@ export function CommandPalette() {
             <div className="flex gap-4 border-t border-line px-4 py-2 text-[10.5px] text-ink-3">
               <span><Kbd>↑</Kbd> <Kbd>↓</Kbd> navigate</span><span><Kbd>Enter</Kbd> run</span><span><Kbd>Ctrl</Kbd> <Kbd>K</Kbd> toggle</span>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

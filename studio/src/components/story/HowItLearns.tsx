@@ -5,7 +5,7 @@
  * learning curve in the last step is real validation data when an experiment has it.
  */
 import clsx from "clsx";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { AnimatePresence, m, useInView } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Experiment } from "../../lib/types";
 
@@ -73,11 +73,11 @@ function SenseScene({ still }: { still: boolean }) {
     <g>
       <Obstacles />
       {rays.map((r, i) => (
-        <motion.line key={i} x1={ROBOT.x} y1={ROBOT.y} x2={r.x} y2={r.y} stroke={VIOLET} strokeOpacity={0.55} strokeWidth={1.2}
+        <m.line key={i} x1={ROBOT.x} y1={ROBOT.y} x2={r.x} y2={r.y} stroke={VIOLET} strokeOpacity={0.55} strokeWidth={1.2}
           initial={{ pathLength: still ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: still ? 0 : i * 0.025 }} />
       ))}
       {rays.filter((r) => r.hit).map((r, i) => (
-        <motion.circle key={i} cx={r.x} cy={r.y} r={3.5} fill="var(--color-violet)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: still ? 0 : 0.6 + i * 0.03 }} />
+        <m.circle key={i} cx={r.x} cy={r.y} r={3.5} fill="var(--color-violet)" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: still ? 0 : 0.6 + i * 0.03 }} />
       ))}
       {!still && (
         <g>
@@ -103,7 +103,7 @@ function ObserveScene({ still }: { still: boolean }) {
       {rays.map((r, i) => {
         const h = (r.t / MAXR) * 200;
         return (
-          <motion.rect key={i} x={x0 + i * (bw + gap)} width={bw} rx={2} fill={VIOLET} fillOpacity={0.35 + 0.65 * (1 - r.t / MAXR)}
+          <m.rect key={i} x={x0 + i * (bw + gap)} width={bw} rx={2} fill={VIOLET} fillOpacity={0.35 + 0.65 * (1 - r.t / MAXR)}
             initial={{ y: base, height: 0 }} animate={{ y: base - h, height: h }} transition={{ duration: 0.7, delay: still ? 0 : i * 0.02 }} />
         );
       })}
@@ -111,7 +111,7 @@ function ObserveScene({ still }: { still: boolean }) {
         const i = 24 + j, h = e.v * 200;
         return (
           <g key={e.k}>
-            <motion.rect x={x0 + i * (bw + gap) + 8} width={bw} rx={2} fill={e.c} initial={{ y: base, height: 0 }} animate={{ y: base - h, height: h }} transition={{ duration: 0.7, delay: still ? 0 : 0.5 + j * 0.06 }} />
+            <m.rect x={x0 + i * (bw + gap) + 8} width={bw} rx={2} fill={e.c} initial={{ y: base, height: 0 }} animate={{ y: base - h, height: h }} transition={{ duration: 0.7, delay: still ? 0 : 0.5 + j * 0.06 }} />
             <text x={x0 + i * (bw + gap) + 8 + bw / 2} y={base + 16} fontSize={9.5} fill={INK3} textAnchor="middle" fontFamily="JetBrains Mono, monospace">{e.k}</text>
           </g>
         );
@@ -141,7 +141,7 @@ function DecideScene({ still }: { still: boolean }) {
     <g>
       {edges.map((e, i) => <line key={i} {...e} stroke="var(--color-ink)" strokeOpacity={0.045} />)}
       {!still && pulses.map((e, i) => (
-        <motion.circle key={i} r={2.6} fill={CYAN} initial={{ cx: e.x1, cy: e.y1, opacity: 0 }}
+        <m.circle key={i} r={2.6} fill={CYAN} initial={{ cx: e.x1, cy: e.y1, opacity: 0 }}
           animate={{ cx: [e.x1, e.x2], cy: [e.y1, e.y2], opacity: [0, 1, 0] }}
           transition={{ duration: 1.1, delay: (i % 6) * 0.35 + Math.floor(i / 6) * 0.18, repeat: Infinity, repeatDelay: 0.6, ease: "easeInOut" }} />
       ))}
@@ -155,7 +155,7 @@ function DecideScene({ still }: { still: boolean }) {
                 {li === 0 && i === 4 && <text x={L.x - 26} y={y + 4} fontSize={14} fill={INK3}>⋮</text>}
                 {li === 3 && (
                   <g>
-                    <motion.rect x={L.x + 16} y={y - 6} height={12} rx={2} fill={best ? VIOLET : "var(--color-line-strong)"} initial={{ width: 0 }} animate={{ width: q[i] * 50 }} transition={{ duration: 0.8, delay: still ? 0 : 0.3 + i * 0.1 }} />
+                    <m.rect x={L.x + 16} y={y - 6} height={12} rx={2} fill={best ? VIOLET : "var(--color-line-strong)"} initial={{ width: 0 }} animate={{ width: q[i] * 50 }} transition={{ duration: 0.8, delay: still ? 0 : 0.3 + i * 0.1 }} />
                     <text x={L.x + 16} y={y - 10} fontSize={9.5} fill={best ? "var(--color-ink)" : INK3} fontFamily="JetBrains Mono, monospace">{acts[i]}</text>
                   </g>
                 )}
@@ -186,19 +186,19 @@ function ActScene({ still }: { still: boolean }) {
     <g>
       <rect x={270} y={265} width={110} height={70} rx={6} className="story-obstacle" />
       <rect x={330} y={70} width={90} height={60} rx={6} className="story-obstacle" />
-      <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeOpacity={0.18} strokeWidth={34} strokeLinecap="round"
+      <m.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeOpacity={0.18} strokeWidth={34} strokeLinecap="round"
         initial={false} animate={{ d }} transition={{ duration: 0.5 }} />
-      <motion.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeWidth={2} strokeDasharray="6 5"
+      <m.path d={d} fill="none" stroke={blocked ? BAD : GOOD} strokeWidth={2} strokeDasharray="6 5"
         initial={false} animate={{ d }} transition={{ duration: 0.5 }} />
       <Robot x={r.x} y={r.y} />
       <g transform="translate(40,40)">
         <rect width={440} height={58} rx={10} fill="var(--color-ink)" fillOpacity={0.03} stroke="var(--color-ink)" strokeOpacity={0.08} />
         <text x={16} y={24} fontSize={12} fill={INK3} fontFamily="JetBrains Mono, monospace">policy → (v, ω) → SafetyLayer.filter()</text>
         <AnimatePresence mode="wait">
-          <motion.text key={String(blocked)} x={16} y={44} fontSize={13} fontFamily="JetBrains Mono, monospace" fill={blocked ? BAD : GOOD}
+          <m.text key={String(blocked)} x={16} y={44} fontSize={13} fontFamily="JetBrains Mono, monospace" fill={blocked ? BAD : GOOD}
             initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 44 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {blocked ? "✕ swept footprint hits obstacle → proximity_stop (v = 0)" : "✓ swept footprint clear → command executed"}
-          </motion.text>
+          </m.text>
         </AnimatePresence>
       </g>
       <text x={40} y={400} fontSize={10.5} fill={INK3}>band = robot footprint swept along the commanded arc (+5 cm margin)</text>
@@ -218,7 +218,7 @@ function LearnScene({ still, curve }: { still: boolean; curve: { x: number; y: n
       <g transform="translate(40,74)">
         <text y={0} fontSize={10.5} fill={INK3} fontFamily="JetBrains Mono, monospace">replay buffer</text>
         {Array.from({ length: 16 }).map((_, i) => (
-          <motion.rect key={i} x={i * 27} y={8} width={23} height={14} rx={3} fill={i === 15 ? VIOLET : "var(--color-line)"}
+          <m.rect key={i} x={i * 27} y={8} width={23} height={14} rx={3} fill={i === 15 ? VIOLET : "var(--color-line)"}
             initial={still ? false : { opacity: 0.3 }} animate={{ opacity: [0.35, 1, 0.35] }} transition={{ duration: 1.6, delay: i * 0.08, repeat: still ? 0 : Infinity }} />
         ))}
       </g>
@@ -230,7 +230,7 @@ function LearnScene({ still, curve }: { still: boolean; curve: { x: number; y: n
       ))}
       {path ? (
         <>
-          <motion.path d={path} fill="none" stroke={VIOLET} strokeWidth={2.5} strokeLinejoin="round" initial={{ pathLength: still ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease: "easeInOut" }} />
+          <m.path d={path} fill="none" stroke={VIOLET} strokeWidth={2.5} strokeLinejoin="round" initial={{ pathLength: still ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.6, ease: "easeInOut" }} />
           <text x={X0} y={Y0 + 22} fontSize={10.5} fill={INK3}>real validation success on unseen maps vs. training steps</text>
         </>
       ) : (
@@ -248,14 +248,14 @@ function StepCard({ step, index, onActive, active }: { step: Step; index: number
   useEffect(() => { if (inView) onActive(index); }, [inView, index, onActive]);
   return (
     <div ref={ref} className="flex min-h-[62vh] items-center py-8">
-      <motion.div animate={{ opacity: active ? 1 : 0.35, x: active ? 0 : 8 }} transition={{ duration: 0.4 }} className="max-w-[460px]">
+      <m.div animate={{ opacity: active ? 1 : 0.35, x: active ? 0 : 8 }} transition={{ duration: 0.4 }} className="max-w-[460px]">
         <div className="mono mb-3 text-[11px] tracking-[0.18em] text-violet">{step.kicker.toUpperCase()}</div>
         <h3 className="text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink">{step.title}</h3>
         <p className="mt-3 text-[14.5px] leading-relaxed text-ink-2">{step.text}</p>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {step.facts.map((f) => <span key={f} className="mono rounded-md border border-ink/7 bg-ink/3 px-2 py-1 text-[11px] text-ink-2">{f}</span>)}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -290,10 +290,10 @@ export function HowItLearns({ experiments, reduceMotion }: { experiments: Experi
           <div className="hero-shell relative flex h-[440px] items-center overflow-hidden rounded-2xl lg:h-full">
             <div className="absolute inset-0 bg-[linear-gradient(to_right,color-mix(in_oklab,var(--foreground)_4%,transparent)_1px,transparent_1px),linear-gradient(to_bottom,color-mix(in_oklab,var(--foreground)_4%,transparent)_1px,transparent_1px)] bg-[size:32px_32px]" />
             <AnimatePresence mode="wait">
-              <motion.svg key={active} viewBox="0 0 520 420" className="relative mx-auto h-full max-h-[560px] w-full"
+              <m.svg key={active} viewBox="0 0 520 420" className="relative mx-auto h-full max-h-[560px] w-full"
                 initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: 0.35 }}>
                 {scenes[active]}
-              </motion.svg>
+              </m.svg>
             </AnimatePresence>
             <div className="absolute left-5 top-5 flex items-center gap-2">
               {STEPS.map((s, i) => (
