@@ -6,7 +6,7 @@ from environment.world import World
 
 def world_to_dict(w):
     """Lossless (full float precision) so a saved world re-simulates bit-for-bit."""
-    return {
+    d = {
         "width": float(w.width), "height": float(w.height),
         "rects": np.asarray(w.static_rects, dtype=float).tolist(),
         "timed": np.asarray(w.timed, dtype=float).tolist(),
@@ -15,9 +15,15 @@ def world_to_dict(w):
         "start": [float(v) for v in w.start],
         "goal": [float(v) for v in w.goal],
     }
+    if getattr(w, "has_boxes", False):
+        d.update(boxes=np.asarray(w.boxes, dtype=float).tolist(), materials=list(w.materials),
+                 labels=list(w.labels), body_height=w.body_height, lidar_height=w.lidar_height)
+    return d
 
 
 def world_from_dict(d):
     return World(d["width"], d["height"], d.get("rects", []), tuple(d["start"]), tuple(d["goal"]),
                  movers=np.asarray(d.get("movers", []), dtype=np.float64).reshape(-1, 4),
-                 mover_radius=d.get("mover_radius", 0.2), timed=d.get("timed") or None)
+                 mover_radius=d.get("mover_radius", 0.2), timed=d.get("timed") or None,
+                 boxes=d.get("boxes"), materials=d.get("materials"), labels=d.get("labels"),
+                 body_height=d.get("body_height", 0.22), lidar_height=d.get("lidar_height", 0.18))

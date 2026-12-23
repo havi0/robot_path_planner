@@ -9,13 +9,25 @@ from environment.geometry import circle_hits_circles, circle_hits_rects, circle_
 
 
 class World:
-    def __init__(self, width, height, rects, start, goal, movers=None, mover_radius=0.2, timed=None):
+    def __init__(self, width, height, rects, start, goal, movers=None, mover_radius=0.2, timed=None,
+                 boxes=None, materials=None, labels=None, body_height=0.22, lidar_height=0.18):
         self.width, self.height = width, height
+        # Optional 3D boxes [xmin, ymin, zmin, xmax, ymax, zmax] (+ material, label). With boxes the
+        # static 2D obstacles are DERIVED: body rects (boxes overlapping [0, body_height]) for
+        # collision, LiDAR rects (solid boxes crossing lidar_height) for the scan plane.
+        self.body_height, self.lidar_height = float(body_height), float(lidar_height)
+        self.boxes = np.zeros((0, 6))
+        self.materials, self.labels = [], []
+        self._lidar_static = None
+        self.glass_rects = np.zeros((0, 4))
+        self.body_box_index = np.zeros(0, dtype=int)
         # timed rows: [xmin, ymin, xmax, ymax, t_on, t_off] - obstacles that exist only for
         # t_on <= t < t_off (temporary blockages). `rects` = static + currently active timed.
         self.timed = np.zeros((0, 6)) if timed is None else np.asarray(timed, dtype=np.float64).reshape(-1, 6)
         self.time = 0.0
         self.rects = rects
+        if boxes is not None and len(boxes):
+            self.set_boxes(boxes, materials, labels)
         self.start = start                    # (x, y, theta)
         self.goal = goal                      # (x, y)
         # movers rows: [x, y, vx, vy]
@@ -32,14 +44,39 @@ class World:
         self.static_rects = np.asarray(value, dtype=np.float64).reshape(-1, 4)
         self._refresh_active()
 
+    @property
+    def has_boxes(self):
+        return len(self.boxes) > 0
+
+    def set_boxes(self, boxes, materials=None, labels=None):
+        b = np.asarray(boxes, dtype=np.float64).reshape(-1, 6)
+        self.boxes = b
+        self.materials = list(materials) if materials is not None else ["solid"] * len(b)
+        self.labels = list(labels) if labels is not None else ["box"] * len(b)
+        glass = np.array([m == "glass" for m in self.materials], dtype=bool)
+        body = (b[:, 2] < self.body_height) & (b[:, 5] > 0)
+        plane = (b[:, 2] <= self.lidar_height) & (self.lidar_height <= b[:, 5])
+        self.body_box_index = np.flatnonzero(body)
+        self._lidar_static = b[plane & ~glass][:, [0, 1, 3, 4]].copy()
+        self.glass_rects = b[plane & glass][:, [0, 1, 3, 4]].copy()
+        self.rects = b[body][:, [0, 1, 3, 4]]
+
+    @property
+    def lidar_rects(self):
+        """What the LiDAR scan plane can hit. Without boxes this IS `rects` (old worlds unchanged)."""
+        return self._lidar_active if self._lidar_static is not None else self._active
+
     def _refresh_active(self):
         if len(self.timed) == 0:
             self._active = self.static_rects
             self._active_mask = None
+            self._lidar_active = self._lidar_static
             return
         mask = (self.timed[:, 4] <= self.time) & (self.time < self.timed[:, 5])
         self._active_mask = mask
         self._active = np.vstack([self.static_rects, self.timed[mask, :4]]) if mask.any() else self.static_rects
+        if self._lidar_static is not None:
+            self._lidar_active = np.vstack([self._lidar_static, self.timed[mask, :4]]) if mask.any() else self._lidar_static
 
     def advance_time(self, dt):
         self.time += dt
