@@ -155,7 +155,9 @@ def run_episode(cfg, method, map_seed, use_safety=False, density=None, sensor_no
     if bumper:
         from navigation.bumper import BumpReaction
         controller.core.bumper = BumpReaction(cfg.bumper, cfg.robot.control_dt)
-    rr = controller.run(goal, cfg.training.max_episode_steps, on_step=on_step, policy_context=context)
+    from scenarios.places import place_step_limit
+    rr = controller.run(goal, place_step_limit(world, cfg.training.max_episode_steps), on_step=on_step,
+                        policy_context=context)
     return EpisodeMetrics(outcome=rr.outcome, steps=rr.steps, path_length=rr.path_length,
                           inference_ms=rr.mean_inference_ms,
                           safety_interventions=rr.safety_interventions, **common)

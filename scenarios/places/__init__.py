@@ -49,6 +49,15 @@ OBJECT_TARGETS = {
 OBJECT_REACH = 0.5            # success = robot centre within this distance of the object's footprint
 
 
+def place_step_limit(world, base_steps, ref_width=6.0, ref_height=6.0):
+    """Episode step limit for a 3D place: scaled by its diagonal vs the training map's (6 x 6 m),
+    so a 20 x 14 m warehouse gets ~2.9x the steps. Old 2D worlds keep `base_steps`."""
+    import math
+    if not getattr(world, "has_boxes", False):
+        return int(base_steps)
+    return int(math.ceil(base_steps * max(1.0, math.hypot(world.width, world.height) / math.hypot(ref_width, ref_height))))
+
+
 def _rect_dist(x, y, r):
     return float(np.hypot(x - np.clip(x, r[0], r[2]), y - np.clip(y, r[1], r[3])))
 

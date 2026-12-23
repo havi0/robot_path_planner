@@ -84,6 +84,15 @@ class ShieldReq(BaseModel):
     enabled: bool
 
 
+class PlaceReq(BaseModel):
+    name: str
+    seed: int = 1
+    difficulty: str = "normal"
+    task: str = "point"
+    target_label: Optional[str] = None
+    camera_assist: bool = False
+
+
 class ShieldModeReq(BaseModel):
     mode: str
 
@@ -399,6 +408,32 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
     def sim_start(req: PointReq, request: Request):
         svc(request, "sim").set_start(req.x, req.y, req.theta)
         return {"ok": True}
+
+    @app.get("/api/places")
+    def places_list():
+        from scenarios.places import OBJECT_TARGETS, PLACES
+        return {"places": [{"name": n, "title": p["title"], "size": list(p["size"]), "palette": p["palette"],
+                            "targets": OBJECT_TARGETS.get(n, [])} for n, p in PLACES.items()],
+                "difficulties": ["easy", "normal", "hard"]}
+
+    @app.post("/api/sim/place")
+    def sim_place(req: PlaceReq, request: Request):
+        from scenarios.places import DIFFICULTY, PLACES
+        if req.name not in PLACES:
+            raise HTTPException(400, f"unknown place {req.name!r}")
+        if req.difficulty not in DIFFICULTY:
+            raise HTTPException(400, f"unknown difficulty {req.difficulty!r}")
+        if req.task not in ("point", "object"):
+            raise HTTPException(400, f"unknown task {req.task!r}")
+        try:
+            return svc(request, "sim").load_place(req.name, req.seed, req.difficulty, req.task,
+                                                  req.target_label, req.camera_assist)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from None
+
+    @app.get("/api/sim/world3d")
+    def sim_world3d(request: Request):
+        return svc(request, "sim").world3d()
 
     @app.post("/api/sim/obstacles")
     def sim_obstacles(req: ObstacleReq, request: Request):

@@ -129,9 +129,14 @@ class SimSession:
         on = getattr(self, "bumper", False)
         cfg.bumper["enabled"] = on
         cfg.safety["bumper_creep_speed"] = cfg.bumper.creep_speed if on else 0.0
+        bw = getattr(self, "base_world", None)
+        if bw is not None and getattr(bw, "has_boxes", False):      # 3D places: bigger maps, more steps
+            from scenarios.places import place_step_limit
+            cfg.training.max_episode_steps = place_step_limit(bw, self.base_cfg.training.max_episode_steps)
         return cfg
 
     def _build_world(self, seed):
+        self.base_world = None                # a random 2D map: drop any 3D place (and its step limit)
         self.cfg = self._cfg()
         self.env = NavigationEnv(self.cfg, mode="eval", use_safety=True)
         self._use_model_observation()
@@ -185,6 +190,8 @@ class SimSession:
         self.env.core.bumper = BumpReaction(self.cfg.bumper, self.cfg.robot.control_dt) if getattr(self, "bumper", False) else None
         self.obs, _ = self.env.reset(options={"map_seed": int(self.config["seed"]), "world": world})
         self.env.core.safety = self.env.safety if self.shield else None
+        self.env.backend.camera_assist = bool(getattr(self, "camera_assist", False))
+        self._depth_cache = None
         self.policy = self._make_policy()
         self.planned_path = []
         self.plan_info = None
@@ -464,13 +471,63 @@ class SimSession:
         with self.lock:
             w = world_from_dict(world_dict)
             self.config.update(width=w.width, height=w.height, dynamic_obstacles=len(w.movers))
+            self.base_world = w
             self.cfg = self._cfg()
             self.env = NavigationEnv(self.cfg, mode="eval", use_safety=True)
             self._use_model_observation()
-            self.base_world = w
             self.scenario_meta = scenario_meta
             self.world_version += 1
             self._reset_episode()
+
+    def load_place(self, name, seed=1, difficulty="normal", task="point", target_label=None, camera_assist=False):
+        """Generate a real-life 3D place and run it in the live simulator."""
+        from scenarios.io import world_to_dict as _w2d
+        from scenarios.places import generate_place
+        w = generate_place(name, int(seed), difficulty, robot_radius=self.cfg.robot.radius, task=task,
+                           target_label=target_label, goal_radius=self.cfg.world.goal_radius)
+        self.camera_assist = bool(camera_assist)
+        d = _w2d(w)
+        d["place"] = dict(w.place)
+        self.load_world(d, {"id": f"place:{name}:{seed}:{difficulty}", "type": "place", "name": w.place["name"]})
+        self.events.emit("info", "simulation", f"Loaded {name.replace('_', ' ')} ({difficulty}, seed {seed})")
+        return d
+
+    def world3d(self):
+        from scenarios.io import world_to_dict as _w2d
+        with self.lock:
+            d = _w2d(self.base_world)
+            return {"world_version": self.world_version, "world": d,
+                    "place": getattr(self.base_world, "place", None)}
+
+    def _depth_snapshot(self, world, p):
+        """Depth + label image for the studio side panel (3D worlds only, at most 5 per second)."""
+        if not getattr(world, "has_boxes", False):
+            return None
+        import base64
+        now = time.perf_counter()
+        cache = getattr(self, "_depth_cache", None)
+        if cache and now - cache[0] < 0.2:
+            return cache[1]
+        backend = self.env.backend
+        frame = backend.last_depth if backend.camera_assist and backend.last_depth is not None else None
+        if frame is None:
+            from sensors.depth_camera import DepthCamera
+            if getattr(self, "_camera", None) is None:
+                self._camera = DepthCamera(**dict(self.cfg.sensor.get("camera") or {}))
+            frame = self._camera.render(world, p.x, p.y, p.theta)
+        cam = self.cfg.sensor.get("camera") or {}
+        lo, hi = float(cam.get("min_range", 0.2)), float(cam.get("max_range", 4.0))
+        dep = np.where(np.isfinite(frame.depth), np.clip((frame.depth - lo) / (hi - lo), 0, 1) * 254, 255).astype(np.uint8)
+        names = ["none", "person"] + sorted(set(world.labels))
+        idx = {n: i for i, n in enumerate(names)}
+        lut = np.array([idx[n] for n in world.labels], dtype=np.uint8)
+        lab = frame.label.astype(np.int64)
+        out = np.where(lab >= 0, lut[np.clip(lab, 0, len(lut) - 1)], np.where(lab == -2, 1, 0)).astype(np.uint8)
+        snap = {"width": int(frame.depth.shape[1]), "height": int(frame.depth.shape[0]), "min_range": lo, "max_range": hi,
+                "depth": base64.b64encode(dep.tobytes()).decode(), "labels": base64.b64encode(out.tobytes()).decode(),
+                "label_names": names}
+        self._depth_cache = (now, snap)
+        return snap
 
     # ------------------------------------------------------------ robot selection
     def select_robot(self, robot_id, custom=None, regenerate=False):
@@ -630,6 +687,10 @@ class SimSession:
                 "reference_path": [[round(x, 4), round(y, 4)] for x, y in self.reference_path],
                 "collisions": [list(c) for c in self.collisions],
                 "collision_cause": self.rec_collision,
+                "blind_spot": (self.env.backend.collision_info or {}).get("blind_spot") if self.env.backend.collided else None,
+                "world3d": bool(getattr(world, "has_boxes", False)),
+                "camera_assist": bool(getattr(self, "camera_assist", False)),
+                "depth": self._depth_snapshot(world, p),
                 "interventions": self.rec_interventions,
                 "reward_terms": self.rec_terms,
                 "telemetry": {
