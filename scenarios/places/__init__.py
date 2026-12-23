@@ -1,0 +1,212 @@
+"""Real-life indoor places for 3D LiDAR navigation research.
+
+generate_place(name, seed, difficulty) -> World with 3D boxes, rooms, people on routes, and a
+start and goal in different rooms that the robot's footprint can always reach.
+
+Difficulty: easy = less clutter, no people, no glass, 0.9 m doorways; normal = clutter, 2 people,
+glass; hard = 1.6x clutter, 5 people, glass, 0.7 m doorways.
+"""
+from collections import deque
+
+import numpy as np
+
+from scenarios.places.builder import Layout
+
+DIFFICULTY = {
+    "easy": {"clutter": 0.5, "people": 0, "glass": False, "door": 0.9},
+    "normal": {"clutter": 1.0, "people": 2, "glass": True, "door": 0.9},
+    "hard": {"clutter": 1.6, "people": 5, "glass": True, "door": 0.7},
+}
+PERSON_RADIUS = 0.25
+GRID = 0.1
+
+
+from scenarios.places import home, public, work  # noqa: E402
+
+PLACES = {
+    "apartment": dict(size=(10, 8), title="Apartment", palette="home", build=home.apartment),
+    "house": dict(size=(14, 10), title="Family house", palette="home", build=home.house),
+    "warehouse": dict(size=(20, 14), title="Warehouse", palette="warehouse", build=work.warehouse),
+    "hospital_ward": dict(size=(18, 10), title="Hospital ward", palette="hospital", build=public.hospital_ward),
+    "office": dict(size=(16, 12), title="Office", palette="office", build=work.office),
+    "restaurant": dict(size=(14, 10), title="Restaurant", palette="restaurant", build=public.restaurant),
+    "supermarket": dict(size=(18, 12), title="Supermarket", palette="supermarket", build=public.supermarket),
+    "classroom": dict(size=(10, 8), title="Classroom", palette="school", build=work.classroom),
+}
+
+
+# ---------- grids ----------
+def blocked_grid(width, height, rects, inflation, res=GRID):
+    """True = a disc of radius `inflation` centred in the cell touches a rect or the boundary."""
+    nx, ny = int(np.ceil(width / res)), int(np.ceil(height / res))
+    xs, ys = (np.arange(nx) + 0.5) * res, (np.arange(ny) + 0.5) * res
+    occ = np.zeros((ny, nx), dtype=bool)
+    occ[:, (xs < inflation) | (xs > width - inflation)] = True
+    occ[(ys < inflation) | (ys > height - inflation), :] = True
+    for x0, y0, x1, y1 in rects:
+        i0, i1 = max(0, int((x0 - inflation) / res)), min(nx, int(np.ceil((x1 + inflation) / res)))
+        j0, j1 = max(0, int((y0 - inflation) / res)), min(ny, int(np.ceil((y1 + inflation) / res)))
+        if i0 >= i1 or j0 >= j1:
+            continue
+        X, Y = np.meshgrid(xs[i0:i1], ys[j0:j1])
+        dx, dy = np.clip(X, x0, x1) - X, np.clip(Y, y0, y1) - Y
+        occ[j0:j1, i0:i1] |= dx * dx + dy * dy <= inflation * inflation
+    return occ
+
+
+def _cell(p, shape, res=GRID):
+    return (min(max(int(p[1] / res), 0), shape[0] - 1), min(max(int(p[0] / res), 0), shape[1] - 1))
+
+
+def _bfs(occ, a):
+    """Distance-free BFS from cell a; returns parent map (-1 = unreached) as flat index array."""
+    ny, nx = occ.shape
+    parent = np.full(ny * nx, -1, dtype=np.int64)
+    if occ[a]:
+        return parent
+    s = a[0] * nx + a[1]
+    parent[s] = s
+    q = deque([s])
+    flat = occ.ravel()
+    while q:
+        c = q.popleft()
+        cy, cx = divmod(c, nx)
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = cy + dy, cx + dx
+            if 0 <= yy < ny and 0 <= xx < nx:
+                n = yy * nx + xx
+                if parent[n] < 0 and not flat[n]:
+                    parent[n] = c
+                    q.append(n)
+    return parent
+
+
+def robot_grid(world, robot_radius):
+    return blocked_grid(world.width, world.height, world.static_rects, robot_radius + 0.02)
+
+
+def place_reachable(world, robot_radius):
+    occ = robot_grid(world, robot_radius)
+    par = _bfs(occ, _cell(world.start, occ.shape))
+    g = _cell(world.goal, occ.shape)
+    return bool(par[g[0] * occ.shape[1] + g[1]] >= 0)
+
+
+def _path(parent, nx, b, res=GRID):
+    """Cells from the BFS root to b, as (x, y) points every ~0.8 m, plus corners."""
+    c = b[0] * nx + b[1]
+    if parent[c] < 0:
+        return None
+    cells = [c]
+    while parent[c] != c:
+        c = int(parent[c])
+        cells.append(c)
+    cells.reverse()
+    pts = [((cc % nx + 0.5) * res, (cc // nx + 0.5) * res) for cc in cells]
+    keep = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        (ax, ay), (bx, by), (cx, cy) = pts[i - 1], pts[i], pts[i + 1]
+        corner = (bx - ax, by - ay) != (cx - bx, cy - by)
+        if corner or np.hypot(bx - keep[-1][0], by - keep[-1][1]) >= 0.8:
+            keep.append(pts[i])
+    keep.append(pts[-1])
+    return keep
+
+
+def _free_point_in(rect, occ, rng, margin=0.3, tries=200):
+    x0, y0, x1, y1 = rect
+    for _ in range(tries):
+        p = (rng.uniform(x0 + margin, x1 - margin), rng.uniform(y0 + margin, y1 - margin))
+        if not occ[_cell(p, occ.shape)]:
+            return p
+    return None
+
+
+# ---------- generation ----------
+def generate_place(name, seed, difficulty="normal", robot_radius=0.15, max_tries=40,
+                   body_height=0.22, lidar_height=0.18):
+    if name not in PLACES:
+        raise ValueError(f"unknown place {name!r}; choose from {sorted(PLACES)}")
+    if difficulty not in DIFFICULTY:
+        raise ValueError(f"unknown difficulty {difficulty!r}; choose from {list(DIFFICULTY)}")
+    spec, D = PLACES[name], DIFFICULTY[difficulty]
+    for k in range(max_tries):
+        rng = np.random.default_rng(int(seed) + 1000 * k)
+        L = Layout(*spec["size"])
+        spec["build"](L, rng, D)
+        w = L.to_world((0, 0, 0), (0, 0), body_height=body_height, lidar_height=lidar_height)
+        if _place_start_goal(w, rng, robot_radius) and _add_people(w, rng, D["people"]):
+            w.place = {"name": name, "seed": int(seed), "difficulty": difficulty}
+            return w
+    raise RuntimeError(f"could not build a reachable {name} (seed {seed}, {difficulty})")
+
+
+def _place_start_goal(w, rng, robot_radius):
+    occ = blocked_grid(w.width, w.height, w.static_rects, robot_radius + 0.05)
+    rooms = [r for r in w.rooms if r.get("walkable", True)]
+    order = rng.permutation(len(rooms))
+    for i in order[:4]:
+        s = _free_point_in(rooms[i]["rect"], occ, rng)
+        if s is None:
+            continue
+        par = _bfs(occ, _cell(s, occ.shape))
+        others = [j for j in rng.permutation(len(rooms)) if j != i]
+        for j in others:
+            for _ in range(15):
+                g = _free_point_in(rooms[j]["rect"], occ, rng, tries=40)
+                if g is None:
+                    break
+                c = _cell(g, occ.shape)
+                if par[c[0] * occ.shape[1] + c[1]] >= 0 and np.hypot(g[0] - s[0], g[1] - s[1]) >= 3.0:
+                    w.start = (float(s[0]), float(s[1]), float(rng.uniform(-np.pi, np.pi)))
+                    w.goal = (float(g[0]), float(g[1]))
+                    w.start_room, w.goal_room = rooms[i]["name"], rooms[j]["name"]
+                    return True
+    return False
+
+
+def _add_people(w, rng, n):
+    """n people, each walking a loop through 3 points in different rooms on a collision-free
+    route (planned around everything up to head height)."""
+    if n == 0:
+        w.movers = np.zeros((0, 4))
+        w.mover_radius = PERSON_RADIUS
+        return True
+    b = w.boxes
+    tall = b[(b[:, 2] < 1.6) & (b[:, 5] > 0)][:, [0, 1, 3, 4]]
+    occ = blocked_grid(w.width, w.height, tall, PERSON_RADIUS + 0.05)
+    movers, routes = [], []
+    rooms = w.rooms
+    for _ in range(n * 6):
+        if len(movers) == n:
+            break
+        picks = rng.choice(len(rooms), size=min(3, len(rooms)), replace=False)
+        pts = [_free_point_in(rooms[i]["rect"], occ, rng) for i in picks]
+        if any(p is None for p in pts):
+            continue
+        if np.hypot(pts[0][0] - w.start[0], pts[0][1] - w.start[1]) < 1.5:
+            continue
+        route = []
+        ok = True
+        for a, c in zip(pts, pts[1:] + pts[:1]):
+            par = _bfs(occ, _cell(a, occ.shape))
+            seg = _path(par, occ.shape[1], _cell(c, occ.shape))
+            if seg is None:
+                ok = False
+                break
+            route.extend(seg[1:])
+        if not ok or not route:
+            continue
+        speed = float(rng.uniform(0.3, 0.6))
+        x, y = pts[0]
+        dx, dy = route[0][0] - x, route[0][1] - y
+        d = max(np.hypot(dx, dy), 1e-9)
+        movers.append([x, y, dx / d * speed, dy / d * speed])
+        routes.append([(float(px), float(py)) for px, py in route])
+    if len(movers) < n:
+        return False
+    w.movers = np.asarray(movers, dtype=np.float64)
+    w.mover_radius = PERSON_RADIUS
+    w.mover_routes = routes
+    w._route_idx = [0] * n
+    return True

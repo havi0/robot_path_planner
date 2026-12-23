@@ -219,3 +219,53 @@ class Layout:
         if mover_routes is not None:
             w.mover_routes = mover_routes
         return w
+
+
+# ---------- placement helpers used by the place modules ----------
+def spot(L, rect, w, d, rng, gap=0.55, margin=0.15, tries=60, keepout=()):
+    """A centre for a w x d piece inside rect, not within `gap` of other furniture or door zones."""
+    x0, y0, x1, y1 = rect
+    if x1 - x0 < w + 2 * margin or y1 - y0 < d + 2 * margin:
+        return None
+    boxes = np.array([bx for bx, lab in zip(L.boxes, L.labels) if lab not in ("wall", "glass_wall")]).reshape(-1, 6)
+    zones = list(getattr(L, "keepout", [])) + list(keepout)
+    for _ in range(tries):
+        cx = rng.uniform(x0 + margin + w / 2, x1 - margin - w / 2)
+        cy = rng.uniform(y0 + margin + d / 2, y1 - margin - d / 2)
+        a = (cx - w / 2 - gap, cy - d / 2 - gap, cx + w / 2 + gap, cy + d / 2 + gap)
+        if len(boxes) and ((boxes[:, 0] < a[2]) & (boxes[:, 3] > a[0]) & (boxes[:, 1] < a[3]) & (boxes[:, 4] > a[1])).any():
+            continue
+        if any(zx0 < cx + w / 2 and zx1 > cx - w / 2 and zy0 < cy + d / 2 and zy1 > cy - d / 2 for zx0, zy0, zx1, zy1 in zones):
+            continue
+        return cx, cy
+    return None
+
+
+def door_walls(L, x0, y0, x1, y1, doors, **kw):
+    """Wall with doorways that also keeps furniture 0.9 m clear of each doorway."""
+    L.wall(x0, y0, x1, y1, doors=doors, **kw)
+    if not hasattr(L, "keepout"):
+        L.keepout = []
+    horizontal = abs(y1 - y0) < 1e-9
+    for s, wd in doors:
+        if horizontal:
+            L.keepout.append((s - 0.2, y0 - 0.9, s + wd + 0.2, y0 + 0.9))
+        else:
+            L.keepout.append((x0 - 0.9, s - 0.2, x0 + 0.9, s + wd + 0.2))
+
+
+def scatter(L, rect, rng, count, items):
+    """Place `count` small items (method name, w, d) at random free spots in rect."""
+    for _ in range(int(round(count))):
+        fn, w, d = items[int(rng.integers(len(items)))]
+        p = spot(L, rect, w, d, rng, gap=0.45)
+        if p is not None:
+            getattr(L, fn)(*p)
+
+
+def toy(L, cx, cy):
+    """A toy / shoebox on the floor: 0.25 x 0.2 x 0.08 (below the scan plane)."""
+    L._centred(cx, cy, 0.25, 0.2, 0, 0.08, "toy")
+
+
+Layout.toy = toy

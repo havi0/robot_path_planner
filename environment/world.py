@@ -104,6 +104,9 @@ class World:
         """Advance world time (timed obstacles) and move dynamic obstacles; movers
         bounce off walls and obstacles."""
         self.advance_time(dt)
+        if self.mover_routes:
+            self._follow_routes(dt)
+            return
         r = self.mover_radius
         for m in self.movers:
             for axis in (0, 1):
@@ -113,6 +116,33 @@ class World:
                         circle_hits_rects(m[0], m[1], r, self.rects):
                     m[axis] = old
                     m[2 + axis] *= -1
+
+    def _follow_routes(self, dt):
+        """3D places: people walk their waypoint loop (routes are planned collision-free)."""
+        idx = getattr(self, "_route_idx", None)
+        if idx is None or len(idx) != len(self.movers):
+            idx = self._route_idx = [0] * len(self.movers)
+        for i, m in enumerate(self.movers):
+            route = self.mover_routes[i]
+            if not route:
+                continue
+            speed = math.hypot(m[2], m[3])
+            step = speed * dt
+            while step > 1e-12:
+                tx, ty = route[idx[i] % len(route)]
+                d = math.hypot(tx - m[0], ty - m[1])
+                if d <= step:
+                    m[0], m[1] = tx, ty
+                    step -= d
+                    idx[i] = (idx[i] + 1) % len(route)
+                    if d < 1e-9 and len(route) == 1:
+                        break
+                else:
+                    ux, uy = (tx - m[0]) / d, (ty - m[1]) / d
+                    m[0] += ux * step
+                    m[1] += uy * step
+                    m[2], m[3] = ux * speed, uy * speed
+                    step = 0.0
 
     def occupancy_grid(self, resolution, inflation=0.0):
         """Boolean grid (rows = y, cols = x); True = blocked for a robot centre.
