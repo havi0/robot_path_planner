@@ -13,7 +13,9 @@ interface Summary {
   route_guide: { maps_per_type: number; rows: RouteRow[]; all: Omit<RouteRow, "kind"> | null } | null;
   moving: { protocol: string; target_collision: number; moving: MovingRow[]; static: MovingRow[] } | null;
   ablation: { rows: AblationRow[]; seeds: number } | null;
+  worlds?: { episodes: number; places: number | null; seeds: number | null; lidar: WorldsCond; camera: WorldsCond } | null;
 }
+interface WorldsCond { success: number; collision: number; blind: number; seen: number; blind_spot: { above: number; below: number; glass: number } }
 
 const BEFORE = "var(--color-ink-3)";   // context (before)
 const AFTER = "var(--color-violet)";    // series 1 (after)
@@ -99,6 +101,32 @@ export function KeyResults() {
         {mvOld && mvNew && <Hero label="Collisions with moving obstacles" before={pc(mvOld.collision, 1)} after={pc(mvNew.collision, 1)} better="down" note={`Improved safety shield · ${mvNew.episodes} episodes · target ≤ ${pc(s.moving?.target_collision)}`} />}
         {base && best && <Hero label="AI alone: success rate" before={pc(base.raw_success)} after={pc(best.raw_success)} note={`Better training · ${best.episodes} episodes over ${s.ablation?.seeds} training seeds`} />}
       </div>
+
+      {s.worlds && (() => {
+        const w = s.worlds!;
+        const row = (name: string, c: WorldsCond, color: string) => (
+          <div className="grid grid-cols-[130px_1fr_auto] items-center gap-3" title={`${name}: ${pc(c.success, 1)} success, ${c.blind} blind-spot crashes (above ${c.blind_spot.above}, below ${c.blind_spot.below}, glass ${c.blind_spot.glass}), ${c.seen} crashes into things the LiDAR saw`}>
+            <div className="text-[12px] text-ink-2">{name}</div>
+            <div className="flex items-center gap-2">
+              <div className="h-[9px] rounded-r-[4px]" style={{ width: `calc(${Math.max(c.success * 100, 0.5)}% - 40px)`, background: color }} />
+              <span className="mono text-[11px] text-ink-2">{pc(c.success, 1)}</span>
+            </div>
+            <div className="mono text-[11px] text-ink-3">{c.blind} blind-spot · {c.seen} other crashes</div>
+          </div>
+        );
+        return (
+          <Panel eyebrow="3D Worlds" title="Real-life places: LiDAR only vs LiDAR + depth camera">
+            <div className="space-y-2.5">
+              {row("LiDAR only", w.lidar, BEFORE)}
+              {row("LiDAR + camera", w.camera, AFTER)}
+            </div>
+            <div className="mt-3 text-[11.5px] text-ink-3">
+              Success rate · {w.episodes} episodes each{w.places ? ` across ${w.places} places` : ""} (homes, warehouse, hospital, office, restaurant, shop, classroom), easy to hard.
+              A blind-spot crash hits something the flat LiDAR scan can't see: above it (table tops, rack beams), below it (pallets, toys) or glass. <Link to="/worlds" className="text-violet underline">Open 3D Worlds</Link>
+            </div>
+          </Panel>
+        );
+      })()}
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         {rg && (

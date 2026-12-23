@@ -1,0 +1,9814 @@
+{
+ "config": {
+  "model": "models/dqn.pt",
+  "seeds": 20,
+  "seed_base": 8000000,
+  "places": [
+   "apartment",
+   "house",
+   "warehouse",
+   "hospital_ward",
+   "office",
+   "restaurant",
+   "supermarket",
+   "classroom"
+  ],
+  "difficulties": [
+   "easy",
+   "normal",
+   "hard"
+  ],
+  "system": "DQN + recovery + shield + route guide + bumper",
+  "seconds": 824.0
+ },
+ "rows": [
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.8,
+   "success_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "collision": 0.15,
+   "collision_ci": [
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 2,
+    "glass": 0
+   }
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.9,
+   "success_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "collision": 0.05,
+   "collision_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.55,
+   "success_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "collision": 0.45,
+   "collision_ci": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "timeout": 0.0,
+   "seen": 5,
+   "blind_spot": {
+    "above": 0,
+    "below": 2,
+    "glass": 2
+   }
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.35,
+   "success_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "collision": 0.6,
+   "collision_ci": [
+    0.3865779423152061,
+    0.7811960325858074
+   ],
+   "timeout": 0.05,
+   "seen": 11,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.05,
+   "success_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "collision": 0.85,
+   "collision_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "timeout": 0.1,
+   "seen": 11,
+   "blind_spot": {
+    "above": 3,
+    "below": 1,
+    "glass": 2
+   }
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.0,
+   "success_ci": [
+    0.0,
+    0.16113012549493322
+   ],
+   "collision": 0.95,
+   "collision_ci": [
+    0.7638641064874331,
+    0.9911187805671268
+   ],
+   "timeout": 0.05,
+   "seen": 18,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.9,
+   "success_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "collision": 0.1,
+   "collision_ci": [
+    0.027865893984153206,
+    0.30103820641179335
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 2,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.9,
+   "success_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "collision": 0.05,
+   "collision_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.5,
+   "success_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "collision": 0.3,
+   "collision_ci": [
+    0.14547527396899385,
+    0.5189767762289793
+   ],
+   "timeout": 0.2,
+   "seen": 3,
+   "blind_spot": {
+    "above": 0,
+    "below": 3,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.5,
+   "success_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "collision": 0.25,
+   "collision_ci": [
+    0.11186005278940309,
+    0.4687050099580636
+   ],
+   "timeout": 0.25,
+   "seen": 5,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.25,
+   "success_ci": [
+    0.11186005278940309,
+    0.4687050099580636
+   ],
+   "collision": 0.5,
+   "collision_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "timeout": 0.25,
+   "seen": 9,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.1,
+   "success_ci": [
+    0.027865893984153206,
+    0.30103820641179335
+   ],
+   "collision": 0.65,
+   "collision_ci": [
+    0.43285051021946463,
+    0.8188104521320554
+   ],
+   "timeout": 0.25,
+   "seen": 13,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.65,
+   "success_ci": [
+    0.43285051021946463,
+    0.8188104521320554
+   ],
+   "collision": 0.35,
+   "collision_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 6,
+    "glass": 0
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.7,
+   "success_ci": [
+    0.4810232237710206,
+    0.854524726031006
+   ],
+   "collision": 0.2,
+   "collision_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "timeout": 0.1,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 3,
+    "glass": 0
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.2,
+   "success_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "collision": 0.8,
+   "collision_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "timeout": 0.0,
+   "seen": 2,
+   "blind_spot": {
+    "above": 3,
+    "below": 6,
+    "glass": 5
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.4,
+   "success_ci": [
+    0.21880396741419272,
+    0.613422057684794
+   ],
+   "collision": 0.6,
+   "collision_ci": [
+    0.3865779423152061,
+    0.7811960325858074
+   ],
+   "timeout": 0.0,
+   "seen": 7,
+   "blind_spot": {
+    "above": 2,
+    "below": 0,
+    "glass": 3
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.1,
+   "success_ci": [
+    0.027865893984153206,
+    0.30103820641179335
+   ],
+   "collision": 0.9,
+   "collision_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "timeout": 0.0,
+   "seen": 2,
+   "blind_spot": {
+    "above": 6,
+    "below": 3,
+    "glass": 7
+   }
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.2,
+   "success_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "collision": 0.8,
+   "collision_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "timeout": 0.0,
+   "seen": 10,
+   "blind_spot": {
+    "above": 1,
+    "below": 0,
+    "glass": 5
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.85,
+   "success_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "collision": 0.15,
+   "collision_ci": [
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 3,
+    "glass": 0
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.95,
+   "success_ci": [
+    0.7638641064874331,
+    0.9911187805671268
+   ],
+   "collision": 0.05,
+   "collision_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.55,
+   "success_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "collision": 0.45,
+   "collision_ci": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "timeout": 0.0,
+   "seen": 5,
+   "blind_spot": {
+    "above": 0,
+    "below": 3,
+    "glass": 1
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.75,
+   "success_ci": [
+    0.5312949900419365,
+    0.888139947210597
+   ],
+   "collision": 0.25,
+   "collision_ci": [
+    0.11186005278940309,
+    0.4687050099580636
+   ],
+   "timeout": 0.0,
+   "seen": 5,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.3,
+   "success_ci": [
+    0.14547527396899385,
+    0.5189767762289793
+   ],
+   "collision": 0.7,
+   "collision_ci": [
+    0.4810232237710206,
+    0.854524726031006
+   ],
+   "timeout": 0.0,
+   "seen": 9,
+   "blind_spot": {
+    "above": 0,
+    "below": 5,
+    "glass": 0
+   }
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.3,
+   "success_ci": [
+    0.14547527396899385,
+    0.5189767762289793
+   ],
+   "collision": 0.7,
+   "collision_ci": [
+    0.4810232237710206,
+    0.854524726031006
+   ],
+   "timeout": 0.0,
+   "seen": 14,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.45,
+   "success_ci": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "collision": 0.55,
+   "collision_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 11,
+    "glass": 0
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.85,
+   "success_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "collision": 0.1,
+   "collision_ci": [
+    0.027865893984153206,
+    0.30103820641179335
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 2,
+    "glass": 0
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.2,
+   "success_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "collision": 0.8,
+   "collision_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "timeout": 0.0,
+   "seen": 2,
+   "blind_spot": {
+    "above": 0,
+    "below": 9,
+    "glass": 5
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.35,
+   "success_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "collision": 0.55,
+   "collision_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "timeout": 0.1,
+   "seen": 5,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 6
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.15,
+   "success_ci": [
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "collision": 0.85,
+   "collision_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "timeout": 0.0,
+   "seen": 2,
+   "blind_spot": {
+    "above": 0,
+    "below": 12,
+    "glass": 3
+   }
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.15,
+   "success_ci": [
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "collision": 0.85,
+   "collision_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "timeout": 0.0,
+   "seen": 10,
+   "blind_spot": {
+    "above": 0,
+    "below": 3,
+    "glass": 4
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.9,
+   "success_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "collision": 0.05,
+   "collision_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.9,
+   "success_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "collision": 0.05,
+   "collision_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "timeout": 0.05,
+   "seen": 0,
+   "blind_spot": {
+    "above": 0,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.55,
+   "success_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "collision": 0.45,
+   "collision_ci": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "timeout": 0.0,
+   "seen": 7,
+   "blind_spot": {
+    "above": 1,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.5,
+   "success_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "collision": 0.5,
+   "collision_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "timeout": 0.0,
+   "seen": 10,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.4,
+   "success_ci": [
+    0.21880396741419272,
+    0.613422057684794
+   ],
+   "collision": 0.5,
+   "collision_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "timeout": 0.1,
+   "seen": 8,
+   "blind_spot": {
+    "above": 1,
+    "below": 0,
+    "glass": 1
+   }
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.35,
+   "success_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "collision": 0.6,
+   "collision_ci": [
+    0.3865779423152061,
+    0.7811960325858074
+   ],
+   "timeout": 0.05,
+   "seen": 11,
+   "blind_spot": {
+    "above": 0,
+    "below": 0,
+    "glass": 1
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.5,
+   "success_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "collision": 0.5,
+   "collision_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 3,
+    "below": 7,
+    "glass": 0
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.85,
+   "success_ci": [
+    0.6395767041130426,
+    0.9476322080405041
+   ],
+   "collision": 0.15,
+   "collision_ci": [
+    0.05236779195949584,
+    0.36042329588695743
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 2,
+    "below": 1,
+    "glass": 0
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.55,
+   "success_ci": [
+    0.3420820083075997,
+    0.7418049791429071
+   ],
+   "collision": 0.45,
+   "collision_ci": [
+    0.25819502085709295,
+    0.6579179916924003
+   ],
+   "timeout": 0.0,
+   "seen": 3,
+   "blind_spot": {
+    "above": 4,
+    "below": 2,
+    "glass": 0
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.5,
+   "success_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "collision": 0.5,
+   "collision_ci": [
+    0.2992949144298199,
+    0.7007050855701801
+   ],
+   "timeout": 0.0,
+   "seen": 7,
+   "blind_spot": {
+    "above": 3,
+    "below": 0,
+    "glass": 0
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.2,
+   "success_ci": [
+    0.0806563532712,
+    0.41602172202575993
+   ],
+   "collision": 0.8,
+   "collision_ci": [
+    0.5839782779742401,
+    0.9193436467288
+   ],
+   "timeout": 0.0,
+   "seen": 10,
+   "blind_spot": {
+    "above": 3,
+    "below": 3,
+    "glass": 0
+   }
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.35,
+   "success_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "collision": 0.65,
+   "collision_ci": [
+    0.43285051021946463,
+    0.8188104521320554
+   ],
+   "timeout": 0.0,
+   "seen": 10,
+   "blind_spot": {
+    "above": 0,
+    "below": 3,
+    "glass": 0
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.4,
+   "success_ci": [
+    0.21880396741419272,
+    0.613422057684794
+   ],
+   "collision": 0.6,
+   "collision_ci": [
+    0.3865779423152061,
+    0.7811960325858074
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 2,
+    "below": 10,
+    "glass": 0
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.6,
+   "success_ci": [
+    0.3865779423152061,
+    0.7811960325858074
+   ],
+   "collision": 0.3,
+   "collision_ci": [
+    0.14547527396899385,
+    0.5189767762289793
+   ],
+   "timeout": 0.1,
+   "seen": 0,
+   "blind_spot": {
+    "above": 2,
+    "below": 4,
+    "glass": 0
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.05,
+   "success_ci": [
+    0.008881219432873136,
+    0.23613589351256675
+   ],
+   "collision": 0.95,
+   "collision_ci": [
+    0.7638641064874331,
+    0.9911187805671268
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 8,
+    "glass": 10
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.35,
+   "success_ci": [
+    0.18118954786794464,
+    0.5671494897805354
+   ],
+   "collision": 0.65,
+   "collision_ci": [
+    0.43285051021946463,
+    0.8188104521320554
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 1,
+    "below": 2,
+    "glass": 10
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "condition": "lidar",
+   "n": 20,
+   "success": 0.1,
+   "success_ci": [
+    0.027865893984153206,
+    0.30103820641179335
+   ],
+   "collision": 0.9,
+   "collision_ci": [
+    0.6989617935882066,
+    0.9721341060158468
+   ],
+   "timeout": 0.0,
+   "seen": 0,
+   "blind_spot": {
+    "above": 3,
+    "below": 10,
+    "glass": 5
+   }
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "condition": "lidar+camera",
+   "n": 20,
+   "success": 0.25,
+   "success_ci": [
+    0.11186005278940309,
+    0.4687050099580636
+   ],
+   "collision": 0.75,
+   "collision_ci": [
+    0.5312949900419365,
+    0.888139947210597
+   ],
+   "timeout": 0.0,
+   "seen": 5,
+   "blind_spot": {
+    "above": 3,
+    "below": 2,
+    "glass": 5
+   }
+  }
+ ],
+ "summary": {
+  "lidar": {
+   "n": 480,
+   "success": 0.42291666666666666,
+   "success_ci": [
+    0.37950432651609595,
+    0.4675530575534012
+   ],
+   "collision": 0.5458333333333333,
+   "collision_ci": [
+    0.5011027665973042,
+    0.5898360861181298
+   ],
+   "timeout": 0.03125,
+   "seen": 78,
+   "blind_spot": {
+    "above": 32,
+    "below": 111,
+    "glass": 41
+   }
+  },
+  "lidar+camera": {
+   "n": 480,
+   "success": 0.5020833333333333,
+   "success_ci": [
+    0.4575144301894279,
+    0.5466191540249101
+   ],
+   "collision": 0.45,
+   "collision_ci": [
+    0.406065789704345,
+    0.4947281891515451
+   ],
+   "timeout": 0.04791666666666667,
+   "seen": 141,
+   "blind_spot": {
+    "above": 16,
+    "below": 25,
+    "glass": 34
+   }
+  }
+ },
+ "episodes": [
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 191,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 175,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 43,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 545,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 127,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 146,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 19,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 77,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 79,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 59,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 59,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 521,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 401,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 82,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 82,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 265,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 254,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 32,
+   "blind_spot": "above"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 41,
+   "blind_spot": "above"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 175,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 189,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 75,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 75,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 146,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 139,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 293,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 259,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 73,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 73,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 175,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 154,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 179,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 179,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 368,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 383,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 255,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 246,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 144,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 477,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 236,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 237,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 124,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 148,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 106,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 105,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 127,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 128,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 107,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 111,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 196,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 220,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 47,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 72,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 72,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 110,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 93,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 160,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 158,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 287,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 121,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 140,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 139,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 84,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 62,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 109,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 158,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 157,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 64,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 42,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 105,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 67,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 66,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 47,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 210,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 63,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 52,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 55,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 54,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 86,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 86,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 66,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 32,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 42,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 39,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 109,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 128,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 160,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 167,
+   "blind_spot": null
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 174,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 44,
+   "blind_spot": "above"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 268,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 19,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 477,
+   "blind_spot": "below"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 104,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 104,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 58,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 57,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 42,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 40,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "above"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 190,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 126,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 128,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 163,
+   "blind_spot": "above"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 247,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 78,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "apartment",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 43,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 227,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 235,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 114,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 114,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 224,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 220,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 81,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 81,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 148,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 187,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 145,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 143,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 9,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 124,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 261,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 230,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 211,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 205,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 183,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 182,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 363,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 248,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 15,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 185,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 277,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 272,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 86,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 87,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 248,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 236,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 97,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 99,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 211,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 186,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 182,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 182,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 269,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 233,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 145,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 136,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 92,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 93,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 80,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 78,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 167,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 486,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 139,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 127,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 94,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 323,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 13,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 144,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 197,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 239,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 109,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 109,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 83,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 109,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 110,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 268,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 126,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 169,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 121,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 131,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 26,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 233,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 505,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 217,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 226,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 226,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 323,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 555,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 161,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 156,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 186,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 190,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 138,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 143,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 22,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 446,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 226,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 229,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 165,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 395,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 223,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 260,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 74,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 71,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 47,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 48,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 125,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 124,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 137,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 129,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 180,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 26,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 109,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 108,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 64,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 63,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 367,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 338,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 229,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 315,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 9,
+   "blind_spot": "below"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 145,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 143,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 92,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 148,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 209,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 96,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 118,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 301,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "house",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 343,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 164,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 163,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 341,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 516,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 32,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 1151,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 183,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 834,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 245,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 247,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 57,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 94,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 131,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 200,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 92,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 414,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 401,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 263,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 44,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 52,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 52,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 590,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 104,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 26,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 106,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 116,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 27,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 334,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 157,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 157,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 190,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 1151,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 146,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 146,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 233,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 630,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 111,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 110,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 328,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 297,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 31,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 143,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 31,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 70,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 32,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 122,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 47,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 155,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 34,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 11,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 206,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 75,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 75,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 64,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 34,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 434,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 11,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 338,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 3,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 778,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 56,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 64,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 13,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 14,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 49,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 72,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 37,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 47,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 77,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 89,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 29,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 49,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 74,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 228,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 46,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 160,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 141,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 228,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 16,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 631,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 9,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 95,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 278,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 228,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 84,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 149,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 16,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 275,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 99,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 22,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 974,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 50,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 222,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 12,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 16,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 63,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 223,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 2,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 185,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 30,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 38,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 529,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 228,
+   "blind_spot": "above"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 88,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 31,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 326,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 52,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 90,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 282,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 852,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 163,
+   "blind_spot": null
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 102,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 34,
+   "blind_spot": "below"
+  },
+  {
+   "place": "warehouse",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 45,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 356,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 695,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 199,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 199,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 91,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 87,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 150,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 150,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 201,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 186,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 118,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 118,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 9,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 62,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 159,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 376,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 68,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 145,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 463,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 561,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 157,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 971,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 81,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 213,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 194,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 189,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 279,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 263,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 152,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 172,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 335,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 404,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 158,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 178,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 597,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 424,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 406,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 971,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 232,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 232,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 51,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 105,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 148,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 172,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 143,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 872,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 30,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 504,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 72,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 79,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 120,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 123,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 41,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 622,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 136,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 213,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 185,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 374,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 48,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 49,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 122,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 175,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 71,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 108,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 15,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 211,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 183,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 176,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 31,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 290,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 63,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 108,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 26,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 129,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 77,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 52,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 20,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 43,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 111,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 203,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 25,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 24,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 165,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 95,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 92,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 191,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 283,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 62,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 130,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 31,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 38,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 12,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 94,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 79,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 42,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 53,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 127,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 19,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 218,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 465,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 328,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 38,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 224,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 182,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 510,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 74,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 100,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 43,
+   "blind_spot": "below"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 173,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 40,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 198,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 14,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 24,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 85,
+   "blind_spot": "above"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 170,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 170,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 238,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 309,
+   "blind_spot": null
+  },
+  {
+   "place": "hospital_ward",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 320,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 72,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 72,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 14,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 498,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 192,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 203,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 158,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 170,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 117,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 132,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 62,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 82,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 25,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 211,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 61,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 475,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 142,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 134,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 198,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 355,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 173,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 173,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 246,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 233,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 123,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 117,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 181,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 152,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 152,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 17,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 943,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 142,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 68,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 351,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 263,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 217,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 255,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 154,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 125,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 119,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 242,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 21,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 69,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 12,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 92,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 194,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 77,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 30,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 253,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 45,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 19,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 169,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 326,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 145,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 139,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 106,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 96,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 87,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 103,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 112,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 13,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 943,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 194,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 239,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 179,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 943,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 264,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 230,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 426,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 554,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 18,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 273,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 157,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 170,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 38,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 146,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 39,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 11,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 141,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 732,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 275,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 53,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 491,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 12,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 37,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 23,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 688,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 75,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 73,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 34,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 555,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 51,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 72,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 25,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 57,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 104,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 425,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 60,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 115,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 195,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 37,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 61,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 119,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 219,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 217,
+   "blind_spot": null
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 7,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 245,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 232,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 325,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 277,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 241,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 30,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 364,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 102,
+   "blind_spot": "below"
+  },
+  {
+   "place": "office",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 452,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 175,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 177,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 133,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 132,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 105,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 102,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 234,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 234,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 243,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 252,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 237,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 279,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 162,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 162,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 254,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 299,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 243,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 236,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 214,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 214,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 172,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 172,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 67,
+   "blind_spot": "below"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 67,
+   "blind_spot": "below"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 159,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 164,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 188,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 181,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 89,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 89,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 370,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 251,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 417,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 286,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 288,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 319,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 812,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 812,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 198,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 204,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 291,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 179,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 164,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 160,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 255,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 294,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 189,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 204,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 50,
+   "blind_spot": "above"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 71,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 250,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 301,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 105,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 95,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 67,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 61,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 127,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 116,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 252,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 340,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 352,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 151,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 129,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 137,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 77,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 78,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 204,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 247,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 110,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 93,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 405,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 260,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 180,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 87,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 227,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 347,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 521,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 8,
+   "blind_spot": "below"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 344,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 164,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 264,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 265,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 514,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 158,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 812,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 812,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 53,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 255,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 243,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 387,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 228,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 322,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 309,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 812,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 386,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 57,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 108,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 287,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 198,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 92,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 107,
+   "blind_spot": "glass"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 99,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 175,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 142,
+   "blind_spot": "above"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 155,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 121,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 125,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 464,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 344,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 222,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 238,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 179,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 213,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 402,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 256,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 241,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 73,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 69,
+   "blind_spot": null
+  },
+  {
+   "place": "restaurant",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 72,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 11,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 405,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 37,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 194,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 23,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 284,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 234,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 265,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 97,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 111,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 228,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 225,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 295,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 288,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 145,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 135,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 295,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 294,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 24,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 306,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 100,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 121,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 117,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 235,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 235,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 26,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 28,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 319,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 326,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 29,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 583,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 68,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 77,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 201,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 207,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 10,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 324,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 105,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 182,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 139,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 138,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 188,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 182,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 81,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 113,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 522,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 669,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 319,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 152,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 192,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 158,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 275,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 266,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 275,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 293,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 190,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 138,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 191,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 165,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 44,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 266,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 576,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 109,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 389,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 245,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 234,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 232,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 28,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 45,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 249,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 249,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 306,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 352,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 248,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 236,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 179,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 154,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 206,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 379,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 119,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 289,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 86,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 91,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 22,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 109,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 260,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 88,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 13,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 161,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 280,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 280,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 103,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 497,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 137,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 302,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "above"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 154,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 191,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 80,
+   "blind_spot": "below"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 309,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 321,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 107,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 155,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 555,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 542,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 150,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 201,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 124,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 163,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 234,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 237,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 131,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 120,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 107,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 438,
+   "blind_spot": null
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 135,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "supermarket",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 90,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 115,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 115,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 92,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 92,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 11,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 215,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 195,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 197,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 111,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 118,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 133,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 133,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 137,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 136,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 79,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 78,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 221,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 204,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 173,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 172,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 174,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 192,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 88,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 88,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 177,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 178,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 93,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 93,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 193,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 193,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 102,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 100,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 216,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 183,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 138,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 138,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 324,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 22,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "easy",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 173,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 62,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 48,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 124,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 160,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 15,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 298,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 78,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 261,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 203,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 163,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 242,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 75,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 69,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 69,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 298,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 41,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 98,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 103,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 226,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 446,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 74,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 74,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 161,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 160,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 545,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 257,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 139,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 131,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 152,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "normal",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 152,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000000,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 265,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 165,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000001,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 165,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 483,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000002,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 481,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 164,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000003,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 210,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 68,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000004,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 66,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 331,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000005,
+   "condition": "lidar+camera",
+   "outcome": "success",
+   "steps": 303,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 76,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000006,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 76,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 494,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000007,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 234,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 33,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000008,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 37,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000009,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 396,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000010,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 53,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 46,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000011,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 43,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 133,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000012,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 135,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 61,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000013,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 66,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000014,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 232,
+   "blind_spot": "below"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000015,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar",
+   "outcome": "collision",
+   "steps": 206,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000016,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 173,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000017,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar",
+   "outcome": "success",
+   "steps": 238,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000018,
+   "condition": "lidar+camera",
+   "outcome": "collision",
+   "steps": 139,
+   "blind_spot": "seen"
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  },
+  {
+   "place": "classroom",
+   "difficulty": "hard",
+   "seed": 8000019,
+   "condition": "lidar+camera",
+   "outcome": "timeout",
+   "steps": 604,
+   "blind_spot": null
+  }
+ ]
+}

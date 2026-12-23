@@ -142,7 +142,15 @@ def results_summary(root):
         with open(p, encoding="utf-8") as f:
             return json.load(f)
 
-    out = {"route_guide": None, "moving": None, "ablation": None}
+    out = {"route_guide": None, "moving": None, "ablation": None, "worlds": None}
+    wd = load("worlds.json")
+    if wd:
+        def cond(c):
+            x = wd["summary"][c]
+            return {"success": round(x["success"], 4), "collision": round(x["collision"], 4),
+                    "blind": int(sum(x["blind_spot"].values())), "seen": int(x["seen"]), "blind_spot": x["blind_spot"]}
+        out["worlds"] = {"lidar": cond("lidar"), "camera": cond("lidar+camera"), "episodes": wd["summary"]["lidar"]["n"],
+                         "places": len(wd["config"].get("places", [])) or None, "seeds": wd["config"].get("seeds")}
     rg = load("route_guide.json")
     if rg:
         rows = []
