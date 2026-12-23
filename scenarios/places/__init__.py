@@ -35,6 +35,29 @@ PLACES = {
 }
 
 
+# Sensible "go to the ..." targets per place (labels the place always contains).
+OBJECT_TARGETS = {
+    "apartment": ["table_top", "sofa_base", "bed_base", "counter"],
+    "house": ["table_top", "sofa_base", "bed_base", "counter"],
+    "warehouse": ["pallet", "rack_post", "table_top"],
+    "hospital_ward": ["bed_frame", "counter", "iv_pole"],
+    "office": ["desk_top", "table_top", "counter"],
+    "restaurant": ["table_top", "counter", "stool_seat"],
+    "supermarket": ["counter", "shelf_side", "pallet"],
+    "classroom": ["desk_top", "counter"],
+}
+OBJECT_REACH = 0.5            # success = robot centre within this distance of the object's footprint
+
+
+def _rect_dist(x, y, r):
+    return float(np.hypot(x - np.clip(x, r[0], r[2]), y - np.clip(y, r[1], r[3])))
+
+
+def object_reached(world, x, y):
+    t = getattr(world, "target", None)
+    return bool(t) and _rect_dist(x, y, t["rect"]) <= OBJECT_REACH
+
+
 # ---------- grids ----------
 def blocked_grid(width, height, rects, inflation, res=GRID):
     """True = a disc of radius `inflation` centred in the cell touches a rect or the boundary."""
@@ -124,7 +147,7 @@ def _free_point_in(rect, occ, rng, margin=0.3, tries=200):
 
 # ---------- generation ----------
 def generate_place(name, seed, difficulty="normal", robot_radius=0.15, max_tries=40,
-                   body_height=0.22, lidar_height=0.18):
+                   body_height=0.22, lidar_height=0.18, task="point", target_label=None, goal_radius=0.3):
     if name not in PLACES:
         raise ValueError(f"unknown place {name!r}; choose from {sorted(PLACES)}")
     if difficulty not in DIFFICULTY:
@@ -135,8 +158,14 @@ def generate_place(name, seed, difficulty="normal", robot_radius=0.15, max_tries
         L = Layout(*spec["size"])
         spec["build"](L, rng, D)
         w = L.to_world((0, 0, 0), (0, 0), body_height=body_height, lidar_height=lidar_height)
-        if _place_start_goal(w, rng, robot_radius) and _add_people(w, rng, D["people"]):
-            w.place = {"name": name, "seed": int(seed), "difficulty": difficulty}
+        if task == "object" and target_label not in w.labels:
+            if k < 3:
+                continue
+            raise ValueError(f"{name} has no {target_label!r}; try one of {OBJECT_TARGETS.get(name)}")
+        if _place_start_goal(w, rng, robot_radius) and \
+                (task != "object" or _object_goal(w, rng, robot_radius, target_label, goal_radius)) and \
+                _add_people(w, rng, D["people"]):
+            w.place = {"name": name, "seed": int(seed), "difficulty": difficulty, "task": task}
             return w
     raise RuntimeError(f"could not build a reachable {name} (seed {seed}, {difficulty})")
 
@@ -162,6 +191,32 @@ def _place_start_goal(w, rng, robot_radius):
                     w.goal = (float(g[0]), float(g[1]))
                     w.start_room, w.goal_room = rooms[i]["name"], rooms[j]["name"]
                     return True
+    return False
+
+
+def _object_goal(w, rng, robot_radius, label, goal_radius):
+    """Goal = the free, reachable point next to an object with `label` closest to the start.
+    Preferred within OBJECT_REACH - goal_radius of the object (so reaching the goal circle always
+    means the object is reached); else anywhere within OBJECT_REACH."""
+    occ = blocked_grid(w.width, w.height, w.static_rects, robot_radius + 0.05)
+    par = _bfs(occ, _cell(w.start, occ.shape))
+    ny, nx = occ.shape
+    ok = (par.reshape(ny, nx) >= 0) & ~occ
+    ys, xs = np.nonzero(ok)
+    cx, cy = (xs + 0.5) * GRID, (ys + 0.5) * GRID
+    boxes = [i for i, lab in enumerate(w.labels) if lab == label]
+    for i in rng.permutation(boxes):
+        r = w.boxes[i][[0, 1, 3, 4]]
+        d = np.hypot(cx - np.clip(cx, r[0], r[2]), cy - np.clip(cy, r[1], r[3]))
+        for lim in (OBJECT_REACH - goal_radius, OBJECT_REACH - 0.05):
+            near = d <= lim
+            if near.any():
+                j = np.argmin(np.where(near, np.hypot(cx - w.start[0], cy - w.start[1]), np.inf))
+                if np.hypot(cx[j] - w.start[0], cy[j] - w.start[1]) < 1.0:
+                    break
+                w.goal = (float(cx[j]), float(cy[j]))
+                w.target = {"label": label, "box": int(i), "rect": [float(v) for v in r]}
+                return True
     return False
 
 

@@ -60,3 +60,28 @@ def test_people_follow_routes_without_walking_through_walls():
 def test_unknown_place_raises():
     with pytest.raises(ValueError):
         generate_place("castle", 1)
+
+
+# ---------- Task 8: object task ----------
+from scenarios.places import OBJECT_TARGETS, object_reached  # noqa: E402
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_object_goal_near_target(name):
+    label = OBJECT_TARGETS[name][0]
+    w = generate_place(name, 7, "normal", task="object", target_label=label)
+    assert w.target["label"] == label and w.labels[w.target["box"]] == label
+    assert object_reached(w, *w.goal)
+    assert not w.collides(w.goal[0], w.goal[1], 0.15, include_movers=False)
+    assert place_reachable(w, 0.15)
+
+
+def test_object_target_roundtrip():
+    from scenarios.io import world_from_dict
+    w = generate_place("apartment", 7, "easy", task="object", target_label="table_top")
+    assert world_from_dict(world_to_dict(w)).target == w.target
+
+
+def test_unknown_label_raises():
+    with pytest.raises(ValueError):
+        generate_place("apartment", 1, task="object", target_label="spaceship")
