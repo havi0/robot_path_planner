@@ -33,6 +33,7 @@ const Reliability = lazy(() => import("./pages/Reliability").then((m) => ({ defa
 const RiskExplorer = lazy(() => import("./pages/RiskExplorer").then((m) => ({ default: m.RiskExplorer })));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab").then((m) => ({ default: m.ScenarioLab })));
 const TrainingLab = lazy(() => import("./pages/TrainingLab").then((m) => ({ default: m.TrainingLab })));
+const Worlds = lazy(() => import("./pages/Worlds").then((m) => ({ default: m.Worlds })));
 const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
 const RobotsPage = lazy(() => import("./pages/Robots"));
 const WelcomePage = lazy(() => import("./pages/Welcome"));   // first-run onboarding (three.js on demand)   // 3D gallery: loads three.js on demand
@@ -159,6 +160,7 @@ export function App() {
               <Route path="planner" element={<PathPlanner />} />
               <Route path="demo" element={<Demo />} />
               <Route path="results" element={<KeyResults />} />
+              <Route path="worlds" element={<Worlds />} />
               <Route path="robots" element={<Suspense fallback={<div className="p-6 text-[13px] text-ink-3">Loading robots...</div>}><RobotsPage /></Suspense>} />
               <Route path="hardware" element={<HardwareBridge />} />
               <Route path="prototype" element={<Prototype />} />

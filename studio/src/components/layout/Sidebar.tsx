@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
-import { Activity, Award, BarChart3, Bot, Boxes, ChevronsLeft, ChevronsRight, Cpu, FlaskConical, Flame, LayoutDashboard, ListVideo, Map, Route, Settings, Shapes, ShieldCheck, Sparkles, TestTubes, Wrench } from "lucide-react";
+import { Activity, Award, BarChart3, Bot, Box, Boxes, ChevronsLeft, ChevronsRight, Cpu, FlaskConical, Flame, LayoutDashboard, ListVideo, Map, Route, Settings, Shapes, ShieldCheck, Sparkles, TestTubes, Wrench } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useLive } from "../../lib/live";
 import { updatePrefs, usePrefs } from "../../lib/prefs";
@@ -21,6 +21,7 @@ export const NAV = [
   { to: "/planner", label: "Path Planner", icon: Route, group: "Analysis" },
   { to: "/demo", label: "Side-by-side Demo", icon: Sparkles, group: "Present" },     // index >= 9: Alt+1-9 shortcuts unchanged
   { to: "/results", label: "Key Results", icon: Award, group: "Present" },
+  { to: "/worlds", label: "3D Worlds", icon: Box, group: "Present" },
   { to: "/robots", label: "Explore Robots", icon: Shapes, group: "System" },   // after index 8: Alt+1-9 shortcuts unchanged
   { to: "/hardware", label: "Hardware Bridge", icon: Cpu, group: "System" },
   { to: "/prototype", label: "Robot Prototype", icon: Wrench, group: "System" },

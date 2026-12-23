@@ -85,3 +85,9 @@ def test_object_target_roundtrip():
 def test_unknown_label_raises():
     with pytest.raises(ValueError):
         generate_place("apartment", 1, task="object", target_label="spaceship")
+
+
+def test_place_info_roundtrip():
+    from scenarios.io import world_from_dict
+    w = generate_place("office", 2, "hard")
+    assert world_from_dict(world_to_dict(w)).place == {"name": "office", "seed": 2, "difficulty": "hard", "task": "point"}

@@ -47,3 +47,9 @@ def test_old_world_load_still_works(client):
     s = client.post("/api/sim/config", json={"seed": 11}).json()
     assert s["world3d"] is False and s["depth"] is None
     assert s["telemetry"]["max_steps"] == 400               # the place's longer limit is gone
+
+
+def test_place_preview_for_gallery(client):
+    w = client.get("/api/places/supermarket/preview").json()
+    assert w["width"] == 18 and w["boxes"] and w["rooms"]
+    assert client.get("/api/places/castle/preview").status_code == 404

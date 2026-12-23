@@ -24,6 +24,7 @@ class World:
         self.rooms = []                       # 3D places: [{name, rect [x0,y0,x1,y1], floor}]
         self.mover_routes = None              # 3D places: per mover, a list of (x, y) waypoints
         self.target = None                    # object task: {label, box, rect}
+        self.place = None                     # 3D places: {name, seed, difficulty, task}
         # timed rows: [xmin, ymin, xmax, ymax, t_on, t_off] - obstacles that exist only for
         # t_on <= t < t_off (temporary blockages). `rects` = static + currently active timed.
         self.timed = np.zeros((0, 6)) if timed is None else np.asarray(timed, dtype=np.float64).reshape(-1, 6)

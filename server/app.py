@@ -416,6 +416,20 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
                             "targets": OBJECT_TARGETS.get(n, [])} for n, p in PLACES.items()],
                 "difficulties": ["easy", "normal", "hard"]}
 
+    _previews = {}
+
+    @app.get("/api/places/{name}/preview")
+    def place_preview(name: str, seed: int = 1, difficulty: str = "normal"):
+        """A sample of a place for the gallery thumbnails (cached; does not touch the live sim)."""
+        from scenarios.io import world_to_dict
+        from scenarios.places import DIFFICULTY, PLACES, generate_place
+        if name not in PLACES or difficulty not in DIFFICULTY:
+            raise HTTPException(404, f"no place {name!r} / {difficulty!r}")
+        key = (name, int(seed), difficulty)
+        if key not in _previews:
+            _previews[key] = world_to_dict(generate_place(name, int(seed), difficulty))
+        return _previews[key]
+
     @app.post("/api/sim/place")
     def sim_place(req: PlaceReq, request: Request):
         from scenarios.places import DIFFICULTY, PLACES
