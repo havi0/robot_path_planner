@@ -38,6 +38,11 @@ class SimulationBackend(RobotBackend):
         self.bumper_max_speed = float(bcfg.get("max_speed", 0.1))
         self.bumper_arc = math.radians(float(bcfg.get("arc_deg", 180)))
         self.bump_info = None
+        # Camera assist (3D worlds): a depth camera's points inside the robot's height are merged
+        # into the safety scan only. Off by default.
+        self.camera_assist = bool(cfg.sensor.get("camera_assist", False))
+        self._camera = None
+        self.last_depth = None
 
     # ---------- episode management (simulation only) ----------
     def new_episode(self, map_seed=None, world=None, density=None, randomize=False,
@@ -113,7 +118,16 @@ class SimulationBackend(RobotBackend):
 
     def read_sensors(self):
         s = self.state
-        return self.sensor.scan(self.world, s.x, s.y, s.theta, self.sim_time, self.rng)
+        reading = self.sensor.scan(self.world, s.x, s.y, s.theta, self.sim_time, self.rng)
+        if self.camera_assist and getattr(self.world, "has_boxes", False):
+            from sensors.camera_assist import merge_camera_points
+            if self._camera is None:
+                from sensors.depth_camera import DepthCamera
+                self._camera = DepthCamera(**dict(self.cfg.sensor.get("camera") or {}))
+            self.last_depth = self._camera.render(self.world, s.x, s.y, s.theta)
+            reading = merge_camera_points(reading, self.last_depth, Pose(s.x, s.y, s.theta, self.sim_time),
+                                          body_height=self.world.body_height)
+        return reading
 
     def get_pose(self):
         s = self.state

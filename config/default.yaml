@@ -27,6 +27,8 @@ sensor:
   noise_std: 0.0                # gaussian range noise (m)
   dropout_prob: 0.0             # probability a beam returns no reading
   glass_return_prob: 0.05       # 3D worlds: chance a beam reflects off glass instead of passing through
+  camera_assist: false          # 3D worlds: depth-camera points inside the robot's height feed the safety shield
+  camera: {width_px: 80, height_px: 60, hfov_deg: 87, vfov_deg: 58, min_range: 0.2, max_range: 4.0, mount_height: 0.20, tilt_deg: -20}
   sector_min: false             # beam = closest return in its 15-deg sector (as on hardware); off = one ray per beam
   mover_slots: 0                # >0: add position + velocity of the K nearest tracked moving obstacles to the observation
   mover_range: 2.0              # m; movers farther than this are left out (walls at the range edge look like movers)
