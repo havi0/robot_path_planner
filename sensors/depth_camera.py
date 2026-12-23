@@ -67,11 +67,22 @@ class DepthCamera:
 
         boxes, ids = self._candidates(world, ox, oy, theta)
         if len(boxes):
-            lo = [(boxes[:, k] - o) * iv[:, None] for k, o, iv in ((0, ox, inv[0]), (1, oy, inv[1]), (2, oz, inv[2]))]
-            hi = [(boxes[:, k + 3] - o) * iv[:, None] for k, o, iv in ((0, ox, inv[0]), (1, oy, inv[1]), (2, oz, inv[2]))]
-            t_near = np.maximum(np.maximum(np.minimum(lo[0], hi[0]), np.minimum(lo[1], hi[1])), np.minimum(lo[2], hi[2]))
-            t_far = np.minimum(np.minimum(np.maximum(lo[0], hi[0]), np.maximum(lo[1], hi[1])), np.maximum(lo[2], hi[2]))
-            t_hit = np.where((t_far >= t_near) & (t_far > 0), np.maximum(t_near, 0.0), np.inf)
+            # slab test, every ray x every candidate box, in float32 (half the memory traffic; depth
+            # precision ~1e-7 relative, far below the camera's own noise)
+            f32 = np.float32
+            o3 = (ox, oy, oz)
+            ivs = [iv.astype(f32)[:, None] for iv in inv]
+            t_near = t_far = None
+            for k in range(3):
+                a_ = (boxes[:, k] - o3[k]).astype(f32) * ivs[k]
+                b_ = (boxes[:, k + 3] - o3[k]).astype(f32) * ivs[k]
+                lo_, hi_ = np.minimum(a_, b_), np.maximum(a_, b_)
+                if t_near is None:
+                    t_near, t_far = lo_, hi_
+                else:
+                    np.maximum(t_near, lo_, out=t_near)
+                    np.minimum(t_far, hi_, out=t_far)
+            t_hit = np.where((t_far >= t_near) & (t_far > 0), np.maximum(t_near, f32(0.0)), f32(np.inf))
             j = np.argmin(t_hit, axis=1)
             tb = t_hit[np.arange(n), j]
             closer = tb < t

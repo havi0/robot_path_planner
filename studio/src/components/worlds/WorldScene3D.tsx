@@ -29,6 +29,7 @@ export interface WorldScene3DProps {
   showPlane?: boolean;
   intro?: boolean;            // slow fly-over when the place loads
   interactive?: boolean;      // false = static thumbnail (no controls)
+  active?: boolean;           // robot driving: redraw every frame; otherwise only on change (+ slow tick)
   pickMode?: "start" | "goal" | null;   // click the floor to place the start or the goal
   onPick?: (x: number, y: number) => void;
   className?: string;
@@ -90,7 +91,7 @@ function presets(f: Frame) {
 }
 
 function Rig({ f, mode, robotPos, intro, interactive }: { f: Frame; mode: WorldCamera; robotPos: React.MutableRefObject<THREE.Vector3>; intro: boolean; interactive: boolean }) {
-  const { camera, gl } = useThree();
+  const { camera, gl, invalidate } = useThree();
   const controls = useMemo(() => {
     if (!interactive) return null;
     const c = new OrbitControls(camera, gl.domElement);
@@ -100,10 +101,16 @@ function Rig({ f, mode, robotPos, intro, interactive }: { f: Frame; mode: WorldC
     return c;
   }, [camera, gl, interactive]);
   useEffect(() => () => controls?.dispose(), [controls]);
+  useEffect(() => {
+    if (!controls) return;
+    const on = () => invalidate();
+    controls.addEventListener("change", on);
+    return () => controls.removeEventListener("change", on);
+  }, [controls, invalidate]);
   const moving = useRef(true);
   const t0 = useRef<number | null>(intro ? null : -1);
-  useEffect(() => { moving.current = true; }, [mode, f]);
-  useEffect(() => { t0.current = intro ? null : -1; moving.current = true; }, [f, intro]);
+  useEffect(() => { moving.current = true; invalidate(); }, [mode, f, invalidate]);
+  useEffect(() => { t0.current = intro ? null : -1; moving.current = true; invalidate(); }, [f, intro, invalidate]);
   useFrame(({ clock }, dt) => {
     const P = presets(f);
     const m = Math.max(f.W, f.H);
@@ -116,6 +123,7 @@ function Rig({ f, mode, robotPos, intro, interactive }: { f: Frame; mode: WorldC
       camera.lookAt(0, 0, 0);
       if (controls) controls.target.set(0, 0, 0);
       moving.current = true;
+      invalidate();
       return;
     }
     const k = 1 - Math.exp(-Math.max(dt, 1 / 60) * 5);
@@ -123,18 +131,21 @@ function Rig({ f, mode, robotPos, intro, interactive }: { f: Frame; mode: WorldC
       const p = robotPos.current;
       const off = new THREE.Vector3(-1.6, 3.2, 1.6);
       controls?.target.lerp(p, k);
-      camera.position.lerp(p.clone().add(off), k);
+      const want = p.clone().add(off);
+      if (camera.position.distanceTo(want) > 0.005) invalidate();
+      camera.position.lerp(want, k);
     } else if (moving.current) {
       const pr = P[mode];
       camera.position.lerp(pr.pos, k);
       if (controls) controls.target.lerp(pr.target, k); else camera.lookAt(pr.target);
+      invalidate();
       if (camera.position.distanceTo(pr.pos) < 0.05) {          // land exactly (top view: no leftover tilt/rotation)
         camera.position.copy(pr.pos);
         if (controls) controls.target.copy(pr.target);
         moving.current = false;
       }
     }
-    controls?.update();
+    if (controls?.update()) invalidate();          // damping still settling
   });
   return null;
 }
@@ -147,10 +158,11 @@ function Robot({ f, pose, radius, scan, lidarH, showPlane, poseRef }: {
   const puck = useRef<THREE.Mesh>(null);
   const target = useMemo(() => toScene(f, pose.x, pose.y), [f, pose.x, pose.y]);
   const first = useRef(true);
-  useFrame((_, dt) => {
+  useFrame(({ invalidate }, dt) => {
     const o = g.current;
     if (!o) return;
     if (first.current) { o.position.copy(target); o.rotation.y = pose.theta; first.current = false; }
+    if (o.position.distanceToSquared(target) > 1e-6 || Math.abs(Math.atan2(Math.sin(pose.theta - o.rotation.y), Math.cos(pose.theta - o.rotation.y))) > 1e-3) invalidate();
     const k = 1 - Math.exp(-dt * 12);
     o.position.lerp(target, k);
     let d = pose.theta - o.rotation.y;
@@ -287,6 +299,20 @@ function Contact({ f, c }: { f: Frame; c: { x: number; y: number; blind: boolean
   );
 }
 
+/** On-demand rendering: every frame while the robot drives; otherwise a slow 12 fps tick keeps the
+ * pulsing goal / contact markers alive. Camera moves, smoothing and prop changes request frames themselves. */
+function FramePacer({ active }: { active: boolean }) {
+  const { invalidate } = useThree();
+  useFrame(() => { if (active) invalidate(); });
+  useEffect(() => {
+    invalidate();
+    if (active) return;
+    const id = window.setInterval(() => invalidate(), 83);
+    return () => window.clearInterval(id);
+  }, [active, invalidate]);
+  return null;
+}
+
 function Scene(p: WorldScene3DProps & { pal: Palette; shadows: boolean }) {
   const f = useMemo<Frame>(() => ({ W: p.world.width, H: p.world.height }), [p.world.width, p.world.height]);
   const robotPos = useRef(new THREE.Vector3());
@@ -298,6 +324,7 @@ function Scene(p: WorldScene3DProps & { pal: Palette; shadows: boolean }) {
   }, [scene, bg, f]);
   return (
     <>
+      {p.interactive !== false && <FramePacer active={!!p.active} />}
       <Lights f={f} dark={p.dark} shadows={p.shadows} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.01} receiveShadow={p.shadows}>
         <planeGeometry args={[f.W * 4, f.H * 4]} />
@@ -340,7 +367,7 @@ export default function WorldScene3D(props: WorldScene3DProps) {
       <Canvas
         shadows={shadows ? GL_QUALITY.shadows : false}
         dpr={GL_QUALITY.dpr}
-        frameloop={visible ? "always" : "never"}
+        frameloop={!visible ? "never" : props.interactive === false ? "always" : "demand"}
         gl={{ antialias: GL_QUALITY.antialias, powerPreference: "high-performance", preserveDrawingBuffer: props.interactive === false }}
         camera={{ fov: 38, near: 0.05, far: 200, position: [0, m * 1.2, m * 1.2] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = props.dark ? 1.05 : 1.0; }}

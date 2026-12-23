@@ -70,3 +70,14 @@ def test_camera_assist_toggle_and_pick_start_goal(client):
     s = client.get("/api/sim/state").json()
     assert s["world3d"] is True and abs(s["world"]["goal"][0] - sx) < 1e-6 and abs(s["world"]["start"][0] - gx) < 1e-6
     assert client.post("/api/sim/goal", json={"x": -1, "y": 1}).status_code == 400
+
+
+def test_stream_skips_unchanged_depth(client):
+    """The live stream only carries the depth images when there is a new frame (~5 Hz, not 15 Hz)."""
+    client.post("/api/sim/place", json={"name": "apartment", "seed": 2, "difficulty": "easy"})
+    sim = client.app.state.svc["sim"]
+    full = sim.snapshot()
+    seq = full["depth"]["seq"]
+    assert "depth" not in sim.snapshot(skip_depth_seq=seq)
+    assert sim.snapshot()["depth"]["seq"] == seq          # REST state always has it
+    assert "depth" in sim.snapshot(skip_depth_seq=seq - 1)

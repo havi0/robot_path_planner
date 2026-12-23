@@ -209,7 +209,8 @@ export function Worlds() {
             <Suspense fallback={<div className="grid h-full place-items-center text-ink-3">Loading 3D…</div>}>
               <WorldScene3D world={world3d!.world} palette={palette} dark={dark} movers={sim?.world?.movers} robot={sim?.robot}
                 robotRadius={sim?.world?.robot_radius} scan={sim?.sensor} trail={sim?.trail} goal={sim?.world?.goal} goalRadius={sim?.world?.goal_radius}
-                contact={contact} camera={camera} showPlane={plane} intro pickMode={pickMode} onPick={onPick} />
+                contact={contact} camera={camera} showPlane={plane} intro pickMode={pickMode} onPick={onPick}
+                active={sim?.status === "running" && !outcome} />
             </Suspense>
             <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
               <Segmented size="sm" value={camera} onChange={setCamera} options={[

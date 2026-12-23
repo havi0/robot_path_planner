@@ -704,6 +704,7 @@ async def _broadcaster(app, hz):
     last_event = s["events"].seq
     sent_episodes = len(s["training"].episodes)
     last_exp = s["training"].experiment_id
+    depth_seq = [None]                 # last depth frame streamed (unchanged frames are skipped)
     while True:
         await asyncio.sleep(1.0 / hz)
         clients = list(s["state"]["clients"])
@@ -720,10 +721,13 @@ async def _broadcaster(app, hz):
         try:
             snap = await asyncio.to_thread(lambda: {
                 "type": "tick", "time": time.time(), "operating_mode": s["state"]["operating_mode"],
-                "sim": s["sim"].snapshot(), "training": tr.summary(), "hardware": s["hardware"].snapshot(),
+                "sim": s["sim"].snapshot(skip_depth_seq=depth_seq[0]), "training": tr.summary(), "hardware": s["hardware"].snapshot(),
                 "events": new_events, "episodes": episodes, "models": s["models"].describe(),
                 "jobs": s["jobs"].active()})
             text = json.dumps(clean(snap))
+            d = snap["sim"].get("depth")
+            if d:
+                depth_seq[0] = d["seq"]
         except Exception:
             log.exception("snapshot failed")
             continue

@@ -256,10 +256,11 @@ function Person({ f, x, y, color, radius, animate }: { f: Frame; x: number; y: n
   const g = useRef<THREE.Group>(null);
   const target = useMemo(() => toScene(f, x, y), [f, x, y]);
   const first = useRef(true);
-  useFrame((_, dt) => {
+  useFrame(({ invalidate }, dt) => {
     const o = g.current;
     if (!o) return;
     if (first.current || !animate) { o.position.copy(target); first.current = false; return; }
+    if (o.position.distanceToSquared(target) > 1e-6) invalidate();       // still walking to the latest position
     const dir = target.clone().sub(o.position);
     if (dir.lengthSq() > 1e-6) o.rotation.y = Math.atan2(dir.x, dir.z);
     o.position.lerp(target, 1 - Math.exp(-dt * 8));

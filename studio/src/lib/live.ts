@@ -95,7 +95,9 @@ export function connectLive() {
       episodesExp = expId;
       set({
         operatingMode: data.operating_mode,
-        sim: data.sim,
+        // the stream leaves out an unchanged depth frame: keep the previous one (same object, so the
+        // camera panels don't re-decode and redraw on every tick)
+        sim: data.sim && !("depth" in data.sim) ? { ...data.sim, depth: (state.sim as any)?.depth ?? null } : data.sim,
         training: data.training,
         hardware: data.hardware,
         models: data.models,

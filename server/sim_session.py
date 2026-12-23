@@ -531,7 +531,8 @@ class SimSession:
         out = np.where(lab >= 0, lut[np.clip(lab, 0, len(lut) - 1)], np.where(lab == -2, 1, 0)).astype(np.uint8)
         snap = {"width": int(frame.depth.shape[1]), "height": int(frame.depth.shape[0]), "min_range": lo, "max_range": hi,
                 "depth": base64.b64encode(dep.tobytes()).decode(), "labels": base64.b64encode(out.tobytes()).decode(),
-                "label_names": names}
+                "label_names": names, "seq": getattr(self, "_depth_seq", 0) + 1}
+        self._depth_seq = snap["seq"]
         self._depth_cache = (now, snap)
         return snap
 
@@ -660,7 +661,9 @@ class SimSession:
             self._reset_episode()
 
     # ------------------------------------------------------------ snapshot
-    def snapshot(self):
+    def snapshot(self, skip_depth_seq=None):
+        """skip_depth_seq: the live stream passes the depth frame it last sent; an unchanged frame
+        is left out (the studio keeps the previous one)."""
         with self.lock:
             core = self.env.core
             world = self.env.backend.world
@@ -669,7 +672,8 @@ class SimSession:
             now = time.perf_counter()
             self._steps_times = [t for t in self._steps_times if now - t < 1.0]
             dist = core.distance_to_goal(p)
-            return {
+            depth = self._depth_snapshot(world, p)
+            out = {
                 "status": self.status, "episode": self.episode, "outcome": self.outcome,
                 "policy": self.policy_key, "policies": POLICIES, "shield": self.shield, "speed": self.speed,
                 "shield_mode": self.shield_mode, "shield_modes": public_modes(),
@@ -696,7 +700,7 @@ class SimSession:
                 "blind_spot": (self.env.backend.collision_info or {}).get("blind_spot") if self.env.backend.collided else None,
                 "world3d": bool(getattr(world, "has_boxes", False)),
                 "camera_assist": bool(getattr(self, "camera_assist", False)),
-                "depth": self._depth_snapshot(world, p),
+                "depth": depth,
                 "interventions": self.rec_interventions,
                 "reward_terms": self.rec_terms,
                 "telemetry": {
@@ -713,3 +717,6 @@ class SimSession:
                     "plan": self.plan_info,
                 },
             }
+            if skip_depth_seq is not None and depth is not None and depth["seq"] == skip_depth_seq:
+                del out["depth"]
+            return out

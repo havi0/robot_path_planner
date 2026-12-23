@@ -31,19 +31,32 @@ def merge_camera_points(reading, frame, pose, floor_clearance=0.03, body_height=
         xy = np.vstack([xy, extra_xy])
     if not len(xy):
         return replace(reading, person_points=person_points(frame, pose))
+    merged = _merge_xy(reading, xy, pose)
+    lidar = reading.safety_ranges if reading.lidar_safety_ranges is None else reading.lidar_safety_ranges
+    return replace(reading, safety_ranges=merged, lidar_safety_ranges=lidar, person_points=person_points(frame, pose))
+
+
+def _ray_index(bearing, ang):
+    """Index of the nearest safety ray for each bearing. Evenly spaced rays (the simulator's and
+    most LiDARs'): computed directly, O(points). Otherwise: compare with every ray."""
+    n = len(ang)
+    if n > 1:
+        step = (ang[-1] - ang[0]) / (n - 1)
+        if abs(abs(step) * n - 2 * np.pi) < 1e-6 and np.allclose(np.diff(ang), step, atol=1e-9):
+            return np.rint(((bearing - ang[0]) / step)).astype(np.int64) % n
+    diff = np.abs((bearing[:, None] - ang[None, :] + np.pi) % (2 * np.pi) - np.pi)
+    return np.argmin(diff, axis=1)
+
+
+def _merge_xy(reading, xy, pose):
+    """Safety ranges with world points (x, y) merged in: each ray keeps its nearest return."""
     dx, dy = xy[:, 0] - pose.x, xy[:, 1] - pose.y
     rng = np.hypot(dx, dy)
-    bearing = np.arctan2(dy, dx) - pose.theta
-    ang = reading.safety_angles
-    # nearest safety ray for each point (angles wrap)
-    diff = np.abs((bearing[:, None] - ang[None, :] + np.pi) % (2 * np.pi) - np.pi)
-    k = np.argmin(diff, axis=1)
+    k = _ray_index(np.arctan2(dy, dx) - pose.theta, reading.safety_angles)
     merged = np.array(reading.safety_ranges, dtype=np.float64, copy=True)
     merged = np.where(np.isfinite(merged), merged, np.inf)
     np.minimum.at(merged, k, np.clip(rng, 0.0, reading.max_range))
-    merged = np.where(np.isinf(merged), np.nan, merged)
-    lidar = reading.safety_ranges if reading.lidar_safety_ranges is None else reading.lidar_safety_ranges
-    return replace(reading, safety_ranges=merged, lidar_safety_ranges=lidar, person_points=person_points(frame, pose))
+    return np.where(np.isinf(merged), np.nan, merged)
 
 
 def person_points(frame, pose):

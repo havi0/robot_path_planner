@@ -103,3 +103,26 @@ def test_camera_memory_cleared_on_new_episode():
     assert b._cam_mem
     b.new_episode(map_seed=2, world=w)
     assert not b._cam_mem
+
+
+def test_fast_merge_matches_brute_force():
+    """Evenly spaced safety rays: each point's ray is computed directly, same result as checking every ray."""
+    from sensors.types import SensorReading
+    rng = np.random.default_rng(4)
+    sa = SimulationBackend(load_config()).sensor.safety_angles
+    sr = rng.uniform(0.3, 3.0, len(sa))
+    sr[::17] = np.nan
+    reading = SensorReading(np.full(24, 3.0), np.linspace(-np.pi, np.pi, 24, endpoint=False), 3.0, 0.0,
+                            safety_ranges=sr, safety_angles=sa)
+    pose = Pose(2.0, 1.5, 0.7)
+    xy = np.column_stack([rng.uniform(0, 4, 3000), rng.uniform(0, 3, 3000)])
+    from sensors.camera_assist import _merge_xy
+    got = _merge_xy(reading, xy, pose)
+    # brute force reference
+    rr = np.hypot(xy[:, 0] - pose.x, xy[:, 1] - pose.y)
+    bearing = np.arctan2(xy[:, 1] - pose.y, xy[:, 0] - pose.x) - pose.theta
+    k = np.argmin(np.abs((bearing[:, None] - sa[None, :] + np.pi) % (2 * np.pi) - np.pi), axis=1)
+    ref = np.where(np.isfinite(sr), sr, np.inf)
+    np.minimum.at(ref, k, np.clip(rr, 0.0, 3.0))
+    ref = np.where(np.isinf(ref), np.nan, ref)
+    assert np.allclose(np.nan_to_num(got, nan=-1), np.nan_to_num(ref, nan=-1))
