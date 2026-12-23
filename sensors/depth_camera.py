@@ -110,9 +110,12 @@ class DepthCamera:
         # field-of-view wedge: keep a box if any footprint corner, or the box itself, is in front
         cx = np.stack([boxes[:, 0], boxes[:, 3], boxes[:, 0], boxes[:, 3]], 1) - ox
         cy = np.stack([boxes[:, 1], boxes[:, 1], boxes[:, 4], boxes[:, 4]], 1) - oy
-        ang = np.abs((np.arctan2(cy, cx) - theta + np.pi) % (2 * np.pi) - np.pi)
+        signed = (np.arctan2(cy, cx) - theta + np.pi) % (2 * np.pi) - np.pi
+        ang = np.abs(signed)
         inside = (px == 0) & (py == 0)
-        keep &= inside | (ang <= self.hfov / 2 + 0.05).any(axis=1) | self._straddles(ang)
+        # corners left AND right of straight ahead, all in front: the box crosses the whole view
+        across = (signed.min(axis=1) < 0) & (signed.max(axis=1) > 0) & (ang.max(axis=1) < np.pi / 2)
+        keep &= inside | (ang <= self.hfov / 2 + 0.05).any(axis=1) | across | self._straddles(ang)
         return boxes[keep], ids[keep]
 
     @staticmethod

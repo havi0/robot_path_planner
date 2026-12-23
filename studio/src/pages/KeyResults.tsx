@@ -122,7 +122,7 @@ export function KeyResults() {
             </div>
             <div className="mt-3 text-[11.5px] text-ink-3">
               Success rate · {w.episodes} episodes each{w.places ? ` across ${w.places} places` : ""} (homes, warehouse, hospital, office, restaurant, shop, classroom), easy to hard.
-              A blind-spot crash hits something the flat LiDAR scan can't see: above it (table tops, rack beams), below it (pallets, toys) or glass. <Link to="/worlds" className="text-violet underline">Open 3D Worlds</Link>
+              A blind-spot crash hits something the flat LiDAR scan can't see: above it (table tops, rack beams), below it (pallets, toys) or glass. People give way to the robot, except two distracted people on hard. <Link to="/worlds" className="text-violet underline">Open 3D Worlds</Link>
             </div>
           </Panel>
         );

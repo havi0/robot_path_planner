@@ -492,6 +492,12 @@ class SimSession:
         self.events.emit("info", "simulation", f"Loaded {name.replace('_', ' ')} ({difficulty}, seed {seed})")
         return d
 
+    def set_camera_assist(self, on):
+        """Depth-camera points feed the safety shield (takes effect on the next scan)."""
+        with self.lock:
+            self.camera_assist = bool(on)
+            self.env.backend.camera_assist = self.camera_assist
+
     def world3d(self):
         from scenarios.io import world_to_dict as _w2d
         with self.lock:

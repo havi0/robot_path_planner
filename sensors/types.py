@@ -34,6 +34,11 @@ class SensorReading:
     # beam (beam-major). Hardware raw scans leave it None (their policy ranges are already
     # sector-minimised by resample_scan).
     sector_subrays: Optional[int] = None
+    # Set only by camera assist: the LiDAR-only safety scan before camera points were merged in.
+    # The moving-obstacle tracker reads this, so camera points never look like moving things.
+    lidar_safety_ranges: Optional[np.ndarray] = None
+    # Set only by camera assist: (N, 2) robot-frame x, y of pixels the camera labels as a person.
+    person_points: Optional[np.ndarray] = None
 
     @property
     def valid_mask(self):

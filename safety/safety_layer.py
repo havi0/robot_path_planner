@@ -154,6 +154,11 @@ class SafetyLayer:
         if (v_lim, w_lim) != (v, w):
             reasons.append("velocity_limited")
         v, w = v_lim, w_lim
+        if v > 0 and self._person_ahead(reading):   # camera sees a person ahead: slow, like a service robot
+            cap = float(c.get("person_max_speed", c.max_linear_speed))
+            if v > cap:
+                v = cap
+                reasons.append("person_slow")
 
         vy = cmd.vy                       # sideways velocity: holonomic robots only (0 otherwise)
         if vy:
@@ -169,7 +174,8 @@ class SafetyLayer:
                 reasons.append("proximity_stop")
         elif v != 0 and self.motion_blocked(reading, v, w, dt):
             creep = float(c.get("bumper_creep_speed", 0.0) or 0.0)
-            if v > 0 and creep > 0 and not getattr(self, "_maneuver", False) and not self._mover_near():
+            if v > 0 and creep > 0 and not getattr(self, "_maneuver", False) and not self._mover_near() \
+                    and not self._person_ahead(reading, within=0.8):
                 v = min(v, creep)         # bumper on: creep in slowly; a touch presses the bumper
                 reasons.append("creep")
             else:
@@ -198,6 +204,16 @@ class SafetyLayer:
             vy = vy_r
         return VelocityCommand(v, w, vy) if vy else VelocityCommand(v, w)
 
+    def _person_ahead(self, reading, within=None, half_angle=math.radians(60)):
+        """The depth camera labels a person within `within` m in front of the robot."""
+        p = getattr(reading, "person_points", None)
+        if p is None or not len(p):
+            return False
+        within = float(self.cfg.get("person_slow_range", 1.2)) if within is None else within
+        d = np.hypot(p[:, 0], p[:, 1])
+        ahead = (p[:, 0] > 0) & (np.abs(np.arctan2(p[:, 1], p[:, 0])) < half_angle)
+        return bool(np.any(ahead & (d < within)))
+
     def _mover_near(self, within=0.8):
         """A tracked moving obstacle within `within` m: never creep towards people or pets."""
         for tr in self.moving or []:
@@ -208,9 +224,12 @@ class SafetyLayer:
     # ------------------------------------------------------------------ predictive mode
     @staticmethod
     def _points(reading):
-        if reading.safety_ranges is not None:
-            ok = np.isfinite(reading.safety_ranges)
-            r, a = reading.safety_ranges[ok], reading.safety_angles[ok]
+        """Points for the moving-obstacle tracker: LiDAR only (camera-assist points excluded)."""
+        sr = getattr(reading, "lidar_safety_ranges", None)
+        sr = reading.safety_ranges if sr is None else sr
+        if sr is not None:
+            ok = np.isfinite(sr)
+            r, a = sr[ok], reading.safety_angles[ok]
         else:
             ok = reading.valid_mask
             r, a = reading.ranges[ok], reading.angles[ok]

@@ -74,6 +74,8 @@ randomization:
 
 safety:
   max_linear_speed: 0.3
+  person_slow_range: 1.2        # m: a person the depth camera sees ahead within this range...
+  person_max_speed: 0.12        # ...caps forward speed (camera assist only; LiDAR-only runs unchanged)
   max_angular_speed: 1.5
   max_linear_accel: 1.5         # m/s^2, applies to speeding up only
   max_angular_accel: 8.0

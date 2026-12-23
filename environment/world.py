@@ -23,6 +23,9 @@ class World:
         self.body_box_index = np.zeros(0, dtype=int)
         self.rooms = []                       # 3D places: [{name, rect [x0,y0,x1,y1], floor}]
         self.mover_routes = None              # 3D places: per mover, a list of (x, y) waypoints
+        self.mover_yields = None              # 3D places: per mover, does this person give way to the robot?
+        self.robot_xy = None                  # set by the backend each sub-step (people react to the robot)
+        self.robot_radius = 0.15
         self.target = None                    # object task: {label, box, rect}
         self.place = None                     # 3D places: {name, seed, difficulty, task}
         # timed rows: [xmin, ymin, xmax, ymax, t_on, t_off] - obstacles that exist only for
@@ -124,12 +127,26 @@ class World:
         idx = getattr(self, "_route_idx", None)
         if idx is None or len(idx) != len(self.movers):
             idx = self._route_idx = [0] * len(self.movers)
+        waited = getattr(self, "_waited", None)
+        if waited is None or len(waited) != len(self.movers):
+            waited = self._waited = [0.0] * len(self.movers)
+        yields = getattr(self, "mover_yields", None)
+        robot = getattr(self, "robot_xy", None)
         for i, m in enumerate(self.movers):
             route = self.mover_routes[i]
             if not route:
                 continue
             speed = math.hypot(m[2], m[3])
             step = speed * dt
+            if robot is not None and yields is not None and i < len(yields) and yields[i] \
+                    and self._robot_in_the_way(m, route[idx[i] % len(route)], step, robot):
+                waited[i] += dt
+                if waited[i] > self.YIELD_PATIENCE_S and len(route) > 1:   # robot isn't moving: go back the way they came
+                    self.mover_routes[i] = route = route[::-1]
+                    idx[i] = (len(route) - idx[i]) % len(route)
+                    waited[i] = 0.0
+                continue
+            waited[i] = 0.0
             while step > 1e-12:
                 tx, ty = route[idx[i] % len(route)]
                 d = math.hypot(tx - m[0], ty - m[1])
@@ -145,6 +162,21 @@ class World:
                     m[1] += uy * step
                     m[2], m[3] = ux * speed, uy * speed
                     step = 0.0
+
+    YIELD_CLEARANCE = 0.15     # m of space a yielding person keeps from the robot
+    YIELD_PATIENCE_S = 3.0     # then they turn back
+
+    def _robot_in_the_way(self, m, target, step, robot):
+        """Would this person's next step bring them closer than the clearance to the robot?"""
+        d = math.hypot(target[0] - m[0], target[1] - m[1])
+        if d < 1e-9:
+            return False
+        s = min(step, d)
+        nx, ny = m[0] + (target[0] - m[0]) / d * s, m[1] + (target[1] - m[1]) / d * s
+        near = self.mover_radius + self.robot_radius + self.YIELD_CLEARANCE
+        now = math.hypot(m[0] - robot[0], m[1] - robot[1])
+        nxt = math.hypot(nx - robot[0], ny - robot[1])
+        return nxt < near and nxt < now
 
     def occupancy_grid(self, resolution, inflation=0.0):
         """Boolean grid (rows = y, cols = x); True = blocked for a robot centre.

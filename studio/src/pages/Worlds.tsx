@@ -3,7 +3,7 @@
  * classroom) with real heights. The 2D LiDAR only sees what crosses its scan plane; this page
  * shows where that goes wrong ("blind spots") and whether a depth camera helps.
  */
-import { Box, Camera, Map as MapIcon, Orbit, Play, RotateCcw, ScanLine, Shuffle, Video } from "lucide-react";
+import { Box, Camera, Flag, Map as MapIcon, MapPin, Orbit, Play, RotateCcw, ScanLine, Shield, Shuffle, Video } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
 import { NumberInput, Segmented, Select, Switch } from "../components/ui/controls";
@@ -57,13 +57,20 @@ export function Worlds() {
   const [seed, setSeed] = useState(1);
   const [task, setTask] = useState<"point" | "object">("point");
   const [target, setTarget] = useState("");
-  const [assist, setAssist] = useState(false);
+  const [assist, setAssist] = useState(true);
   const [camera, setCamera] = useState<WorldCamera>("orbit");
   const [plane, setPlane] = useState(true);
   const [busy, setBusy] = useState(false);
   const [world3d, setWorld3d] = useState<{ version: number; world: World3D; place: any } | null>(null);
   const [gallery, setGallery] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
+  const [pickMode, setPickMode] = useState<"start" | "goal" | null>(null);
+  useEffect(() => {
+    if (!pickMode) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPickMode(null); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [pickMode]);
 
   useEffect(() => {
     get<{ places: PlaceInfo[] }>("/api/places").then((r) => setPlaces(r.places)).catch(() => {});
@@ -103,6 +110,7 @@ export function Worlds() {
       await post("/api/sim/place", { name: pick, seed, difficulty, task, target_label: task === "object" ? target : null, camera_assist: assist });
       if (sim?.policies?.dqn_recovery) await api.sim.policy("dqn_recovery");
       await api.sim.shield(true);
+      await api.sim.shieldMode("improved");
       await api.sim.routeGuide(true);
       await api.sim.bumper(true);
       await api.sim.control("start");
@@ -121,6 +129,22 @@ export function Worlds() {
     return { x, y, blind: !!blind && blind !== "seen" };
   }, [sim?.robot?.collided, sim?.collisions, blind]);
   const depth: DepthSnap | null = sim?.depth ?? null;
+  const onPick = useCallback((x: number, y: number) => {
+    const mode = pickMode;
+    if (!mode) return;
+    run(async () => {
+      if (mode === "start") await api.sim.start(x, y); else await api.sim.goal(x, y);
+      setPickMode(null);
+    });
+  }, [pickMode, run]);
+  const safety = [
+    { key: "shield", label: "Safety shield", desc: "Blocks moves into obstacles; tracks people and dodges them (improved mode).",
+      on: !!sim?.shield && sim?.shield_mode === "improved", set: async (v: boolean) => { await api.sim.shield(v); if (v) await api.sim.shieldMode("improved"); } },
+    { key: "route", label: "Route guide", desc: "Plans around gaps too narrow for the robot.", on: !!sim?.route_guide?.enabled, set: (v: boolean) => api.sim.routeGuide(v) },
+    { key: "bumper", label: "Bumper", desc: "A slow touch stops the robot and backs it off.", on: !!sim?.bumper?.enabled, set: (v: boolean) => api.sim.bumper(v) },
+    { key: "camera", label: "Camera assist", desc: "Depth camera covers the LiDAR's blind spots.", on: !!sim?.camera_assist, set: (v: boolean) => api.sim.cameraAssist(v) },
+    { key: "recovery", label: "Recovery", desc: "Escapes when stuck (AI + recovery policy).", on: sim?.policy === "dqn_recovery", set: (v: boolean) => api.sim.policy(v ? "dqn_recovery" : "dqn") },
+  ];
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-4">
@@ -157,7 +181,7 @@ export function Worlds() {
               <div>
                 <div className="mb-1.5 text-ink-2">Difficulty</div>
                 <Segmented value={difficulty} onChange={setDifficulty} options={[{ value: "easy", label: "Easy" }, { value: "normal", label: "Normal" }, { value: "hard", label: "Hard" }]} />
-                <p className="mt-1 text-[11px] text-ink-3">{difficulty === "easy" ? "Less clutter, no people, no glass." : difficulty === "normal" ? "Clutter, 2 people, glass." : "More clutter, 5 people, glass, narrow doors."}</p>
+                <p className="mt-1 text-[11px] text-ink-3">{difficulty === "easy" ? "Less clutter, no people, no glass." : difficulty === "normal" ? "Clutter, 2 people (they give way), glass." : "More clutter, 5 people (2 distracted, they don't give way), glass, narrow doors."}</p>
               </div>
               <div className="flex items-end gap-2">
                 <div className="flex-1">
@@ -175,7 +199,7 @@ export function Worlds() {
               </div>
               <Switch checked={assist} onChange={setAssist} label="Camera assist" description="A depth camera adds what the LiDAR misses to the safety shield. The AI's input is unchanged." />
               <Button variant="primary" className="w-full" loading={busy} icon={<Play className="h-3.5 w-3.5" />} onClick={start} disabled={!info}>Start</Button>
-              <p className="text-[11px] text-ink-3">Runs the trained AI with the safety shield, route guide and bumper.</p>
+              <p className="text-[11px] text-ink-3">Runs the trained AI with everything on: safety shield (people tracking), route guide, bumper and recovery.</p>
             </div>
           </Panel>
         </div>
@@ -185,7 +209,7 @@ export function Worlds() {
             <Suspense fallback={<div className="grid h-full place-items-center text-ink-3">Loading 3D…</div>}>
               <WorldScene3D world={world3d!.world} palette={palette} dark={dark} movers={sim?.world?.movers} robot={sim?.robot}
                 robotRadius={sim?.world?.robot_radius} scan={sim?.sensor} trail={sim?.trail} goal={sim?.world?.goal} goalRadius={sim?.world?.goal_radius}
-                contact={contact} camera={camera} showPlane={plane} intro />
+                contact={contact} camera={camera} showPlane={plane} intro pickMode={pickMode} onPick={onPick} />
             </Suspense>
             <div className="absolute left-3 top-3 flex flex-wrap items-center gap-2">
               <Segmented size="sm" value={camera} onChange={setCamera} options={[
@@ -204,8 +228,15 @@ export function Worlds() {
                 <div className="rounded-xl bg-bad px-4 py-2 text-[14px] font-bold tracking-wide text-white shadow-lg">{flash}</div>
               </div>
             )}
-            <div className="absolute bottom-3 left-3 flex gap-2">
-              <Button size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => run(async () => { await api.sim.control("reset"); await api.sim.control("start"); })}>Run again</Button>
+            {pickMode && (
+              <div className="pointer-events-none absolute inset-x-0 top-14 flex justify-center">
+                <div className="rounded-lg bg-surface/90 px-3 py-1.5 text-[12px] text-ink shadow">Click the floor to place the {pickMode}. Esc or click the button again to cancel.</div>
+              </div>
+            )}
+            <div className="absolute bottom-3 left-3 flex flex-wrap gap-2">
+              <Button size="sm" variant="primary" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => run(async () => { setPickMode(null); await api.sim.control("reset"); await api.sim.control("start"); })}>{outcome || sim?.status !== "running" ? "Run" : "Run again"}</Button>
+              <Button size="sm" active={pickMode === "start"} icon={<MapPin className="h-3.5 w-3.5" />} onClick={() => { if (pickMode !== "start") api.sim.control("pause"); setPickMode((m) => (m === "start" ? null : "start")); }}>Set start</Button>
+              <Button size="sm" active={pickMode === "goal"} icon={<Flag className="h-3.5 w-3.5" />} onClick={() => { if (pickMode !== "goal") api.sim.control("pause"); setPickMode((m) => (m === "goal" ? null : "goal")); }}>Set goal</Button>
             </div>
           </section>
           <div className="flex min-h-0 flex-col gap-3 overflow-auto">
@@ -219,6 +250,11 @@ export function Worlds() {
               {outcome === "collision" && (
                 <p className="mt-2 text-[11.5px]">{blind && blind !== "seen" ? <span className="text-bad">{BLIND_TEXT[blind]}</span> : <span className="text-ink-2">Hit something the LiDAR could see.</span>}</p>
               )}
+            </Panel>
+            <Panel dense title="Safety" eyebrow={<span className="inline-flex items-center gap-1"><Shield className="h-3 w-3" />{safety.filter((x) => x.on).length}/{safety.length} on</span>}>
+              <div className="space-y-2">
+                {safety.map((x) => <Switch key={x.key} checked={x.on} onChange={(v) => run(async () => { await x.set(v); })} label={x.label} description={x.desc} />)}
+              </div>
             </Panel>
             <Panel dense title="LiDAR scan" eyebrow={<span className="inline-flex items-center gap-1"><ScanLine className="h-3 w-3" />at {Math.round((world3d?.world.lidar_height ?? 0.18) * 100)} cm</span>}>
               <div className="h-40"><LidarMini scan={sim?.sensor} /></div>

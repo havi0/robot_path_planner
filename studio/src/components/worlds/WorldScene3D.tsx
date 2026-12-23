@@ -29,7 +29,32 @@ export interface WorldScene3DProps {
   showPlane?: boolean;
   intro?: boolean;            // slow fly-over when the place loads
   interactive?: boolean;      // false = static thumbnail (no controls)
+  pickMode?: "start" | "goal" | null;   // click the floor to place the start or the goal
+  onPick?: (x: number, y: number) => void;
   className?: string;
+}
+
+/** Invisible floor that turns a click into world (x, y); a ring follows the pointer while picking. */
+function FloorPicker({ f, mode, onPick, radius }: { f: Frame; mode: "start" | "goal"; onPick: (x: number, y: number) => void; radius: number }) {
+  const [hover, setHover] = useState<THREE.Vector3 | null>(null);
+  const color = mode === "goal" ? "#2fd17a" : "#7c6cff";
+  useEffect(() => { document.body.style.cursor = "crosshair"; return () => { document.body.style.cursor = ""; }; }, []);
+  return (
+    <>
+      <mesh rotation-x={-Math.PI / 2} position-y={0.004}
+        onPointerMove={(e) => setHover(e.point.clone())} onPointerOut={() => setHover(null)}
+        onClick={(e) => { if (e.delta > 4) return; e.stopPropagation(); onPick(e.point.x + f.W / 2, -e.point.z + f.H / 2); }}>
+        <planeGeometry args={[f.W, f.H]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {hover && (
+        <mesh position={[hover.x, 0.02, hover.z]} rotation-x={-Math.PI / 2}>
+          <ringGeometry args={[radius * 0.8, radius * 1.15, 40]} />
+          <meshBasicMaterial color={color} transparent opacity={0.9} />
+        </mesh>
+      )}
+    </>
+  );
 }
 
 function Lights({ f, dark, shadows }: { f: Frame; dark: boolean; shadows: boolean }) {
@@ -291,6 +316,7 @@ function Scene(p: WorldScene3DProps & { pal: Palette; shadows: boolean }) {
         <Robot f={f} pose={p.robot} radius={p.robotRadius ?? 0.15} scan={p.scan} lidarH={p.world.lidar_height ?? 0.18}
           showPlane={p.showPlane !== false} poseRef={robotPos} />
       )}
+      {p.pickMode && p.onPick && <FloorPicker f={f} mode={p.pickMode} onPick={p.onPick} radius={p.pickMode === "goal" ? p.goalRadius ?? 0.3 : p.robotRadius ?? 0.15} />}
       <Rig f={f} mode={p.camera ?? "orbit"} robotPos={robotPos} intro={!!p.intro} interactive={p.interactive !== false} />
     </>
   );

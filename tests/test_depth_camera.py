@@ -55,3 +55,13 @@ def test_depth_speed():
         cam.render(w, 1 + (i % 18), 1 + (i % 12), i * 0.3)
     rate = n / (time.perf_counter() - t0)
     assert rate >= 200, f"{rate:.0f} frames/s"
+
+
+def test_sees_wide_pane_right_ahead():
+    """A long pane crossing the whole view, with both ends outside the field of view, is still seen."""
+    from environment.world import World
+    from sensors.depth_camera import DepthCamera
+    w = World(6, 4, [], (1.0, 2.0, 0), (5.5, 2.0), boxes=[[1.6, 1.0, 0, 1.65, 3.0, 1.5]],
+              materials=["glass"], labels=["glass_wall"])
+    f = DepthCamera(tilt_deg=-20.0).render(w, 1.0, 2.0, 0.0)
+    assert (f.label == 0).mean() > 0.3

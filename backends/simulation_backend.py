@@ -106,6 +106,7 @@ class SimulationBackend(RobotBackend):
         self.collided = False
         self.collision_info = None
         self.bump_info = None
+        self._cam_mem = []                    # camera memory belongs to one episode / map
         self._cmd = STOP
         self._prev_cmd = STOP
         self._applied = (0.0, 0.0, 0.0)       # (v, w, vy) the wheels are actually producing
@@ -126,8 +127,27 @@ class SimulationBackend(RobotBackend):
                 self._camera = DepthCamera(**dict(self.cfg.sensor.get("camera") or {}))
             self.last_depth = self._camera.render(self.world, s.x, s.y, s.theta)
             reading = merge_camera_points(reading, self.last_depth, Pose(s.x, s.y, s.theta, self.sim_time),
-                                          body_height=self.world.body_height)
+                                          body_height=self.world.body_height, extra_xy=self._camera_memory(s))
         return reading
+
+    CAMERA_MEMORY_S = 3.0      # seconds the camera remembers obstacles it saw (it only looks forward)
+    CAMERA_MEMORY_RANGE = 1.5  # m: only remembered points this close to the robot are used
+
+    def _camera_memory(self, s):
+        """Obstacle points from earlier frames (people excluded: they move), then store this frame's."""
+        from sensors.camera_assist import obstacle_xy
+        t = self.sim_time
+        mem = [(ts, xy) for ts, xy in getattr(self, "_cam_mem", []) if t - ts <= self.CAMERA_MEMORY_S and ts < t]
+        old = np.vstack([xy for _, xy in mem]) if mem else None
+        if old is not None:
+            old = old[np.hypot(old[:, 0] - s.x, old[:, 1] - s.y) < self.CAMERA_MEMORY_RANGE]
+        new = obstacle_xy(self.last_depth, body_height=self.world.body_height, people=False)
+        if len(new):
+            new = new[np.hypot(new[:, 0] - s.x, new[:, 1] - s.y) < self.CAMERA_MEMORY_RANGE + 1.0]
+            new = np.unique(np.round(new / 0.04) * 0.04, axis=0)     # 4 cm grid: keeps memory small
+            mem.append((t, new))
+        self._cam_mem = mem
+        return old
 
     def get_pose(self):
         s = self.state
@@ -196,6 +216,7 @@ class SimulationBackend(RobotBackend):
                 new = self.model.integrate(self.state, v, w, h, vy)
             else:
                 new = self.model.integrate(self.state, v, w, h)
+            self.world.robot_xy = (self.state.x, self.state.y)
             self.world.step_movers(h)
             if self.world.collides(new.x, new.y, r):
                 if self.bumper and self._try_bump(self.state, new, r, v):

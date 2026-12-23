@@ -26,6 +26,8 @@ def world_to_dict(w):
         d["place"] = dict(w.place)
     if getattr(w, "mover_routes", None):
         d["mover_routes"] = [[list(p) for p in r] for r in w.mover_routes]
+    if getattr(w, "mover_yields", None) is not None:
+        d["mover_yields"] = [bool(v) for v in w.mover_yields]
     return d
 
 
@@ -39,4 +41,5 @@ def world_from_dict(d):
     w.target = dict(d["target"]) if d.get("target") else None
     w.place = dict(d["place"]) if d.get("place") else None
     w.mover_routes = [[tuple(p) for p in r] for r in d["mover_routes"]] if d.get("mover_routes") else None
+    w.mover_yields = [bool(v) for v in d["mover_yields"]] if d.get("mover_yields") is not None else None
     return w

@@ -389,6 +389,11 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
         svc(request, "sim").set_bumper(req.enabled)
         return {"bumper": req.enabled}
 
+    @app.post("/api/sim/camera_assist")
+    def sim_camera_assist(req: ShieldReq, request: Request):
+        svc(request, "sim").set_camera_assist(req.enabled)
+        return {"camera_assist": req.enabled}
+
     @app.post("/api/sim/route_guide")
     def sim_route_guide(req: ShieldReq, request: Request):
         svc(request, "sim").set_route_guide(req.enabled)

@@ -53,3 +53,20 @@ def test_place_preview_for_gallery(client):
     w = client.get("/api/places/supermarket/preview").json()
     assert w["width"] == 18 and w["boxes"] and w["rooms"]
     assert client.get("/api/places/castle/preview").status_code == 404
+
+
+def test_camera_assist_toggle_and_pick_start_goal(client):
+    client.post("/api/sim/place", json={"name": "apartment", "seed": 2, "difficulty": "easy"})
+    assert client.post("/api/sim/camera_assist", json={"enabled": True}).json() == {"camera_assist": True}
+    assert client.get("/api/sim/state").json()["camera_assist"] is True
+    client.post("/api/sim/camera_assist", json={"enabled": False})
+    assert client.get("/api/sim/state").json()["camera_assist"] is False
+    s = client.get("/api/sim/state").json()
+    sx, sy = s["world"]["start"][:2]
+    gx, gy = s["world"]["goal"]
+    # swap start and goal: both are known-free spots in this place
+    assert client.post("/api/sim/start", json={"x": gx, "y": gy}).status_code == 200
+    assert client.post("/api/sim/goal", json={"x": sx, "y": sy}).status_code == 200
+    s = client.get("/api/sim/state").json()
+    assert s["world3d"] is True and abs(s["world"]["goal"][0] - sx) < 1e-6 and abs(s["world"]["start"][0] - gx) < 1e-6
+    assert client.post("/api/sim/goal", json={"x": -1, "y": 1}).status_code == 400

@@ -13,9 +13,9 @@ import numpy as np
 from scenarios.places.builder import Layout
 
 DIFFICULTY = {
-    "easy": {"clutter": 0.5, "people": 0, "glass": False, "door": 0.9},
-    "normal": {"clutter": 1.0, "people": 2, "glass": True, "door": 0.9},
-    "hard": {"clutter": 1.6, "people": 5, "glass": True, "door": 0.7},
+    "easy": {"clutter": 0.5, "people": 0, "distracted": 0, "glass": False, "door": 0.9},
+    "normal": {"clutter": 1.0, "people": 2, "distracted": 0, "glass": True, "door": 0.9},
+    "hard": {"clutter": 1.6, "people": 5, "distracted": 2, "glass": True, "door": 0.7},   # distracted: don't give way
 }
 PERSON_RADIUS = 0.25
 GRID = 0.1
@@ -175,6 +175,8 @@ def generate_place(name, seed, difficulty="normal", robot_radius=0.15, max_tries
                 (task != "object" or _object_goal(w, rng, robot_radius, target_label, goal_radius)) and \
                 _add_people(w, rng, D["people"]):
             w.place = {"name": name, "seed": int(seed), "difficulty": difficulty, "task": task}
+            w.mover_yields = [i >= D["distracted"] for i in range(len(w.movers))]   # no RNG: layouts unchanged
+            w.robot_radius = robot_radius
             return w
     raise RuntimeError(f"could not build a reachable {name} (seed {seed}, {difficulty})")
 
