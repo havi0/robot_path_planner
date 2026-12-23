@@ -5,7 +5,7 @@ import { tok, useThemeVersion } from "../../lib/theme";
 /** Full-size LiDAR scan for USB LiDAR mode: every raw point, forward = up, left = left. */
 
 const ZOOMS = [1, 2, 4, 8];
-const HISTORY = 4;                 // this scan + 3 fading older ones
+const HISTORY = 1;                 // current scan only: no fading copies of older scans (they read as ghosts)
 const ROBOT_R = 0.15;
 const CELL = 0.04;                 // room map cell size (m)
 const MAP_MIN_HITS = 2;            // a cell must be hit in >= 2 scans to count as a wall (filters noise)

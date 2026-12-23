@@ -226,22 +226,42 @@ def test_smoother_averages_jitter_on_a_still_wall():
     assert max(errs) < 0.015 and sum(errs) / len(errs) < 0.007
 
 
-def test_smoother_follows_a_moving_object_immediately():
+def test_smoother_shows_a_moved_object_after_two_agreeing_scans():
     from sensors.ydlidar import ScanSmoother
     sm = ScanSmoother()
     for _ in range(5):
         sm.update(_ring(2.0))
-    out = dict(sm.update([(a, 0.7 if a == 50.0 else 2.0) for a, _ in _ring()]))
-    assert abs(out[50.0] - 0.7) < 1e-9           # a jump is a real change, not noise: no lag
+    moved = [(a, 0.7 if a == 50.0 else 2.0) for a, _ in _ring()]
+    first = dict(sm.update(moved))
+    assert 50.0 not in first or abs(first[50.0] - 2.0) > 0.5   # not yet confirmed: no half-way smear either
+    out = dict(sm.update(moved))
+    assert abs(out[50.0] - 0.7) < 1e-9                         # confirmed one scan later, no averaging lag
 
 
-def test_smoother_forgets_directions_that_stop_returning():
+def test_smoother_never_shows_a_one_scan_ghost():
     from sensors.ydlidar import ScanSmoother
     sm = ScanSmoother()
-    sm.update(_ring(2.0))
-    sm.update([p for p in _ring(2.0) if p[0] != 10.0])
+    for _ in range(3):
+        sm.update(_ring(2.0))
+    out = dict(sm.update([(a, 0.4 if a == 120.0 else 2.0) for a, _ in _ring()]))
+    assert 120.0 not in out
+    out = dict(sm.update(_ring(2.0)))
+    assert abs(out[120.0] - 2.0) < 0.05                        # the wall is back, the ghost never appeared
+
+
+def test_smoother_new_points_need_confirmation():
+    from sensors.ydlidar import ScanSmoother
+    sm = ScanSmoother()
+    assert sm.update(_ring(2.0)) == []                         # first revolution: nothing confirmed yet
+    assert len(sm.update(_ring(2.0))) == 360
+
+
+def test_smoother_drops_directions_that_stop_returning_at_once():
+    from sensors.ydlidar import ScanSmoother
+    sm = ScanSmoother()
+    sm.update(_ring(2.0)); sm.update(_ring(2.0))
     out = dict(sm.update([p for p in _ring(2.0) if p[0] != 10.0]))
-    assert 10.0 not in out
+    assert 10.0 not in out                                     # no lingering ghost of an old reading
 
 
 def test_clean_scan_keeps_a_wall_seen_at_a_shallow_angle():
@@ -250,3 +270,21 @@ def test_clean_scan_keeps_a_wall_seen_at_a_shallow_angle():
     # wall 1 m away, sampled every 2 deg out to 80 deg off its normal: ranges jump fast near the end
     scan = [(float(t), 1.0 / math.cos(math.radians(t))) for t in range(0, 82, 2)]
     assert len(clean_scan(scan)) == len(scan)
+
+
+def test_clean_scan_drops_a_two_point_edge_ghost():
+    from sensors.ydlidar import clean_scan
+    scan = _ring(3.0)
+    for k in range(80, 100):
+        scan[k] = (float(k), 1.0)                  # object
+    scan[100] = (100.0, 1.7)                       # two mixed-pixel ghosts across the jump
+    scan[101] = (101.0, 2.4)
+    out = dict(clean_scan(scan))
+    assert 100.0 not in out and 101.0 not in out
+    assert 99.0 in out and 102.0 in out
+
+
+def test_usb_lidar_view_shows_only_the_current_scan():
+    import re, pathlib
+    src = pathlib.Path(__file__).resolve().parents[1].joinpath("studio/src/components/hardware/LidarView.tsx").read_text(encoding="utf-8")
+    assert re.search(r"const HISTORY = 1\b", src)              # no fading copies of older scans

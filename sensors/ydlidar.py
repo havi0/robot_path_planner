@@ -101,7 +101,7 @@ def clean_scan(scan):
     angle, where neighbouring points legitimately jump in range):
 
       * speck  - one point that disagrees with both neighbours while they agree with each other
-      * ghost  - a "mixed pixel" at an object's edge: a lone point part-way across a range jump,
+      * ghost  - "mixed pixels" at an object's edge: one or two points part-way across a range jump,
                  with a flat surface on both sides of it
       * orphan - a point with no other return within NEIGHBOUR_DEG on either side
 
@@ -113,62 +113,88 @@ def clean_scan(scan):
         return []
 
     def nb(i, step):
+        """Range of the point `step` places away, if it is close enough in angle to be a neighbour."""
         j = (i + step) % n
+        if j == i or abs(step) >= n:
+            return None
         gap = (pts[j][0] - pts[i][0]) * (1 if step > 0 else -1) % 360.0
-        return pts[j][1] if j != i and gap <= NEIGHBOUR_DEG * abs(step) else None
+        return pts[j][1] if gap <= NEIGHBOUR_DEG * abs(step) else None
 
-    out = []
+    drop = set()
     for i, (a, d) in enumerate(pts):
         dl, dr = nb(i, -1), nb(i, 1)
         if dl is None and dr is None:
-            continue                                            # orphan
-        if dl is not None and dr is not None:
-            off_l, off_r = abs(d - dl) > _tol(d), abs(d - dr) > _tol(d)
-            if off_l and off_r:
-                if abs(dl - dr) <= _tol(min(dl, dr)):
-                    continue                                    # speck on a continuous surface
-                dll, drr = nb(i, -2), nb(i, 2)
-                between = min(dl, dr) < d < max(dl, dr)
-                flat_l = dll is not None and abs(dl - dll) < 0.5 * abs(d - dl)
-                flat_r = drr is not None and abs(drr - dr) < 0.5 * abs(dr - d)
-                if between and flat_l and flat_r:
-                    continue                                    # edge ghost
-        out.append((a, d))
-    return out
+            drop.add(i)                                          # orphan
+        elif dl is not None and dr is not None and abs(d - dl) > _tol(d) and abs(d - dr) > _tol(d) \
+                and abs(dl - dr) <= _tol(min(dl, dr)):
+            drop.add(i)                                          # speck on a continuous surface
+        for run in (1, 2):                                       # edge ghosts: points i .. i+run-1
+            lo, hi = nb(i, -1), nb(i, run)
+            lo2, hi2 = nb(i, -2), nb(i, run + 1)
+            if None in (lo, hi, lo2, hi2):
+                continue
+            ds = [nb(i, k) if k else d for k in range(run)]
+            if None in ds:
+                continue
+            jump = hi - lo
+            if abs(jump) <= 2 * _tol(min(lo, hi)):
+                continue
+            inside = all(min(lo, hi) < x < max(lo, hi) and abs(x - lo) > _tol(x) and abs(x - hi) > _tol(x) for x in ds)
+            ordered = all((ds[k + 1] - ds[k]) * jump > 0 for k in range(run - 1))
+            flat = abs(lo - lo2) < 0.4 * abs(jump) / (run + 1) and abs(hi2 - hi) < 0.4 * abs(jump) / (run + 1)
+            if inside and ordered and flat:
+                drop.update((i + k) % n for k in range(run))
+    return [p for i, p in enumerate(pts) if i not in drop]
 
 
 class ScanSmoother:
-    """Averages each direction over recent revolutions to cut the X2's range jitter, for a sensor
-    that is NOT moving (the USB LiDAR on the desk). A change bigger than the noise is taken at once,
-    so people and other moving things are never smeared or delayed.
+    """Removes one-scan ghosts and steadies the X2's range jitter, for a sensor that is NOT moving
+    (the USB LiDAR on the desk).
 
-    Directions are 0.5 deg bins. A bin with no return this revolution is shown once more (fills
-    single-scan flicker) and dropped after the second miss.
+    Each return is matched to the nearest return of the previous revolution within MATCH_DEG (the X2
+    samples at different angles every turn, so exact angle bins rarely line up):
+      * it agrees in range  -> confirmed; its range is averaged with the history (cuts jitter)
+      * it does not agree   -> a candidate, NOT shown yet; if the next revolution agrees with it, it
+                               is confirmed at once (no averaging lag for things that really moved)
+    A direction with no return this revolution is simply gone: nothing old lingers on screen.
     """
 
-    def __init__(self, alpha=0.25, bin_deg=0.5):
-        self.alpha, self.bin_deg = alpha, bin_deg
-        self.nbins = int(round(360.0 / bin_deg))
-        self.state = {}                                         # bin -> [angle, m, misses]
+    MATCH_DEG = 1.5
+
+    def __init__(self, alpha=0.25):
+        self.alpha = alpha
+        self.prev = []          # previous revolution, sorted by angle: (angle, smoothed m, confirmed)
 
     def reset(self):
-        self.state.clear()
+        self.prev = []
+
+    def _match(self, a, d):
+        """Nearest-in-angle previous return within MATCH_DEG whose range agrees with d, or None."""
+        import bisect
+        prev = self.prev
+        if not prev:
+            return None
+        angles = self._angles
+        best, best_gap = None, self.MATCH_DEG + 1e-9
+        for base in (a - 360.0, a, a + 360.0):                  # wrap-around near 0/360 deg
+            lo = bisect.bisect_left(angles, base - self.MATCH_DEG)
+            hi = bisect.bisect_right(angles, base + self.MATCH_DEG)
+            for j in range(lo, hi):
+                gap = abs(angles[j] - base)
+                if gap < best_gap and abs(prev[j][1] - d) <= max(0.04, 0.02 * d):
+                    best, best_gap = prev[j], gap
+        return best
 
     def update(self, scan):
-        latest = {}
-        for a, d in scan:                                       # closest return per bin
-            k = int(round(a / self.bin_deg)) % self.nbins
-            if k not in latest or d < latest[k][1]:
-                latest[k] = (a, d)
-        for k, s in list(self.state.items()):
-            if k not in latest:
-                s[2] += 1
-                if s[2] >= 2:
-                    del self.state[k]
-        for k, (a, d) in latest.items():
-            s = self.state.get(k)
-            if s is not None and abs(d - s[1]) <= max(0.04, 0.02 * d):
-                s[0], s[1], s[2] = a, s[1] + self.alpha * (d - s[1]), 0
+        self._angles = [p[0] for p in self.prev]
+        cur = []
+        for a, d in sorted(scan):
+            m = self._match(a, d)
+            if m is None:
+                cur.append((a, d, False))                        # new or moved: wait for a second look
+            elif m[2]:
+                cur.append((a, m[1] + self.alpha * (d - m[1]), True))
             else:
-                self.state[k] = [a, d, 0]                       # new, or a real change: no lag
-        return sorted((s[0], s[1]) for s in self.state.values())
+                cur.append((a, (m[1] + d) / 2.0, True))          # candidate confirmed: no lag
+        self.prev = cur
+        return [(a, d) for a, d, ok in cur if ok]
