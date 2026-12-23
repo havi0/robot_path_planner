@@ -214,17 +214,30 @@ class SimulationBackend(RobotBackend):
         cands = []
         if c.x - r < 0 or c.y - r < 0 or c.x + r > w.width or c.y + r > w.height:
             for px, py in ((0.0, c.y), (w.width, c.y), (c.x, 0.0), (c.x, w.height)):
-                cands.append((math.hypot(px - c.x, py - c.y), "boundary", px, py))
-        for xmin, ymin, xmax, ymax in w.rects:
+                cands.append((math.hypot(px - c.x, py - c.y), "boundary", px, py, -1))
+        for i, (xmin, ymin, xmax, ymax) in enumerate(w.rects):
             px, py = min(max(c.x, xmin), xmax), min(max(c.y, ymin), ymax)
-            cands.append((math.hypot(px - c.x, py - c.y), "static_obstacle", px, py))
+            cands.append((math.hypot(px - c.x, py - c.y), "static_obstacle", px, py, i))
         for mx, my, mr in w.mover_circles:
             d = math.hypot(mx - c.x, my - c.y)
             k = (d - mr) / d if d > 1e-9 else 0.0
-            cands.append((max(0.0, d - mr), "moving_obstacle", c.x + (mx - c.x) * k, c.y + (my - c.y) * k))
-        _, kind, cx, cy = min(cands) if cands else (0.0, "unknown", c.x, c.y)
+            cands.append((max(0.0, d - mr), "moving_obstacle", c.x + (mx - c.x) * k, c.y + (my - c.y) * k, -1))
+        _, kind, cx, cy, idx = min(cands) if cands else (0.0, "unknown", c.x, c.y, -1)
         moved = math.hypot(after.x - before.x, after.y - before.y) > 1e-9
+        self._contact_index = idx
         return (pose(lo) if moved else before), c, kind, cx, cy, moved
+
+    def _blind_spot(self, kind, idx):
+        """Could the LiDAR have seen what the robot touched? seen | above | below | glass
+        (3D worlds only; boundary, people and timed blockages are always seen)."""
+        w = self.world
+        if kind != "static_obstacle" or not getattr(w, "has_boxes", False) or not 0 <= idx < len(w.body_box_index):
+            return "seen"
+        b = int(w.body_box_index[idx])
+        if w.materials[b] == "glass":
+            return "glass"
+        z0, z1 = w.boxes[b, 2], w.boxes[b, 5]
+        return "above" if z0 > w.lidar_height else "below" if z1 < w.lidar_height else "seen"
 
     def _try_bump(self, before, after, r, v):
         """Bumper pressed? Only a slow forward touch of a wall / static obstacle on the front half."""
@@ -254,7 +267,8 @@ class SimulationBackend(RobotBackend):
         self.collided = True
         self._cmd = STOP
         self.collision_info = {"kind": kind, "x": cx, "y": cy, "robot_x": c.x, "robot_y": c.y,
-                               "time": self.sim_time, "robot_moving": moved}
+                               "time": self.sim_time, "robot_moving": moved,
+                               "blind_spot": self._blind_spot(kind, self._contact_index)}
 
     def now(self):
         return self.sim_time
