@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { RobotVisual } from "../../lib/types";
 import { RobotBody, SwapIn } from "./robotModels";
+import { GL_QUALITY } from "../../lib/perf";
 
 export interface RobotStageProps {
   visual: RobotVisual;
@@ -81,10 +82,10 @@ export default function RobotStage({ visual, radius, yaw = 0, interactive = fals
   const animate = live && !reducedMotion;
   return (
     <Canvas
-      shadows="soft"
-      dpr={[1, 1.75]}
+      shadows={GL_QUALITY.shadows}
+      dpr={GL_QUALITY.dpr}
       frameloop={animate || interactive ? "always" : "demand"}
-      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
+      gl={{ antialias: GL_QUALITY.antialias, alpha: true, preserveDrawingBuffer: false }}
       camera={{ fov: 32, near: 0.02, far: 20, position: [0.7 * zoom, 0.42 * zoom, 0.7 * zoom] }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}
       aria-hidden

@@ -21,6 +21,7 @@ sys.path.insert(0, ROOT)
 import torch  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect  # noqa: E402
 from fastapi.responses import FileResponse, JSONResponse, Response  # noqa: E402
+from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
@@ -281,6 +282,8 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
 
     app = FastAPI(title="NEXUS Robotics Studio API", version=VERSION, lifespan=lifespan,
                   default_response_class=SafeJSONResponse)
+    # compress responses (JS bundles, JSON) for phones/laptops on Wi-Fi; WebSockets are not affected
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     def svc(request_or_app, name):
         return request_or_app.app.state.svc[name] if hasattr(request_or_app, "app") else request_or_app.state.svc[name]
@@ -618,7 +621,15 @@ def create_app(data_dir=None, dqn_path=None, q_path=None, broadcast_hz=15.0):
     # ------------------------------------------------------------ static frontend
     dist = os.path.join(ROOT, "studio", "dist")
     if os.path.isdir(dist):
-        app.mount("/assets", StaticFiles(directory=os.path.join(dist, "assets")), name="assets")
+        class _Assets(StaticFiles):
+            """Vite names every asset by its content hash, so a cached copy can never be stale."""
+            async def get_response(self, path, scope):
+                r = await super().get_response(path, scope)
+                if r.status_code == 200:
+                    r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                return r
+
+        app.mount("/assets", _Assets(directory=os.path.join(dist, "assets")), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):

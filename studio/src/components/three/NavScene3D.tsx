@@ -13,6 +13,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Outcome, RobotPose, RobotVisual, SensorState, Vec2, WorldState } from "../../lib/types";
 import { bodyHeight, RobotBody, SwapIn } from "./robotModels";
+import { GL_QUALITY } from "../../lib/perf";
 
 export type CameraMode = "orbit" | "top" | "follow";
 
@@ -591,10 +592,10 @@ export default function NavScene3D(props: NavScene3DProps) {
   return (
     <div ref={wrap} className={props.className} style={{ position: "absolute", inset: 0 }}>
       <Canvas
-        shadows="soft"
-        dpr={[1, 1.75]}
+        shadows={GL_QUALITY.shadows}
+        dpr={GL_QUALITY.dpr}
         frameloop={!visible ? "never" : animate ? "always" : "demand"}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{ antialias: GL_QUALITY.antialias, alpha: true, powerPreference: "high-performance" }}
         camera={{ fov: props.variant === "hero" ? 32 : 40, near: 0.05, far: 120, position: [0, m * 1.2, m * 1.2] }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; }}
         aria-label={props.variant === "hero" ? "3D view of the live navigation scene" : "3D simulation viewport"}

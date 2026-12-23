@@ -4,6 +4,9 @@ Sensor only: there are no motors, so send_command() goes nowhere and the pose st
 facing +x. The studio uses it to show the real scan and to PREVIEW what the policy and the safety
 layer would do with it, before the robot is built. Scans are processed exactly like the ones the
 ESP32 sends over Wi-Fi (same 360 one-degree bins, same robot_profile.yaml sensor settings).
+
+Because this sensor never moves, each revolution is cleaned (specks and edge ghosts removed) and
+steadied over recent revolutions before use (sensors/ydlidar.py: clean_scan, ScanSmoother).
 """
 import threading
 import time
@@ -74,6 +77,7 @@ class UsbLidarBackend(RobotBackend):
 
     def _read_loop(self):
         parser = ydlidar.X2Parser()
+        smoother = ydlidar.ScanSmoother()
         last = None
         try:
             while self._running:
@@ -83,6 +87,7 @@ class UsbLidarBackend(RobotBackend):
                     self.error = f"LiDAR serial port lost: {e}"
                     break
                 for scan in parser.feed(chunk):
+                    scan = smoother.update(ydlidar.clean_scan(scan))
                     now = time.monotonic()
                     bins = np.array(ydlidar.to_ccw_bins_mm(scan), dtype=np.float64)
                     reading = reading_from_bins(bins, self.profile.sensor, self.target_angles, self.max_range, now)

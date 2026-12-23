@@ -173,3 +173,80 @@ def test_read_loop_closes_port_when_cable_pulled():
     b._ser, b._running = Ser(), True
     b._read_loop()
     assert Ser.closed and not b._running and "device gone" in b.error
+
+
+# ---------- scan cleaning + smoothing (USB LiDAR accuracy) ----------
+def _ring(d=1.0, step=1.0):
+    return [(k * step, d) for k in range(int(360 / step))]
+
+
+def test_clean_scan_drops_isolated_speckle_but_keeps_surfaces():
+    from sensors.ydlidar import clean_scan
+    scan = _ring(2.0)
+    scan[100] = (100.0, 0.5)                       # lone speck in front of a wall
+    out = clean_scan(scan)
+    assert all(abs(d - 2.0) < 1e-9 for a, d in out)
+    assert len(out) == 359
+
+
+def test_clean_scan_keeps_a_small_real_object():
+    from sensors.ydlidar import clean_scan
+    scan = _ring(2.0)
+    for k in (100, 101, 102):                      # a chair leg: three neighbouring returns agree
+        scan[k] = (float(k), 0.8)
+    out = dict(clean_scan(scan))
+    assert all(abs(out[float(k)] - 0.8) < 1e-9 for k in (100, 101, 102))
+
+
+def test_clean_scan_drops_edge_ghost_between_object_and_wall():
+    from sensors.ydlidar import clean_scan
+    scan = _ring(3.0)
+    for k in range(90, 100):
+        scan[k] = (float(k), 1.0)                  # object
+    scan[100] = (100.0, 2.0)                       # mixed-pixel ghost halfway to the wall
+    out = dict(clean_scan(scan))
+    assert 100.0 not in out
+    assert 99.0 in out and 101.0 in out
+
+
+def test_clean_scan_handles_tiny_and_empty_scans():
+    from sensors.ydlidar import clean_scan
+    assert clean_scan([]) == []
+    assert clean_scan([(10.0, 1.0)]) == []         # a single point has no neighbour to agree with
+
+
+def test_smoother_averages_jitter_on_a_still_wall():
+    import random
+    from sensors.ydlidar import ScanSmoother
+    rnd = random.Random(1)
+    sm = ScanSmoother()
+    for _ in range(20):
+        out = sm.update([(a, 2.0 + rnd.uniform(-0.02, 0.02)) for a, _ in _ring()])
+    errs = [abs(d - 2.0) for _, d in out]
+    assert max(errs) < 0.015 and sum(errs) / len(errs) < 0.007
+
+
+def test_smoother_follows_a_moving_object_immediately():
+    from sensors.ydlidar import ScanSmoother
+    sm = ScanSmoother()
+    for _ in range(5):
+        sm.update(_ring(2.0))
+    out = dict(sm.update([(a, 0.7 if a == 50.0 else 2.0) for a, _ in _ring()]))
+    assert abs(out[50.0] - 0.7) < 1e-9           # a jump is a real change, not noise: no lag
+
+
+def test_smoother_forgets_directions_that_stop_returning():
+    from sensors.ydlidar import ScanSmoother
+    sm = ScanSmoother()
+    sm.update(_ring(2.0))
+    sm.update([p for p in _ring(2.0) if p[0] != 10.0])
+    out = dict(sm.update([p for p in _ring(2.0) if p[0] != 10.0]))
+    assert 10.0 not in out
+
+
+def test_clean_scan_keeps_a_wall_seen_at_a_shallow_angle():
+    import math
+    from sensors.ydlidar import clean_scan
+    # wall 1 m away, sampled every 2 deg out to 80 deg off its normal: ranges jump fast near the end
+    scan = [(float(t), 1.0 / math.cos(math.radians(t))) for t in range(0, 82, 2)]
+    assert len(clean_scan(scan)) == len(scan)

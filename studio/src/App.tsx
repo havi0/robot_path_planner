@@ -15,24 +15,25 @@ import { isOnboarded } from "./lib/onboarding";
 import { applyTheme } from "./lib/theme";
 import { updatePrefs, usePrefs } from "./lib/prefs";
 import { setUi, useUi } from "./lib/ui-store";
-import { Analytics } from "./pages/Analytics";
-import { Demo } from "./pages/Demo";
-import { Designer } from "./pages/Designer";
-import { Episodes } from "./pages/Episodes";
-import { Experiments } from "./pages/Experiments";
-import { HardwareBridge } from "./pages/HardwareBridge";
-import { KeyResults } from "./pages/KeyResults";
-import { LiveSimulation } from "./pages/LiveSimulation";
-import { ModelRegistry } from "./pages/ModelRegistry";
 import { Overview } from "./pages/Overview";
-import { PathPlanner } from "./pages/PathPlanner";
-import { Prototype } from "./pages/Prototype";
-import { Reliability } from "./pages/Reliability";
-import { RiskExplorer } from "./pages/RiskExplorer";
-import { ScenarioLab } from "./pages/ScenarioLab";
-import { SettingsPage } from "./pages/Settings";
-import { TrainingLab } from "./pages/TrainingLab";
 
+// pages load on demand: the first screen only downloads what it shows
+const Analytics = lazy(() => import("./pages/Analytics").then((m) => ({ default: m.Analytics })));
+const Demo = lazy(() => import("./pages/Demo").then((m) => ({ default: m.Demo })));
+const Designer = lazy(() => import("./pages/Designer").then((m) => ({ default: m.Designer })));
+const Episodes = lazy(() => import("./pages/Episodes").then((m) => ({ default: m.Episodes })));
+const Experiments = lazy(() => import("./pages/Experiments").then((m) => ({ default: m.Experiments })));
+const HardwareBridge = lazy(() => import("./pages/HardwareBridge").then((m) => ({ default: m.HardwareBridge })));
+const KeyResults = lazy(() => import("./pages/KeyResults").then((m) => ({ default: m.KeyResults })));
+const LiveSimulation = lazy(() => import("./pages/LiveSimulation").then((m) => ({ default: m.LiveSimulation })));
+const ModelRegistry = lazy(() => import("./pages/ModelRegistry").then((m) => ({ default: m.ModelRegistry })));
+const PathPlanner = lazy(() => import("./pages/PathPlanner").then((m) => ({ default: m.PathPlanner })));
+const Prototype = lazy(() => import("./pages/Prototype").then((m) => ({ default: m.Prototype })));
+const Reliability = lazy(() => import("./pages/Reliability").then((m) => ({ default: m.Reliability })));
+const RiskExplorer = lazy(() => import("./pages/RiskExplorer").then((m) => ({ default: m.RiskExplorer })));
+const ScenarioLab = lazy(() => import("./pages/ScenarioLab").then((m) => ({ default: m.ScenarioLab })));
+const TrainingLab = lazy(() => import("./pages/TrainingLab").then((m) => ({ default: m.TrainingLab })));
+const SettingsPage = lazy(() => import("./pages/Settings").then((m) => ({ default: m.SettingsPage })));
 const RobotsPage = lazy(() => import("./pages/Robots"));
 const WelcomePage = lazy(() => import("./pages/Welcome"));   // first-run onboarding (three.js on demand)   // 3D gallery: loads three.js on demand
 
@@ -116,7 +117,9 @@ function Shell() {
         <main className="min-h-0 flex-1 overflow-y-auto">
           <ErrorBoundary resetKey={loc.pathname}>
             <motion.div key={loc.pathname} className="h-full" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}>
-              <Outlet />
+              <Suspense fallback={<div className="p-6 text-[13px] text-ink-3">Loading…</div>}>
+                <Outlet />
+              </Suspense>
             </motion.div>
           </ErrorBoundary>
         </main>

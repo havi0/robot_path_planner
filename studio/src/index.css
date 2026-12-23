@@ -422,3 +422,6 @@ body {
 /* obstacles in the "How it learns" story diagrams: a clear grey block on light themes */
 .story-obstacle { fill: color-mix(in oklch, var(--color-ink) 17%, transparent); stroke: color-mix(in oklch, var(--color-ink) 50%, transparent); stroke-width: 1.5; }
 .dark .story-obstacle { fill: var(--color-surface-2); stroke: color-mix(in oklch, var(--color-ink) 12%, transparent); stroke-width: 1; }
+
+/* low-power devices (lib/perf.ts): no frosted-glass blur - it is one of the costliest effects to draw */
+html.low-power * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

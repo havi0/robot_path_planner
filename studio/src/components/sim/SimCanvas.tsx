@@ -3,6 +3,7 @@ import { Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Outcome, RobotPose, SensorState, Vec2, WorldState } from "../../lib/types";
 import { rgbaPrefix, tok } from "../../lib/theme";
+import { LOW_POWER } from "../../lib/perf";
 
 export type Tool = "pan" | "goal" | "start" | "add" | "remove" | "select";
 
@@ -156,7 +157,7 @@ export function SimCanvas(props: SimCanvasProps) {
     const el = wrapRef.current!;
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, LOW_POWER ? 1.25 : 2);
       sizeRef.current = { w: r.width, h: r.height, dpr };
       const c = canvasRef.current;
       if (!c) return;              // callback can arrive just after unmount (e.g. 2D fallback replaced by 3D view)
@@ -171,9 +172,12 @@ export function SimCanvas(props: SimCanvasProps) {
 
   // -------- render loop
   useEffect(() => {
-    let raf = 0;
-    const draw = () => {
+    let raf = 0, last = 0;
+    const minGap = LOW_POWER ? 1000 / 30 - 2 : 0;   // weak devices: 30 fps is plenty (motion is interpolated)
+    const draw = (t: number) => {
       raf = requestAnimationFrame(draw);
+      if (t - last < minGap) return;
+      last = t;
       const c = canvasRef.current;
       if (!c) return;
       const ctx = c.getContext("2d")!;

@@ -9,6 +9,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import clsx from "clsx";
 import React, { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { GL_QUALITY } from "../../lib/perf";
 
 interface DotGlobeHeroProps extends React.HTMLAttributes<HTMLDivElement> {
   rotationSpeed?: number;
@@ -63,7 +64,7 @@ const DotGlobeHero = React.forwardRef<HTMLDivElement, DotGlobeHeroProps>(
       <div className="relative z-10 flex h-full flex-col items-center justify-center">{children}</div>
       {!noCanvas && (
         <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
-          <Canvas camera={{ position: [0, 0, 3], fov: 75 }} dpr={[1, 1.75]} frameloop={still ? "demand" : "always"} gl={{ alpha: true, antialias: true }}>
+          <Canvas camera={{ position: [0, 0, 3], fov: 75 }} dpr={GL_QUALITY.dpr} frameloop={still ? "demand" : "always"} gl={{ alpha: true, antialias: GL_QUALITY.antialias }}>
             <ambientLight intensity={0.5} />
             <pointLight position={[10, 10, 10]} intensity={1} />
             <Globe rotationSpeed={still ? 0 : rotationSpeed} radius={globeRadius} color={color} />

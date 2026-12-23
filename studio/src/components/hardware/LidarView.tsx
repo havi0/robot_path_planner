@@ -35,7 +35,7 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
-  useThemeVersion();   // redraw in the new colours when the theme changes
+  const themeV = useThemeVersion();   // redraw in the new colours when the theme changes
   const [range, setRange] = useState(4);
   const [beams, setBeams] = useState(false);
   const [outline, setOutline] = useState(true);
@@ -167,8 +167,7 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
 
     // wall outlines: join neighbouring points of this scan that are close together (walls, furniture)
     if (outline && sortedNow.length > 1) {
-      g.lineWidth = 2.5; g.lineCap = "round";
-      g.shadowBlur = 10;
+      g.lineCap = "round";
       for (let i = 0; i < sortedNow.length; i++) {
         const a = sortedNow[i], b = sortedNow[(i + 1) % sortedNow.length];
         const ma = a[1] / 1000, mb = b[1] / 1000;
@@ -178,28 +177,31 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
         if (gap > Math.max(0.12, 0.06 * Math.max(ma, mb))) continue;   // a real jump = a gap between objects
         const col = colorFor((ma + mb) / 2, range);
         const [x1, y1] = P(a[0], ma), [x2, y2] = P(b[0], mb);
-        g.strokeStyle = col; g.shadowColor = col;
+        g.strokeStyle = col;
+        g.globalAlpha = 0.22; g.lineWidth = 7;                     // soft glow (cheap: no shadowBlur)
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.globalAlpha = 1; g.lineWidth = 2.2;
         g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
       }
-      g.shadowBlur = 0;
     }
 
     // points: oldest first, fading; the current scan glows
     for (let h = history.current.length - 1; h >= 0; h--) {
       const alpha = h === 0 ? 1 : 0.45 / (h + 0.5);
       const rad = mapOn ? (h === 0 ? 1.8 : 1.2) : h === 0 ? 2.6 : 1.8;
-      g.globalAlpha = alpha;
-      g.shadowBlur = h === 0 ? 8 : 0;
       for (const [deg, mm] of history.current[h]) {
         const m = mm / 1000;
         if (m > range) continue;
         const [x, y] = P(deg, m);
-        const col = colorFor(m, range);
-        g.fillStyle = col; if (h === 0) g.shadowColor = col;
+        g.fillStyle = colorFor(m, range);
+        if (h === 0) {                                             // halo for the current scan (cheap glow)
+          g.globalAlpha = 0.25;
+          g.beginPath(); g.arc(x, y, rad * 2.2, 0, Math.PI * 2); g.fill();
+        }
+        g.globalAlpha = alpha;
         g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
       }
     }
-    g.shadowBlur = 0;
     g.globalAlpha = 1;
 
     // stop ring + robot body + front tick
@@ -282,7 +284,7 @@ export function LidarView({ hw, frozen }: { hw: HardwareSnapshot; frozen: boolea
       g.fillText(frozen ? "frozen - no points" : "no returns", cx, cy + 40);
       g.textAlign = "left";
     }
-  });
+  }, [size, range, beams, outline, mapOn, scanNo, frozen, themeV, hw.mode, hw.goal, hw.telemetry, hw.limits]);
 
   // hover readout: the cursor's own angle + distance
   let hoverText: string | null = null;
