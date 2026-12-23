@@ -21,6 +21,8 @@ class World:
         self._lidar_static = None
         self.glass_rects = np.zeros((0, 4))
         self.body_box_index = np.zeros(0, dtype=int)
+        self.rooms = []                       # 3D places: [{name, rect [x0,y0,x1,y1], floor}]
+        self.mover_routes = None              # 3D places: per mover, a list of (x, y) waypoints
         # timed rows: [xmin, ymin, xmax, ymax, t_on, t_off] - obstacles that exist only for
         # t_on <= t < t_off (temporary blockages). `rects` = static + currently active timed.
         self.timed = np.zeros((0, 6)) if timed is None else np.asarray(timed, dtype=np.float64).reshape(-1, 6)
