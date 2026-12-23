@@ -26,7 +26,7 @@ bumper, measured with the existing confidence-interval tooling.
 4. **Camera assist (optional)** in the safety layer: depth points inside the robot's height are
    flattened into extra obstacles for the shield. Off by default; the benchmark compares on/off.
 5. **Tasks:** go to a point (today's task) and go to an object ("the kitchen table").
-6. **A 3D Worlds page** in the studio: pick place, difficulty, seed, task and sensors; watch it in
+6. **A beautiful 3D Worlds page** in the studio: pick place, difficulty, seed, task and sensors; watch it in
    3D with real heights; side panel with the LiDAR scan, depth image and label image; blind-spot
    contacts highlighted.
 7. **A benchmark** across all places: success / collision with Wilson 95% CIs, collisions split
@@ -117,6 +117,25 @@ Gallery of the 8 places -> pick difficulty, seed, task, sensors -> Start. The 3D
 heights (table tops on legs, racks, glass in translucent blue, people). Side panel: LiDAR scan,
 depth image, label image. A contact with something the LiDAR could not see flashes "BLIND SPOT:
 above scan plane / below / glass". Live Simulation keeps working as today.
+
+### Look and feel (as aesthetic as possible)
+The user wants the worlds to look beautiful, not like grey blocks. The physics stays boxes; the
+view dresses them up by label:
+- **Furniture shapes from labels:** rounded tops, cylinders for poles, pedestals and stool legs,
+  cushioned sofas and beds, rack frames with boards, plants, a stylised person for each mover.
+- **A material palette per place:** warm wood and fabric at home, light oak and grey carpet in the
+  office, steel racks, cardboard and concrete in the warehouse, white and mint with chrome in the
+  hospital, dark wood, brass and terracotta in the restaurant, bright shelving in the supermarket.
+  Glass is a translucent, slightly blue pane with a bright edge.
+- **Floors per room** (tile kitchen, wooden living room, carpet office, polished concrete
+  warehouse, linoleum ward) and walls with a thin top edge so rooms read clearly from above.
+- **Soft lighting:** warm key light, sky fill, soft shadows and contact shadows on capable machines;
+  on low-power devices (lib/perf.ts) the same scene without shadows so it stays smooth.
+- **Camera presets:** orbit, top-down "floor plan", follow-robot; a slow intro fly-over when a
+  place loads; room names floating in the plan view.
+- **Gallery cards** show a rendered thumbnail of each place.
+- Light and dark themes both look right; repeated furniture uses instanced meshes so big places
+  still run at a smooth frame rate.
 
 ### Benchmark
 `python -m evaluation.worlds_benchmark`: places x difficulty x seeds, policy + shield + route guide
